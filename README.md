@@ -50,3 +50,7 @@ La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, 
 3. Inicia un entrenamiento y abre la ficha mientras registras una serie. Las técnicas de intensidad permiten combinar AMRAP, pareja de superserie y tramos de Rest-Pause con el tipo de serie y el fallo.
 4. Completa la serie para iniciar el descanso. Pausa, añade 15 segundos y vuelve a abrir la aplicación. En Perfil puedes elegir el tema y las señales de descanso para este dispositivo.
 5. Para ensayar sin red, entra primero con conexión y espera a que Perfil indique «Sincronizado». Los cambios del plan se envían al recuperar conexión. El plan semanal muestra la distribución actual; cada sesión cerrada conserva la rutina utilizada.
+
+### Probar Progreso
+
+Abre Progreso con tu cuenta y elige un periodo. Para ver tu histórico desde un entrenamiento, abre la ficha técnica y toca «Progreso del ejercicio». También puedes acceder desde Calendario al abrir el detalle de una sesión. Selecciona equipo y lado para comparar sesiones equivalentes. Toca un punto de una gráfica o despliega «Consultar datos» para leer sus valores. Tras preparar el dispositivo con conexión puedes repetir la consulta en modo avión. Las reglas de inclusión, récords y progresión están en [Estadísticas](docs/statistics.md).

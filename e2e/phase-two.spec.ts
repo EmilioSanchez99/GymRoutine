@@ -64,7 +64,7 @@ test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',a
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
 });
 
-test('abre las 23 fichas en sesión, completa con teclado y conserva el histórico al editar el plan',async({page})=>{
+test('abre las 23 fichas en sesión, completa con teclado y conserva el histórico al editar el plan',async({page,browser,baseURL})=>{
   const account=JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[5];
   await page.goto('/acceso');
   await page.getByLabel('Correo electrónico').fill(account.email);
@@ -112,4 +112,34 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   const session=page.locator('app-session-history button').filter({hasText:/Empuje/i}).first();
   await session.click();
   await expect(page.getByText(/15 kg × 6 reps/)).toBeVisible();
-});
+  await page.context().setOffline(true);
+  await page.locator('app-session-history article a').nth(1).click();
+  await expect(page.getByRole('heading',{name:'Prensa de piernas',exact:true})).toBeVisible();
+  await expect(page.getByText('Volumen por sesión',{exact:true}).first()).toBeVisible();
+  await page.getByText('Historial cronológico de series').click();
+  await expect(page.locator('details[open]').getByText(/15 kg × 6 reps/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'Prensa de piernas',exact:true})).toBeVisible();
+  await page.context().setOffline(false);
+  await page.getByRole('link',{name:'Perfil',exact:true}).click();
+  await page.getByRole('button',{name:'Sincronizar ahora'}).click();
+  await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:30000});
+  const fresh=await browser.newContext({baseURL,viewport:{width:390,height:844}});
+  try {
+    const phone=await fresh.newPage();
+    const login=async(credentials:typeof account)=>{
+      await phone.goto('/acceso');
+      await phone.getByLabel('Correo electrónico').fill(credentials.email);
+      await phone.getByLabel('Contraseña',{exact:true}).fill(credentials.password);
+      await phone.getByRole('button',{name:'Entrar'}).click();
+      await phone.getByRole('link',{name:'Progreso',exact:true}).click();
+    };
+    await login(account);
+    await expect(phone.locator('.cards')).toContainText('90kg de volumen externo');
+    await expect(phone.locator('.cards')).toContainText('1series efectivas');
+    await phone.getByRole('link',{name:'Perfil',exact:true}).click();
+    await phone.getByRole('button',{name:'Cerrar sesión'}).click();
+    await login(JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[6]);
+    await expect(phone.getByText('Todavía no hay entrenamientos registrados para esta selección.')).toBeVisible();
+    await expect(phone.locator('.cards')).toContainText('0series efectivas');
+  } finally {await fresh.close();}});

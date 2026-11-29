@@ -1,3 +1,4 @@
+import { ProgressPage } from './progress/progress-page';
 import { Component, input, signal } from '@angular/core';
 import { RoutinePanel } from './workouts/routine-panel';
 import { IonButton, IonModal } from '@ionic/angular';
@@ -6,14 +7,14 @@ import { ProfilePanel } from './auth/profile-panel';
 
 @Component({
   selector: 'app-section-page',
-  imports: [IonButton, IonModal, RoutinePanel, ProfilePanel],
+  imports: [IonButton, IonModal, RoutinePanel, ProfilePanel, ProgressPage],
   template: `
     <h1>{{ section().title }}</h1>
     @switch (section().path) {
       @case ('inicio') { <app-routine-panel mode="inicio" /> }
       @case ('entrenamientos') { <app-routine-panel mode="entrenamientos" /> }
       @case ('calendario') { <app-routine-panel mode="calendario" /> }
-      @case ('progreso') { <p class="panel">Tu evolución aparecerá cuando registres entrenamientos.</p> }
+      @case ('progreso') { @defer { <app-progress /> } }
       @case ('perfil') {
         <app-profile-panel />
         <ion-button (click)="aboutOpen.set(true)">Acerca de GymRoutine</ion-button>
