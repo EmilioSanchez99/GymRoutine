@@ -1,0 +1,22 @@
+# Estrategia de pruebas
+
+Las pruebas automatizadas y los dispositivos físicos aportan evidencias distintas. Usar una base Supabase local desechable, usuarios sintéticos A y B e instancias de navegador aisladas. Las cuentas reales no intervienen en CI. Vincular cada prueba a fase, requisito y resultado observable.
+
+| Nivel | Casos y oráculos |
+|---|---|
+| Dominio · Vitest | Parsear 12,5 y 52,5, convertir kg/lb sin alterar histórico. Dos mancuernas de 12,5 kg × 10 = 250 kg. Contar izquierda/derecha una sola vez. Dos lados × 30 s = 60 s sin tonelaje. |
+| Técnicas y progreso | §13: 60×10 + 45×9 + 30×8 + 15×7 = 1.350 kg, 34 reps y 3 descargas. Excluir segmentos incompletos. Cubrir calentamiento, aproximación, AMRAP, fallo, superserie y Rest-Pause. Tres series a 50×12 en rango 8–12 permiten sugerir 52,5 si RIR e incremento lo admiten. Con una a 11 mantener. |
+| Seed y calendario | Comparar las 23 posiciones y rangos con tablas pp. 3–5 y fotos/técnica pp. 6–11. Repetir seed dos veces. Conservar cambios privados. Aceptar lunes doble, descanso registrado y fecha local en medianoche/cambio horario. |
+| Persistencia · navegador real | Inyectar fallo entre escrituras y exigir rollback completo. Recargar, cerrar y abrir sesión activa en modo avión. Simular cuota agotada. Confirmación visual solo tras commit. Nueva versión Dexie conserva borradores y outbox anterior. |
+| Contrato SQL y Auth | Crear desde cero y migrar desde esquema previo. Comparar API directa y RPC como anónimo, A y B para cada verbo y cada relación. Verificar recuperación, caducidad, login, logout y limpieza entre pestañas. |
+| Protocolo · dos clientes | Repetir UUID tras pérdida del acuse, conflicto en igual campo, ediciones disjuntas, dos series añadidas a misma posición, borrado frente a edición. Interrumpir pull a media página, simular 401/403/429/5xx, bloqueo temporal y reconexión. Ambas réplicas convergen tras resolver y conservan todas las series aceptadas. |
+| E2E · Playwright Chromium/WebKit | Login → selección manual → guardar serie y descargas → cerrar → restaurar offline → acabar → sincronizar → ver detalle en otro dispositivo. Comprobar guardas, teclado, rutas profundas, actualización aplazada y cuenta B tras A. |
+| Accesibilidad y rendimiento | Verificar tabulación, contraste, estados vacíos/errores, ampliación y lectura de gráficas. Medir en dispositivo representativo el tiempo acción→commit visible y registrar percentil 95, versión y tamaño de historial. Verificar cero esperas HTTP en ese flujo. |
+
+## Ejecución y evidencias
+
+En F1 crear scripts npm para lint, typecheck, test unitario sin watch, build de producción y E2E. En cada PR ejecutar instalación reproducible, comprobaciones estáticas, unitarias y build. Ejecutar integraciones con backend local para cambios de datos, Auth o sync. Ejecutar E2E críticos antes de integrar e incluir Chromium y WebKit antes de cerrar fase. Probar SW sobre artefacto compilado servido en localhost o HTTPS. Adjuntar resultados y trazas sanitizadas de fallos.
+
+En iPhone físico probar «Añadir a pantalla de inicio», standalone, safe areas, teclado decimal, bloqueo con temporizador, vuelta desde segundo plano, cierre y arranque offline. En Android físico verificar instalación Chrome, icono maskable, atrás, teclado, vibración si disponible y reconexión. Registrar modelo, SO, navegador, build, pasos, esperado y observado. La emulación WebKit en Windows no certifica Safari en un iPhone.
+
+La salida de cada fase exige además los escenarios de [ROADMAP](../ROADMAP.md), revisión de regresiones y evidencia del resultado. En fase documental validar archivos, enlaces y fuentes. Las pruebas de aplicación empiezan al existir código.
