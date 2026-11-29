@@ -9,10 +9,10 @@ test('navega, abre y cierra el modal y recupera el shell sin conexión', async (
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inicio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu entrenamiento');
   for (const title of ['Entrenamientos', 'Calendario', 'Progreso', 'Perfil']) {
     await page.getByRole('navigation').getByRole('link', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title==='Progreso'?'Tu progreso':title);
     await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('aria-current', 'page');
   }
   await page.getByRole('button', { name: 'Acerca de GymRoutine' }).click();
@@ -29,5 +29,5 @@ test('navega, abre y cierra el modal y recupera el shell sin conexión', async (
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Perfil');
   await page.getByRole('link', { name: 'Inicio', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inicio');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu entrenamiento');
 });

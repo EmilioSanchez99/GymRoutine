@@ -7,7 +7,7 @@ async function login(page: Page, account: { email: string; password: string }) {
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Inicio', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tu entrenamiento', exact: true })).toBeVisible();
 }
 
 test('fallo atómico, inicio offline, reanudación y cambio de cuenta', async ({ page, context }) => {
@@ -69,12 +69,17 @@ test('fallo atómico, inicio offline, reanudación y cambio de cuenta', async ({
 });
 
 test('reintenta una descarga incompleta y evita dos sesiones desde pestañas simultáneas', async ({ page, context }) => {
-  await context.route('**/rest/v1/routine_exercises?*', route => route.fulfill({
-    status: 400, contentType: 'application/json', body: JSON.stringify({ message: 'Fallo de bootstrap de prueba' }),
-  }));
+  await page.addInitScript(() => {
+    const request = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      if (String(input).includes('/rest/v1/routine_exercises?') && !sessionStorage.getItem('qa-retry'))
+        return Promise.resolve(Response.json({message:'Fallo de bootstrap de prueba'}, {status:400}));
+      return request(input, init);
+    };
+  });
   await login(page, a);
   await expect(page.getByRole('alert')).toContainText('No se pudo preparar');
-  await context.unroute('**/rest/v1/routine_exercises?*');
+  await page.evaluate(() => sessionStorage.setItem('qa-retry','1'));
   await page.getByRole('button', { name: 'Reintentar' }).click();
   await page.getByRole('link', { name: 'Ver entrenamientos' }).click();
   const other = await context.newPage();
@@ -88,6 +93,6 @@ test('reintenta una descarga incompleta y evita dos sesiones desde pestañas sim
   for (const tab of [page, other]) {
     await expect(tab.getByText('Sesión activa · Pendiente de sincronizar')).toBeVisible();
   }
-  const title = await page.getByRole('heading', { level: 2 }).innerText();
-  await expect(other.getByRole('heading', { level: 2 })).toHaveText(title);
+  const title = await page.locator('.active-session h1').innerText();
+  await expect(other.locator('.active-session h1')).toHaveText(title);
 });

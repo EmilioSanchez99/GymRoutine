@@ -1,0 +1,32 @@
+# Capturas del rediseño F3.5
+
+La revisión posterior de la pestaña Progreso tiene su propia [comparativa y galería actualizada](../reviews/progress/README.md).
+
+Cada imagen muestra una ventana de 402 × 874 píxeles CSS. Los recorridos usan la aplicación compilada y una cuenta temporal aislada. Las métricas proceden de una serie registrada y una sesión cerrada durante la prueba. La cuenta no contiene historial personal.
+
+| Pantalla | Referencia | Chromium | WebKit | Qué revisar |
+|---|---|---|---|---|
+| Inicio | [Mockup](../mockups/home.png) | [Oscuro](chromium-dark-402/home.png) · [Claro](chromium-light-402/home.png) | [Oscuro](webkit-dark-402/home.png) · [Claro](webkit-light-402/home.png) | Fecha local y objetivo según el plan. Se contabilizan las sesiones completadas. |
+| Entrenamientos | [Mockup](../mockups/workouts.png) | [Oscuro](chromium-dark-402/workouts.png) · [Claro](chromium-light-402/workouts.png) | [Oscuro](webkit-dark-402/workouts.png) · [Claro](webkit-light-402/workouts.png) | Tres tarjetas numeradas con acceso al detalle e inicio rápido. |
+| Detalle de rutina | [Mockup](../mockups/detail.png) | [Oscuro](chromium-dark-402/detail.png) · [Claro](chromium-light-402/detail.png) | [Oscuro](webkit-dark-402/detail.png) · [Claro](webkit-light-402/detail.png) | Fotografías reales y edición de series y orden bajo Editar. |
+| Biblioteca | [Mockup](../mockups/library.png) | [Oscuro](chromium-dark-402/library.png) · [Claro](chromium-light-402/library.png) | [Oscuro](webkit-dark-402/library.png) · [Claro](webkit-light-402/library.png) | Búsqueda y 23 entradas con técnica, errores e historial. |
+| Calendario e historial | [Mockup](../mockups/calendar.png) | [Oscuro](chromium-dark-402/calendar.png) · [Claro](chromium-light-402/calendar.png) | [Oscuro](webkit-dark-402/calendar.png) · [Claro](webkit-light-402/calendar.png) | El mes abre la pantalla. La fecha seleccionada, el plan editable y el histórico se consultan debajo. |
+| Progreso | [Mockup](../mockups/progress.png) | [Oscuro](chromium-dark-402/progress.png) · [Claro](chromium-light-402/progress.png) | [Oscuro](webkit-dark-402/progress.png) · [Claro](webkit-light-402/progress.png) | Indicadores del registro temporal y gráficas con sus valores consultables. |
+| Perfil | [Mockup](../mockups/profile.png) | [Oscuro](chromium-dark-402/profile.png) · [Claro](chromium-light-402/profile.png) | [Oscuro](webkit-dark-402/profile.png) · [Claro](webkit-light-402/profile.png) | Estado de sincronización del dispositivo y ajustes por grupos. |
+| Entrenamiento activo | [Mockup](../mockups/active.png) | [Oscuro](chromium-dark-402/active.png) · [Claro](chromium-light-402/active.png) | [Oscuro](webkit-dark-402/active.png) · [Claro](webkit-light-402/active.png) | Serie abierta, datos de carga y confirmación accesibles, opciones avanzadas y finalización. |
+
+Las carpetas con sufijos `light-360` y `dark-430` contienen los mismos recorridos a esos anchos. El número de ejercicios, las fotografías, las fechas, las duraciones y los estados dependen del catálogo y la sesión. La barra de estado del sistema y el aviso del prototipo pertenecen a las referencias.
+
+## Reproducir en Windows
+
+Con el entorno local de pruebas de Supabase en marcha, ejecutar desde la raíz. El servidor de pruebas utiliza el puerto de loopback 4173.
+
+```powershell
+$env:GYMROUTINE_SCREENSHOTS = 'docs/design/final'
+npm run build
+npm run test:e2e -- e2e/design.spec.ts
+npm run test:e2e -- --browser=webkit e2e/design.spec.ts
+Remove-Item Env:GYMROUTINE_SCREENSHOTS
+```
+
+WebKit en Windows permite revisar la maquetación. La comprobación de teclado iOS, área segura y modo instalado en hardware figura en el roadmap.

@@ -19,7 +19,7 @@ export class RecordValue {
   template: `
     <label>{{ weightLabel() }}<input #weight inputmode="decimal" [recordValue]="work().grams === null ? null : work().grams! / 1000"
       (input)="weightInput(weight)"></label>
-    <label>{{ timed() ? 'Segundos' : 'Repeticiones' }}<input #quantity type="number" min="1" step="1" inputmode="numeric"
+    <label>{{ timed() ? 'Segundos' : 'Repeticiones' }}<input #quantity type="number" step="any" inputmode="decimal"
       [recordValue]="work().amount" (input)="quantityInput(quantity)"></label>
     <label class="check"><input #failure type="checkbox" [checked]="work().failure" (change)="changed.emit({failure: failure.checked})">Al fallo</label>
     @if (error()) { <small role="alert">{{ error() }}</small> }

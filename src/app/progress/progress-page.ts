@@ -1,3 +1,8 @@
+import { SessionDetail } from '../workouts/session-detail';
+import { number, formatLabel } from './format';
+import { localDay } from '../workouts/month-plan';
+import { IonIcon } from '@ionic/angular';
+import { trophyOutline, barbellOutline, layersOutline, trendingUpOutline, timeOutline } from 'ionicons/icons';
 import { RoutineStore } from '../workouts/routine-store';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +12,7 @@ import { ProgressChart } from './progress-chart';
 import {
   closed,
   effective,
+  estimatedMax,
   groupBy,
   measures,
   periods,
@@ -19,226 +25,17 @@ import { muscleGroups } from './muscles';
 
 @Component({
   selector: 'app-progress',
-  imports: [ProgressChart],
-  template: ` @if (routineError()) {
-      <p role="alert">{{ routineError() }}</p>
-    }
-    @if (store.error()) {
-      <p role="alert">No se pudo leer el historial de este dispositivo.</p>
-    } @else if (data(); as d) {
-      <div class="filters">
-        <label
-          >Periodo<select #period (change)="days.set(+period.value)">
-            @for (p of ranges; track p[0]) {
-              <option [value]="p[0]" [selected]="days() === p[0]">{{ p[1] }}</option>
-            }
-          </select></label
-        ><label
-          >Ejercicio<select #exercise (change)="choose(exercise.value)">
-            <option value="">Todos los ejercicios</option>
-            @for (e of d.catalog; track e.id) {
-              <option [value]="e.id" [selected]="id() === e.id">{{ e.name }}</option>
-            }
-          </select></label
-        >
-      </div>
-      @if (id() && variants().length) {
-        <label
-          >Equipo y lado<select #v (change)="selection.set(v.value)">
-            @for (pair of variants(); track pair[0]) {
-              <option [value]="pair[0]" [selected]="pair[0] === key()">{{ label(pair[1][0]) }}</option>
-            }
-          </select></label
-        >
-      }
-      <section class="summary panel">
-        <h2>{{ name() }}</h2>
-        <div class="cards">
-          <div>
-            <strong>{{ sessions().length }}</strong
-            >entrenamientos
-          </div>
-          <div>
-            <strong>{{ rows().length }}</strong
-            >series efectivas
-          </div>
-          <div>
-            <strong>{{ reps() }}</strong
-            >repeticiones
-          </div>
-          <div>
-            <strong>{{ minutes() }}</strong
-            >min totales
-          </div>
-          <div>
-            <strong>{{ sessions().length ? round(minutes() / sessions().length) : '—' }}</strong
-            >min por sesión
-          </div>
-          @if (volumes().length === 1) {
-            <div>
-              <strong>{{ volumes()[0][1] }}</strong
-              >kg de volumen externo
-            </div>
-          }
-        </div>
-        @if (days()) {
-          <p>
-            {{ delta() >= 0 ? '+' : '' }}{{ delta() }} entrenamientos respecto a los {{ days() }} días
-            anteriores.
-          </p>
-        }
-      </section>
-      @if (!sessions().length) {
-        <p class="panel">Todavía no hay entrenamientos registrados para esta selección.</p>
-      } @else {
-        <app-progress-chart
-          title="Frecuencia semanal"
-          unit="sesiones"
-          [labels]="weeks().labels"
-          [values]="weeks().values"
-        />
-        <app-progress-chart
-          title="Entrenamientos por mes"
-          unit="sesiones"
-          [labels]="months().labels"
-          [values]="months().values"
-        />
-        @if (!id()) {
-          <app-progress-chart
-            title="Series efectivas por fecha"
-            unit="series"
-            type="line"
-            [labels]="performance().labels"
-            [values]="performance().values"
-          />
-          <app-progress-chart
-            title="Volumen por ejercicio y equipo"
-            unit="kg"
-            [labels]="volumeLabels()"
-            [values]="volumeValues()"
-          />
-          <app-progress-chart
-            title="Series por músculo principal"
-            unit="series"
-            [labels]="muscles().map(muscleName)"
-            [values]="muscles().map(mainSets)"
-          />
-          <details class="panel">
-            <summary>Participación muscular</summary>
-            @for (m of muscles(); track m.name) {
-              <p>
-                {{ m.name }} · {{ m.main }} principales · {{ m.secondary }} secundarias ·
-                {{ m.sessions.size }} sesiones
-              </p>
-            }
-          </details>
-        } @else {
-          @if (best(); as best) {
-            <section class="panel">
-              <h3>
-                Mejor serie ·
-                {{ best.unit === 'kg' ? 'volumen externo' : best.unit === 's' ? 'duración' : 'repeticiones' }}
-              </h3>
-              <p>
-                {{ best.s.session.localDate }} ·
-                {{ best.s.row.grams !== null ? best.s.row.grams! / 1000 + ' kg × ' : ''
-                }}{{ best.s.row.amount }} {{ best.s.entry.min_seconds ? 's' : 'reps' }} ·
-                {{ round(best.value) }} {{ best.unit }} en total
-              </p>
-            </section>
-          }
-          @for (series of trends(); track series.title) {
-            <app-progress-chart
-              [type]="series.type"
-              [title]="series.title"
-              [unit]="series.unit"
-              [labels]="series.labels"
-              [values]="series.values"
-            />
-          }
-          <label
-            >Escalón disponible en este equipo (kg)<input
-              #increment
-              type="number"
-              min="0.001"
-              step="any"
-              (input)="step.set(increment.valueAsNumber)"
-          /></label>
-          @if (id() && performanceDelta(); as change) {
-            <p>{{ change }}</p>
-          }
-          @if (advice()) {
-            <p class="panel">{{ advice() }}</p>
-          }
-          <details class="panel">
-            <summary>Historial cronológico de series</summary>
-            @for (s of rows(); track s.row.id) {
-              <p>
-                {{ s.session.localDate }} ·
-                {{ s.row.grams === null ? 'Sin carga externa' : s.row.grams / 1000 + ' kg' }} ×
-                {{ s.row.amount }} {{ s.entry.min_seconds ? 's' : 'reps' }}
-              </p>
-            }
-          </details>
-        }
-        <details class="panel">
-          <summary>Récords personales</summary>
-          @for (r of prs(); track $index) {
-            <p>
-              <b>{{ r.label }} · {{ round(r.value) }} {{ r.unit }}</b
-              ><br />{{ label(r.sample) }} · {{ r.sample.session.localDate }} ·
-              {{ r.sample.row.grams === null ? 'Sin carga' : r.sample.row.grams / 1000 + ' kg' }} ×
-              {{ r.sample.row.amount }}
-              @if (r.previous !== null) {
-                · Anterior {{ round(r.previous) }} · +{{ round(r.value - r.previous) }}
-              }
-            </p>
-          } @empty {
-            <p>Sin récords en el periodo.</p>
-          }
-        </details>
-      }
-    } @else {
-      <p role="status">Leyendo el historial local…</p>
-    }`,
-  styles: `
-    :host {
-      display: grid;
-      gap: 1rem;
-    }
-    .filters,
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
-      gap: 1rem;
-    }
-    label {
-      display: grid;
-      gap: 0.4rem;
-    }
-    select,
-    input {
-      max-width: 100%;
-      font: inherit;
-    }
-    .summary {
-      border-top: 3px solid var(--ion-color-primary);
-    }
-    .cards {
-      margin-top: 1rem;
-    }
-    .cards div {
-      display: grid;
-      color: var(--muted);
-    }
-    strong {
-      font-size: 1.7rem;
-      font-variant-numeric: tabular-nums;
-      color: var(--ion-text-color);
-    }
-  `,
+  imports: [ProgressChart, IonIcon, SessionDetail],
+  templateUrl: './progress-page.html',
+  styleUrl: './progress-page.scss',
 })
 export class ProgressPage {
+  protected readonly metricIcons = {
+    sessions: barbellOutline,
+    sets: layersOutline,
+    volume: trendingUpOutline,
+    duration: timeOutline,
+  };
   private routine = inject(RoutineStore);
   protected routineError = this.routine.error;
   protected store = inject(ProgressStore);
@@ -250,16 +47,19 @@ export class ProgressPage {
   protected ranges = [
     [7, 'Semana'],
     [30, 'Mes'],
-    [90, 'Tres meses'],
-    [180, 'Seis meses'],
+    [90, '3 meses'],
+    [180, '6 meses'],
     [365, 'Año'],
-    [0, 'Todo el historial'],
+    [0, 'Todo'],
   ] as const;
   protected selection = signal('');
   protected step = signal(NaN);
-  protected label = variantLabel;
+  protected variantText(sample: Parameters<typeof variantLabel>[0]) {
+    return formatLabel(variantLabel(sample).slice(sample.entry.exercise.name.length + 3));
+  }
   protected round = (v: number) => Math.round(v * 100) / 100;
   protected choose(id: string) {
+    this.mode.set(0);
     this.selection.set('');
     this.step.set(NaN);
     void this.router.navigate([], { queryParams: { ejercicio: id || null } });
@@ -340,9 +140,6 @@ export class ProgressPage {
     const groups = groupBy(this.rows(), (s) => s.session.localDate);
     return { labels: [...groups.keys()], values: [...groups.values()].map((g) => g.length) };
   });
-  protected prs = computed(() =>
-    records(this.base()).best.filter((r) => r.sample.session.localDate >= this.interval().start),
-  );
   protected best = computed(
     () =>
       this.rows()
@@ -420,5 +217,206 @@ export class ProgressPage {
     const target = this.data()?.plan.find((e) => e.id === latest?.entry.plannedEntryId);
     if (!target || !latest) return '';
     return progressionForSide(selected, this.all(), target, this.step());
+  });
+  protected full = signal<Awaited<ReturnType<RoutineStore['detail']>> | undefined>(undefined);
+  protected selectedSession = signal('');
+  protected readError = signal(false);
+  protected async openSession(id: string) {
+    this.selectedSession.set(id);
+    this.full.set(undefined);
+    this.readError.set(false);
+    try {
+      const detail = await this.routine.detail(id);
+      if (this.selectedSession() === id) this.full.set(detail);
+    } catch {
+      if (this.selectedSession() === id) this.readError.set(true);
+    }
+  }
+  protected number = number;
+  protected formatLabel = formatLabel;
+  protected groups = muscleGroups;
+  protected trophy = trophyOutline;
+  protected mode = signal(0);
+  protected detailsOpen = signal(false);
+  protected photo = computed(() => this.routine.photos()[this.id()]);
+  protected history = computed(() => [...groupBy(this.rows(), (s) => s.session.id).values()].reverse());
+  protected hits = computed(() =>
+    records(this.base())
+      .hits.filter(
+        (r) =>
+          r.sample.session.localDate >= this.interval().start &&
+          r.sample.session.localDate <= this.interval().end,
+      )
+      .sort((a, b) => b.sample.session.startedAt.localeCompare(a.sample.session.startedAt)),
+  );
+  protected activeMuscles = computed(() => this.muscles().filter((m) => m.main + m.secondary > 0));
+  protected zones = [
+    ['Pectoral', 34, 36, 7, 5],
+    ['Hombros', 25, 30, 5, 5],
+    ['Cuádriceps', 34, 86, 5, 13],
+    ['Abdominales', 38, 52, 3, 9],
+    ['Oblicuos', 32, 55, 2, 7],
+    ['Bíceps', 23, 42, 3, 6],
+    ['Braquial', 20, 49, 2, 4],
+    ['Flexores de cadera', 35, 68, 4, 4],
+    ['Tríceps', 23, 44, 3, 7, 1],
+    ['Dorsal', 33, 47, 5, 8, 1],
+    ['Trapecio', 38, 30, 4, 5, 1],
+    ['Romboides', 37, 38, 3, 5, 1],
+    ['Glúteos', 35, 69, 6, 7, 1],
+    ['Isquiotibiales', 34, 88, 4, 12, 1],
+    ['Gemelos', 36, 112, 3, 7, 1],
+    ['Sóleo', 36, 123, 2, 5, 1],
+    ['Erectores espinales', 39, 55, 2, 8, 1],
+    ['Manguito rotador', 30, 34, 3, 3, 1],
+  ].map(([name, x, y, w, h, back]) => ({ name: String(name), x: Number(x), y, w, h, back: !!back }));
+  protected zoneClass(name: string) {
+    const m = this.activeMuscles().find((m) => m.name === name);
+    return m?.main ? 'main' : m ? 'secondary' : '';
+  }
+  protected modes = computed(() =>
+    this.id()
+      ? ['Peso', this.rows()[0]?.entry.min_seconds ? 'Segundos' : 'Reps', 'Volumen', '1RM']
+      : ['Sesiones', 'Series', 'Volumen', 'Tiempo'],
+  );
+  protected detailCharts = computed(() => [
+    { title: 'Frecuencia semanal', unit: 'sesiones', ...this.weeks() },
+    { title: 'Entrenamientos por mes', unit: 'sesiones', ...this.months() },
+    { title: 'Series efectivas por fecha', unit: 'series', ...this.performance() },
+    {
+      title: 'Volumen por ejercicio y equipo',
+      unit: 'kg',
+      labels: this.volumeLabels(),
+      values: this.volumeValues(),
+    },
+    {
+      title: 'Series por músculo principal',
+      unit: 'series',
+      labels: this.muscles().map(this.muscleName),
+      values: this.muscles().map(this.mainSets),
+    },
+    ...(this.id() ? this.trends() : []),
+  ]);
+  protected current = computed(() => {
+    const i = this.mode();
+    if (this.id()) {
+      if (i < 3) return this.trends()[i];
+      const points = this.history()
+        .slice()
+        .reverse()
+        .flatMap((g) => {
+          const values = g.map(estimatedMax).filter((v) => v !== null);
+          return values.length ? [{ date: g[0].session.localDate, value: Math.max(...values) }] : [];
+        });
+      return {
+        title: '1RM estimado',
+        unit: 'kg',
+        labels: points.map((p) => p.date),
+        values: points.map((p) => p.value),
+      };
+    }
+    const buckets = new Map<string, number>();
+    const rows = groupBy(this.rows(), (s) => s.session.id);
+    for (const s of this.sessions()) {
+      let key = s.localDate;
+      if (this.days() === 30) {
+        const d = new Date(key + 'T12:00:00');
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        key = localDay(d);
+      } else if (this.days() !== 7) key = key.slice(0, 7);
+      const sample = rows.get(s.id) ?? [];
+      const loads = sample.map((v) => measures(v).kg).filter((v) => v !== null);
+      const value =
+        i === 0
+          ? 1
+          : i === 1
+            ? sample.length
+            : i === 2
+              ? loads.length && this.volumes().length === 1
+                ? loads.reduce((a, b) => a + b, 0)
+                : null
+              : s.durationSeconds == null
+                ? null
+                : s.durationSeconds / 60;
+      if (value !== null) buckets.set(key, (buckets.get(key) ?? 0) + value);
+    }
+    const labels = [...buckets.keys()].sort();
+    return {
+      title: this.modes()[i],
+      unit: ['sesiones', 'series', 'kg', 'min'][i],
+      labels,
+      values: labels.map((k) => buckets.get(k)!),
+    };
+  });
+  protected summary = computed(() => {
+    const icons = this.metricIcons,
+      volume = this.volumes(),
+      best = this.best(),
+      loads = this.rows().flatMap((s) => (s.row.grams === null ? [] : [s.row.grams / 1000])),
+      max = this.rows()
+        .map(estimatedMax)
+        .filter((v) => v !== null);
+    const v = {
+      title: 'Volumen externo',
+      value: volume.length === 1 ? number(volume[0][1]) : '—',
+      unit: 'kg',
+      note: volume.length > 1 ? 'Detalle por equipo' : 'Carga acumulada',
+      icon: icons.volume,
+    };
+    return this.id()
+      ? [
+          {
+            title: 'Mejor carga',
+            value: loads.length ? number(Math.max(...loads)) : '—',
+            unit: 'kg',
+            note: 'Variante seleccionada',
+            icon: icons.sessions,
+          },
+          {
+            title: 'Mejor serie',
+            value: best ? number(best.value) : '—',
+            unit: best?.unit ?? '',
+            note: best
+              ? (best.s.row.grams === null ? '' : number(best.s.row.grams / 1000) + ' kg × ') +
+                number(best.s.row.amount ?? 0) +
+                (best.s.entry.min_seconds ? ' s' : ' reps')
+              : 'Sin registros',
+            icon: icons.sets,
+          },
+          v,
+          {
+            title: '1RM estimado',
+            value: max.length ? number(Math.max(...max)) : '—',
+            unit: 'kg',
+            note: max.length ? 'Estimación' : 'Sin estimación',
+            icon: icons.volume,
+          },
+        ]
+      : [
+          {
+            title: 'Entrenamientos',
+            value: number(this.sessions().length),
+            unit: '',
+            note: this.days()
+              ? (this.delta() >= 0 ? '+' : '') + this.delta() + ' frente al anterior'
+              : 'Todo el historial',
+            icon: icons.sessions,
+          },
+          {
+            title: 'Series efectivas',
+            value: number(this.rows().length),
+            unit: '',
+            note: 'Series confirmadas',
+            icon: icons.sets,
+          },
+          v,
+          {
+            title: 'Tiempo entrenado',
+            value: number(Math.round(this.minutes())),
+            unit: 'min',
+            note: 'Tiempo total',
+            icon: icons.duration,
+          },
+        ];
   });
 }

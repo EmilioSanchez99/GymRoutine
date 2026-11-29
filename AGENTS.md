@@ -9,3 +9,7 @@ Antes de trabajar, lee [REQUIREMENTS.md](docs/REQUIREMENTS.md), [ARCHITECTURE.md
 - Para migraciones, prueba sobre datos de una versión anterior con sesión activa y cola pendiente. Para cambios de dependencia, verifica soporte oficial, pares y build limpio. Versiona el lockfile.
 - Sigue [CONTRIBUTING.md](CONTRIBUTING.md). Antes de cerrar una fase ejecuta tests aplicables, lint, tipos y build, registra resultados y limitaciones, actualiza documentos y marca únicamente tareas verificadas.
 - Requieren autorización los pushes, merges a main, alta de servicios, despliegues, costes, exposición de datos y operaciones destructivas. Mantén las credenciales fuera de Git y del bundle. La primera entrega es exclusivamente documental.
+
+## Diseño de pantallas
+
+Usa la [especificación visual](docs/design/UI-SPECIFICATION.md), los [tokens](docs/design/design-tokens.json), el [prototipo](docs/design/prototype.html) y las [capturas aprobadas](docs/design/mockups/). Aplica las reglas compartidas de `src/redesign.scss` a las vistas Angular/Ionic. Mantén las acciones de edición explícitas y las cifras vinculadas a los datos de la cuenta. Antes de cerrar un cambio visual, compara cada pantalla afectada con su referencia a 402 × 874 píxeles CSS. Revisa ambos temas, 360 y 430 px, Chromium y WebKit, el foco, los controles táctiles y la navegación inferior. Regenera la [galería de verificación](docs/design/final/README.md) con cuentas temporales.

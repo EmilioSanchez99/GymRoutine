@@ -23,6 +23,7 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   let exercise = await openExercise(page,'Extensión de cuádriceps');
   await exercise.getByRole('button',{name:'Añadir serie'}).click();
   let form = exercise.locator('form');
+  await form.getByText('Equipo y tipo de serie').click();
   await form.getByLabel('Máquina utilizada').fill('M1');
   await form.getByLabel('Peso (kg)',{exact:true}).fill('52,5');
   await form.getByLabel('Repeticiones',{exact:true}).fill('10');
@@ -57,6 +58,7 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   exercise = await openExercise(page,'Extensión de cuádriceps');
   await exercise.getByRole('button',{name:'Añadir serie'}).click();
   form = exercise.locator('form');
+  await form.getByText('Equipo y tipo de serie').click();
   await form.getByLabel('Máquina utilizada').fill('M1');
   await expect(form.getByRole('button',{name:'Usar valores anteriores'})).toBeVisible();
   await expect(form.getByLabel('Peso (kg)',{exact:true})).toHaveValue('');
@@ -78,6 +80,7 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
     await exercise.getByRole('button',{name:'Añadir serie'}).click();
     await expect(exercise.locator('form')).toHaveCount(index + 1);
     const form = exercise.locator('form').nth(index);
+    await form.getByText('Equipo y tipo de serie').click();
     await form.getByRole('combobox',{name:'Lado',exact:true}).selectOption(side);
     await form.getByLabel('Segundos').fill('35');
     await form.getByRole('button',{name:'Completar serie'}).click();
@@ -105,6 +108,7 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
   await page.reload();
   await page.context().setOffline(false);
   await page.getByRole('link',{name:'Perfil',exact:true}).click();
+  if(!await page.locator('details.sync').getAttribute('open') && !await page.getByRole('button',{name:'Sincronizar ahora'}).isVisible()) await page.locator('details.sync summary').click();
   await page.getByRole('button',{name:'Sincronizar ahora'}).click();
   await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:30000});
   const fresh = await browser.newContext({baseURL});
@@ -120,8 +124,11 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
   } finally { await fresh.close(); }
 });
 
-test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escritura fallida', async ({ page, browser }) => {
-  await enter(page);
+test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escritura fallida', async ({ page, browser, context }) => {
+  const migrationAccount = JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'))[9];
+  await enter(page, migrationAccount);
+  await expect(page.getByRole('button',{name:'Iniciar día 1'})).toBeVisible();
+  await context.setOffline(true);
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   await expect(page.getByText('Sesión activa · Pendiente de sincronizar')).toBeVisible();
   const backup = await page.evaluate(async () => {
@@ -145,7 +152,7 @@ test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escri
     db.close();
     return {name,tables};
   });
-  const upgraded = await browser.newContext({baseURL:'http://127.0.0.1:4173'});
+  const upgraded = await browser.newContext({baseURL:'http://127.0.0.1:4173', serviceWorkers:'block'});
   try {
     await upgraded.route('**/rest/v1/workout_feed?*', route => route.abort());
     const next = await upgraded.newPage();
@@ -165,8 +172,8 @@ test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escri
       });
       db.close();
     }, backup);
-    await next.getByLabel('Correo electrónico').fill(account.email);
-    await next.getByLabel('Contraseña',{exact:true}).fill(account.password);
+    await next.getByLabel('Correo electrónico').fill(migrationAccount.email);
+    await next.getByLabel('Contraseña',{exact:true}).fill(migrationAccount.password);
     await next.getByRole('button',{name:'Entrar'}).click();
     await next.getByRole('link',{name:'Continuar entrenamiento'}).click();
     const exercise = await openExercise(next,'Prensa de piernas');
@@ -206,6 +213,20 @@ test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escri
 });
 
 test('recupera una sesión offline en otra instalación aunque se pierda el acuse', async ({ page, context, browser, baseURL }) => {
+  await page.addInitScript(() => {
+    const request = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = String(input);
+      if (url.includes('/rest/v1/workout_feed?') && sessionStorage.getItem('qa-expired'))
+        return Response.json({code:'PGRST303',message:'JWT expired'}, {status:401});
+      const response = await request(input, init);
+      if (url.endsWith('/rpc/push_workout') && response.ok && sessionStorage.getItem('qa-ack')==='armed') {
+        sessionStorage.setItem('qa-ack','lost');
+        throw new TypeError('Acuse perdido en la prueba');
+      }
+      return response;
+    };
+  });
   await enter(page,syncAccount);
   await expect(page.getByRole('button',{name:'Iniciar día 1'})).toBeVisible();
   await context.setOffline(true);
@@ -217,17 +238,11 @@ test('recupera una sesión offline en otra instalación aunque se pierda el acus
   await form.getByLabel('Repeticiones',{exact:true}).fill('7');
   await form.getByRole('button',{name:'Completar serie'}).click();
   await expect(form.getByRole('button',{name:'Desmarcar serie'})).toBeVisible();
-  let lost = false;
-  await context.route('**/rest/v1/rpc/push_workout', async route => {
-    if (lost) return route.continue();
-    const response = await route.fetch();
-    expect(response.ok()).toBeTruthy();
-    lost = true;
-    await route.abort();
-  });
+  await page.evaluate(() => sessionStorage.setItem('qa-ack','armed'));
   await context.setOffline(false);
   await page.getByRole('link',{name:'Perfil',exact:true}).click();
-  await expect.poll(() => lost).toBe(true);
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('qa-ack')), {timeout:20000}).toBe('lost');
+  if(!await page.locator('details.sync').getAttribute('open') && !await page.getByRole('button',{name:'Sincronizar ahora'}).isVisible()) await page.locator('details.sync summary').click();
   await page.getByRole('button',{name:'Sincronizar ahora'}).click();
   await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:30000});
   const other = await browser.newContext({baseURL});
@@ -250,13 +265,12 @@ test('recupera una sesión offline en otra instalación aunque se pierda el acus
     const first = await openExercise(page,'Extensión de cuádriceps');
     await first.getByLabel('Repeticiones',{exact:true}).fill('8');
     await page.getByRole('link',{name:'Perfil',exact:true}).click();
-    await context.route('**/rest/v1/workout_feed?*', route => route.fulfill({
-      status:401,contentType:'application/json',body:JSON.stringify({code:'PGRST303',message:'JWT expired'})
-    }));
+    await page.evaluate(() => sessionStorage.setItem('qa-expired','1'));
     await context.setOffline(false);
     await expect(page.getByText(/Inicia sesión para sincronizar · [1-9]/)).toBeVisible();
-    await context.unroute('**/rest/v1/workout_feed?*');
-    await page.getByRole('button',{name:'Sincronizar ahora'}).click();
+    await page.evaluate(() => sessionStorage.removeItem('qa-expired'));
+    if(!await page.locator('details.sync').getAttribute('open') && !await page.getByRole('button',{name:'Sincronizar ahora'}).isVisible()) await page.locator('details.sync summary').click();
+  await page.getByRole('button',{name:'Sincronizar ahora'}).click();
     await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible();
     await other.setOffline(false);
     await next.getByRole('link',{name:'Perfil',exact:true}).click();

@@ -1,0 +1,231 @@
+@if (routineError() || store.error()) {
+  <p role="alert">No se pudo leer el historial del dispositivo.</p>
+}
+@if (data(); as d) {
+  <div class="periods">
+    @for (p of ranges; track p[0]) {
+      <button [attr.aria-pressed]="days() === p[0]" (click)="days.set(p[0])">{{ p[1] }}</button>
+    }
+  </div>
+  <button class="pick" (click)="picker.showModal()">
+    <ion-icon [icon]="metricIcons.sessions" />{{ id() ? name() : "Todos los ejercicios" }} <span>⌄</span>
+  </button>
+  <dialog #picker aria-label="Seleccionar ejercicio">
+    <header>
+      <h2>Ejercicio</h2>
+      <button (click)="picker.close()">Cerrar</button>
+    </header>
+    <button (click)="choose(''); picker.close()">Todos los ejercicios</button>
+    @for (e of d.catalog; track e.id) {
+      <button (click)="choose(e.id); picker.close()">{{ e.name }}</button>
+    }
+  </dialog>
+  @if (id()) {
+    <section class="panel exercise">
+      @if (photo()) {
+        <img [src]="photo()" alt="" />
+      }
+      <div>
+        <small>PROGRESO INDIVIDUAL</small>
+        <h2>{{ name() }}</h2>
+        <p>{{ groups(id()).join(" · ") }}</p>
+      </div>
+    </section>
+    @if (variants().length) {
+      <fieldset class="variants"><legend>Equipo y lado</legend>
+        @for (pair of variants(); track pair[0]) {
+          <label><input type="radio" name="equipment" [checked]="key()===pair[0]" (change)="selection.set(pair[0])">
+            {{ variantText(pair[1][0]) }}</label>
+        }
+      </fieldset>
+    }
+  }
+  <section class="cards">
+    @for (card of summary(); track card.title) {
+      <article>
+        <ion-icon [icon]="card.icon" /><span>{{ card.title }}</span
+        ><strong
+          >{{ card.value }} <small>{{ card.unit }}</small></strong
+        ><small>{{ card.note }}</small>
+      </article>
+    }
+  </section>
+  @if (!sessions().length) {
+    <p class="panel">Todavía no hay entrenamientos registrados para esta selección.</p>
+  } @else {
+    <section>
+      <h2>{{ id() ? "Evolución del ejercicio" : "Actividad y evolución" }}</h2>
+      <div class="panel activity">
+        <div class="periods">
+          @for (m of modes(); track m; let i = $index) {
+            <button [attr.aria-pressed]="mode() === i" (click)="mode.set(i)">{{ m }}</button>
+          }
+        </div>
+        <app-progress-chart
+          [title]="current().title"
+          [labels]="current().labels"
+          [unit]="current().unit"
+          [values]="current().values"
+          [type]="id() ? 'line' : 'bar'"
+        />
+      </div>
+    </section>
+    @if (id()) {
+      <section class="panel">
+        <h2>Próximo objetivo</h2>
+        <p>{{ advice() || "Aún no hay datos suficientes para recomendar una carga." }}</p>
+        @if (rows().at(-1); as latest) {
+          <small
+            >{{ latest.entry.min_sets }} series objetivo · Última carga:
+            {{ latest.row.grams === null ? "—" : number(latest.row.grams / 1000) + " kg" }}</small
+          >
+        }
+        <label
+          >Escalón disponible en este equipo (kg)<input
+            #inc
+            type="number"
+            min="0.001"
+            step="any"
+            (input)="step.set(inc.valueAsNumber)"
+        /></label>
+        <p>{{ performanceDelta() }}</p>
+      </section>
+      <dialog #workout aria-label="Entrenamiento completo">
+        <header>
+          <h2>Entrenamiento completo</h2>
+          <button (click)="workout.close()">Cerrar</button>
+        </header>
+        @if (full(); as record) {
+          <app-session-detail [detail]="record" />
+        } @else {
+          <p>{{ readError() ? "No se pudo leer la sesión." : "Leyendo sesión…" }}</p>
+        }
+      </dialog>
+      <details class="panel">
+        <summary>Historial cronológico de series</summary>
+        @for (g of history(); track g[0].session.id) {
+          <article>
+            <small>{{ formatLabel(g[0].session.localDate) }}</small>
+            <h3>{{ g[0].session.dayName }}</h3>
+            @for (s of g; track s.row.id) {
+              <p>
+                Serie {{ s.row.position }} ·
+                {{ s.row.grams === null ? "Sin carga" : number(s.row.grams / 1000) + " kg" }} ×
+                {{ s.row.amount }} {{ s.entry.min_seconds ? "s" : "reps" }}
+              </p>
+            }
+            <button (click)="openSession(g[0].session.id); workout.showModal()">
+              Ver entrenamiento completo
+            </button>
+          </article>
+        }
+      </details>
+    } @else {
+      <section>
+        <h2>Grupos musculares</h2>
+        <div class="panel">
+          <div class="maps">
+            @for (back of [false, true]; track back) {
+              <figure>
+                <svg viewBox="0 0 84 142" aria-hidden="true">
+                  <circle cx="42" cy="12" r="9" />
+                  <path
+                    d="M35 22 Q42 25 49 22 L61 27 70 52 76 72 70 75 57 48 54 65 57 80 53 108 51 137 44 137 42 92 40 137 33 137 30 108 27 80 30 65 27 48 14 75 8 72 14 52 23 27Z"
+                  />
+                  @for (zone of zones; track zone.name) {
+                    @if (zone.back === back) {
+                      @for (side of [false, true]; track side) {
+                        <ellipse
+                          [attr.cx]="side ? 84 - zone.x : zone.x"
+                          [attr.cy]="zone.y"
+                          [attr.rx]="zone.w"
+                          [attr.ry]="zone.h"
+                          [attr.class]="zoneClass(zone.name)"
+                        />
+                      }
+                    }
+                  }
+                </svg>
+                <figcaption>{{ back ? "Posterior" : "Frontal" }}</figcaption>
+              </figure>
+            }
+          </div>
+          <div class="map-key"><span>Principal</span><span>Secundaria</span></div><small>Participación según el catálogo de ejercicios</small>
+          @for (m of activeMuscles(); track m.name) {
+            <div class="muscle">
+              <b>{{ m.name }}</b
+              ><small>{{ m.main }} principales · {{ m.secondary }} secundarias</small
+              ><meter min="0" [max]="rows().length || 1" [value]="m.main + m.secondary"></meter>
+            </div>
+          }
+          <details>
+            <summary>Ver detalle muscular</summary>
+            @for (m of muscles(); track m.name) {
+              <div class="line">
+                <b>{{ m.name }}</b
+                ><small
+                  >{{ m.main }} principales · {{ m.secondary }} secundarias ·
+                  {{ m.sessions.size }} sesiones</small
+                >
+              </div>
+            }
+          </details>
+        </div>
+      </section>
+    }
+    <section>
+      <h2>Récords personales</h2>
+      @for (r of hits().slice(0, 2); track $index) {
+        <article class="record">
+          <ion-icon [icon]="trophy" />
+          <div>
+            <small>{{ r.label }}</small
+            ><strong
+              >{{ number(r.value) }} <small>{{ r.unit }}</small></strong
+            >
+            <p>{{ r.sample.entry.exercise.name }}</p>
+            <small
+              >{{ formatLabel(r.sample.session.localDate) }}
+              @if (r.previous !== null) {
+                · +{{ number(r.value - r.previous) }} {{ r.unit }}
+              }
+            </small>
+          </div>
+        </article>
+      } @empty {
+        <p class="panel">Sin récords en el periodo.</p>
+      }
+      @if (hits().length) {
+        <details class="panel">
+          <summary>Ver todos los récords</summary>
+          @for (r of hits(); track $index) {
+            <div class="line">
+              <b>{{ r.label }} · {{ number(r.value) }} {{ r.unit }}</b
+              ><span>{{ r.sample.entry.exercise.name }}</span
+              ><small
+                >{{ variantText(r.sample) }} · {{ formatLabel(r.sample.session.localDate) }}
+                @if (r.previous !== null) {
+                  · Anterior {{ number(r.previous) }} {{ r.unit }}
+                }
+              </small>
+            </div>
+          }
+        </details>
+      }
+    </section>
+  }
+  <details #stats (toggle)="detailsOpen.set(stats.open)" class="panel">
+    <summary>Estadísticas detalladas</summary>
+    @if (stats.open || detailsOpen()) {
+      <p>
+        {{ number(reps()) }} repeticiones ·
+        {{ sessions().length ? number(minutes() / sessions().length) : "—" }} min por sesión
+      </p>
+      @for (c of detailCharts(); track c.title) {
+        <app-progress-chart [title]="c.title" [unit]="c.unit" [labels]="c.labels" [values]="c.values" />
+      }
+    }
+  </details>
+} @else {
+  <p role="status">Leyendo el historial local…</p>
+}
