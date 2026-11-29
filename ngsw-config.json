@@ -9,6 +9,7 @@
         "files": [
           "/index.html",
           "/manifest.webmanifest",
+          "/local-config.json",
           "/*.css",
           "/*.js",
           "/*.png"

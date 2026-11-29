@@ -16,6 +16,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run backend:start
+      - run: npx supabase migration up --local
+      - run: npm run backend:prepare
+      - run: npm run test:accounts
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

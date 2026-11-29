@@ -1,5 +1,13 @@
 # Acceso y aislamiento
 
+## Implementado en F1.2
+
+El alta administrativa crea perfil y preferencias dentro de la transacción de Auth. La FK compuesta entre preferencias y perfil valida la propiedad. La API permite leer las filas propias y guardar nombre, objetivos y unidad mediante una RPC con versión esperada. Una versión antigua o un valor inválido cancela el cambio completo. Las cuatro cuentas son sintéticas. El generador conserva las contraseñas exclusivamente en un archivo local de desarrollo. El navegador recibe la URL local y la clave pública.
+
+La CLI solicita una red Docker con enlace a loopback. En el PC de desarrollo, Docker Desktop anunció también interfaces externas. Se aplicó la regla entrante de Firewall de Windows `GymRoutine-Supabase-local-only` para bloquear TCP 54321, 54322 y 54324 en interfaces de red. En otro equipo, comprobar las publicaciones efectivas antes de usar la pila en una red compartida. [Desarrollo local de Supabase](https://supabase.com/docs/guides/local-development)
+
+La recuperación usa un código del correo y un cliente efímero. El cierre de sesión se propaga entre pestañas. La edición de perfil en esta fase requiere conexión y conserva el formulario visible si falla el guardado. La cola local de escrituras y el manejo de una sesión de entrenamiento caducada pertenecen a los siguientes incrementos.
+
 Supabase Auth con contraseña, persistencia, recuperación y altas administrativas para cuatro cuentas. Desactivar registro público y probarlo desde el cliente HTTP. Permitir únicamente URLs de retorno del entorno. El guard de Angular controla navegación. Cada petición privada exige identidad y autorización del servidor.
 
 | Superficie | Control | Verificación |
