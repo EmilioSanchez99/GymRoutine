@@ -37,4 +37,8 @@ Usa `npm run lint`, `npm run typecheck` y `npm test` para las comprobaciones loc
 
 Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tres días del plan con ejercicios, series, repeticiones o segundos por lado y descansos. Calendario muestra la distribución semanal, incluida la escalada suave del lunes. Al iniciar un día se guarda la sesión en este dispositivo. Puedes cerrar la PWA y utilizar «Continuar entrenamiento» en Inicio al volver.
 
-La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar. El registro de series y el cierre del entrenamiento corresponden a F1.4. Las operaciones locales quedan pendientes hasta incorporar el transporte de F1.5.
+En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introduce la carga en kg y las repeticiones o segundos. Indica el lado si corresponde. Puedes añadir descargas, marcar el fallo y completar o desmarcar cada serie. «Usar valores anteriores» copia una referencia comparable y deja la serie pendiente de confirmación.
+
+«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan en este navegador y quedan pendientes de sincronización entre dispositivos hasta F1.5.
+
+La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.

@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { Tables } from '../auth/database.types';
+import { RegisterError, targetReached, validateSet, type Convention, type DropRecord, type Edit, type EndStatus, type SetDetail, type SetRecord } from './set-record';
 
 export type Day = Tables<'routine_days'>;
 type Prescription = Tables<'routine_exercises'>;
@@ -24,7 +25,10 @@ export interface SessionSnapshot {
   startedAt: string;
   localDate: string;
   timeZone: string;
-  status: 'active';
+  status: 'active' | EndStatus;
+  finishedAt?: string;
+  durationSeconds?: number;
+  lastOperationId?: string;
 }
 export interface ExerciseSnapshot extends PlannedExercise {
   sessionId: string;
@@ -43,6 +47,12 @@ export interface StartOperation {
   payload: { session: SessionSnapshot; exercises: ExerciseSnapshot[] };
 }
 
+interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
+  kind: Edit['kind'];
+  dependsOn: string;
+  payload: { sessionId: string; set?: SetDetail; removedId?: string; session?: SessionSnapshot };
+}
+
 export class AccountDatabase extends Dexie {
   routines!: Table<Tables<'routines'>, string>;
   days!: Table<Day, string>;
@@ -51,7 +61,9 @@ export class AccountDatabase extends Dexie {
   week!: Table<Tables<'weekly_plan'>, string>;
   sessions!: Table<SessionSnapshot, string>;
   snapshots!: Table<ExerciseSnapshot, string>;
-  outbox!: Table<StartOperation, string>;
+  outbox!: Table<StartOperation | EditOperation, string>;
+  sets!: Table<SetRecord, string>;
+  drops!: Table<DropRecord, string>;
   meta!: Table<{ key: string }, string>;
 
   constructor(readonly owner: string) {
@@ -60,6 +72,9 @@ export class AccountDatabase extends Dexie {
       routines: 'id', days: 'id,position', entries: 'id,day_id', catalog: 'id',
       week: 'id,[weekday+position]', sessions: 'id,status',
       snapshots: 'id,sessionId', outbox: 'id,status,entityId', meta: 'key',
+    });
+    this.version(2).stores({
+      sets: 'id,sessionId,snapshotId,exerciseId', drops: 'id,setId',
     });
   }
 
@@ -102,7 +117,113 @@ export class AccountDatabase extends Dexie {
       }
       const active = await this.sessions.where('status').equals('active').first();
       const exercises = active ? await this.snapshots.where('sessionId').equals(active.id).sortBy('position') : [];
-      return { days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises };
+      const sets = active ? await this.detailSets(active.id) : [];
+      const history = (await this.sessions.where('status').anyOf('completed','incomplete','cancelled').toArray())
+        .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
+      const finished = new Map(history.filter(s => s.status !== 'cancelled').map(s => [s.id, s.startedAt]));
+      const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
+        .filter(s => s.completedAt && finished.has(s.sessionId))
+        .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
+      return { days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+    });
+  }
+
+  private async detailSets(sessionId: string): Promise<SetDetail[]> {
+    const rows = await this.sets.where('sessionId').equals(sessionId).sortBy('position');
+    const drops = await this.drops.where('setId').anyOf(rows.map(r => r.id)).sortBy('position');
+    return rows.map(row => ({ ...row, drops: drops.filter(drop => drop.setId === row.id) }));
+  }
+
+  async detail(id: string) {
+    return this.transaction('r', [this.sessions,this.snapshots,this.sets,this.drops], async () => {
+      const session = await this.sessions.get(id);
+      if (!session || session.userId !== this.owner) throw new RegisterError('Sesión no disponible.');
+      return { session, exercises: await this.snapshots.where('sessionId').equals(id).sortBy('position'), sets: await this.detailSets(id) };
+    });
+  }
+
+  async record(sessionId: string, edit: Edit) {
+    await this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox], async () => {
+      const session = await this.sessions.get(sessionId);
+      if (!session || session.userId !== this.owner || session.status !== 'active')
+        throw new RegisterError('Esta sesión ya no está activa.');
+      const dependsOn = session.lastOperationId ?? (await this.outbox.where('entityId').equals(session.id)
+        .filter(op => op.kind === 'start_session').first())?.id;
+      if (!dependsOn) throw new RegisterError('Falta la operación de inicio de esta sesión.');
+      const now = new Date().toISOString();
+      const id = crypto.randomUUID();
+      const payload: EditOperation['payload'] = { sessionId };
+      let entityId = sessionId;
+      if (edit.kind === 'finish_session') {
+        if (edit.status === 'completed') {
+          const entries = await this.snapshots.where('sessionId').equals(sessionId).toArray();
+          const sets = await this.detailSets(sessionId);
+          if (!entries.every(entry => targetReached(entry, sets)))
+            throw new RegisterError('Quedan series objetivo. Puedes guardar la sesión como incompleta.');
+        }
+        session.status = edit.status;
+        session.finishedAt = now;
+        session.durationSeconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(session.startedAt)) / 1000));
+        payload.session = { ...session };
+      } else if (edit.kind === 'add_set') {
+        const entry = await this.snapshots.get(edit.snapshotId);
+        if (!entry || entry.sessionId !== sessionId) throw new RegisterError('Ejercicio no disponible.');
+        const existing = await this.sets.where('snapshotId').equals(entry.id).toArray();
+        const row: SetRecord = {
+          id: crypto.randomUUID(), sessionId, snapshotId: entry.id, exerciseId: entry.exercise_id,
+          position: Math.max(0,...existing.map(s => s.position)) + 1, grams: null, amount: null,
+          convention: entry.exercise.weight_convention === 'variant' ? '' : entry.exercise.weight_convention as Convention,
+          equipment: '', dumbbells: entry.per_side ? 1 : 2, category: 'normal', side: '',
+          failure: false, rir: null, rpe: null, completedAt: null,
+        };
+        await this.sets.add(row);
+        entityId = row.id;
+        payload.set = { ...row, drops: [] };
+      } else {
+        const row = await this.sets.get(edit.setId);
+        if (!row || row.sessionId !== sessionId) throw new RegisterError('La serie ya no está disponible.');
+        entityId = row.id;
+        if (edit.kind === 'remove_set') {
+          await this.drops.where('setId').equals(row.id).delete();
+          await this.sets.delete(row.id);
+          payload.removedId = row.id;
+        } else {
+          const entry = await this.snapshots.get(row.snapshotId);
+          if (!entry || entry.sessionId !== sessionId) throw new RegisterError('Ejercicio no disponible.');
+          if (edit.kind === 'edit_set') Object.assign(row, edit.patch);
+          const drops = await this.drops.where('setId').equals(row.id).sortBy('position');
+          if (edit.kind === 'add_drop') {
+            const drop = { id: crypto.randomUUID(), setId: row.id, position: (drops.at(-1)?.position ?? 0) + 1, grams: null, amount: null, failure: false, completedAt: null };
+            await this.drops.add(drop);
+            drops.push(drop);
+          } else if (edit.kind === 'edit_drop' || edit.kind === 'remove_drop' || edit.kind === 'toggle_drop') {
+            const index = drops.findIndex(drop => drop.id === edit.dropId);
+            if (index < 0) throw new RegisterError('La descarga ya no está disponible.');
+            if (edit.kind !== 'remove_drop') {
+              if (edit.kind === 'edit_drop') Object.assign(drops[index], edit.patch);
+              const confirm = edit.kind === 'toggle_drop' && edit.completed;
+              if (confirm) validateSet({ ...row, drops: drops.slice(0, index + 1) }, entry, true);
+              drops[index].completedAt = confirm ? now : null;
+              await this.drops.put(drops[index]);
+            } else {
+              await this.drops.delete(edit.dropId);
+              drops.splice(index,1);
+            }
+          }
+          row.completedAt = edit.kind === 'toggle_set' && edit.completed ? now : null;
+          payload.set = { ...row, drops };
+          validateSet(payload.set, entry, !!row.completedAt);
+          if (row.completedAt && drops.length) {
+            for (const drop of drops) drop.completedAt ??= now;
+            await this.drops.bulkPut(drops);
+          }
+          await this.sets.put(row);
+        }
+      }
+      session.lastOperationId = id;
+      await this.sessions.put(session);
+      await this.outbox.add({ id, userId: this.owner, entityId, protocol: 1, baseVersion: 0,
+        dependsOn, kind: edit.kind, status: 'pending', attempts: 0, createdAt: now, payload });
     });
   }
 

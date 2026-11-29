@@ -2,6 +2,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { liveQuery } from 'dexie';
 import { Auth } from '../auth/auth';
 import { AccountDatabase } from './account-database';
+import { RegisterError, type Edit } from './set-record';
 
 type View = Awaited<ReturnType<AccountDatabase['view']>>;
 
@@ -11,7 +12,8 @@ export class RoutineStore {
   private readonly attempt = signal(0);
   private readonly owner = computed(() => this.auth.ownerId());
   private readonly result = signal<{ owner: string; view: View } | null>(null);
-  private readonly failure = signal<{ owner: string; message: string } | null>(null);
+  private readonly failure = signal<{ owner: string; message: string; retry?: () => void } | null>(null);
+  readonly canRetry = computed(() => !!this.error() && !!this.failure()?.retry);
   private db?: AccountDatabase;
   readonly view = computed(() => this.result()?.owner === this.owner() ? this.result()?.view : undefined);
   readonly error = computed(() => this.failure()?.owner === this.owner() ? this.failure()?.message : undefined);
@@ -29,7 +31,7 @@ export class RoutineStore {
       let subscription: { unsubscribe(): void } | undefined;
       const valid = () => !controller.signal.aborted && this.owner() === owner;
       const failed = () => {
-        if (valid()) this.failure.set({ owner, message: 'No se pudo preparar la rutina. Comprueba la conexión y el espacio disponible.' });
+        if (valid()) this.failure.set({ owner, message: 'No se pudo preparar la rutina. Comprueba la conexión y el espacio disponible.', retry: () => this.attempt.update(value => value + 1) });
       };
       onCleanup(() => {
         controller.abort();
@@ -61,7 +63,35 @@ export class RoutineStore {
     });
   }
 
-  retry() { this.attempt.update(value => value + 1); }
+  retry() {
+    const failure = this.failure();
+    if (!failure?.retry || failure.owner !== this.owner()) return;
+    this.failure.set(null);
+    failure.retry();
+  }
+
+  async detail(id: string) {
+    const db = this.db;
+    if (!db || db.owner !== this.owner()) return;
+    const detail = await db.detail(id);
+    return this.db === db && db.owner === this.owner() ? detail : undefined;
+  }
+
+  async record(sessionId: string, edit: Edit) {
+    const db = this.db;
+    if (!db || db.owner !== this.owner()) return false;
+    try {
+      await db.record(sessionId, edit);
+      if (this.db !== db || db.owner !== this.owner()) return false;
+      this.failure.set(null);
+      return true;
+    } catch (error) {
+      if (this.db === db && db.owner === this.owner()) this.failure.set({ owner: db.owner,
+        message: error instanceof RegisterError ? error.message : 'No se pudo guardar el cambio en este dispositivo. Reintenta antes de salir.',
+        retry: error instanceof RegisterError ? undefined : () => void this.record(sessionId, edit) });
+      return false;
+    }
+  }
 
   async start(dayId: string) {
     const db = this.db;
@@ -70,7 +100,7 @@ export class RoutineStore {
       await db.start(dayId);
       if (this.owner() === db.owner) this.failure.set(null);
     } catch {
-      if (this.owner() === db.owner) this.failure.set({ owner: db.owner, message: 'No se pudo guardar la sesión en este dispositivo.' });
+      if (this.owner() === db.owner) this.failure.set({ owner: db.owner, message: 'No se pudo guardar la sesión en este dispositivo.', retry: () => void this.start(dayId) });
     }
   }
 }
