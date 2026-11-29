@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { localStack, localClient } from '../scripts/local-stack.mjs';
 
-const accounts = JSON.parse(readFileSync('.local/test-accounts.json', 'utf8')) as { email: string; password: string }[];
+const accounts = JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8')) as { email: string; password: string }[];
 
 test('el cierre de sesión bloquea las dos pestañas y la ruta privada anterior', async ({ page, context }) => {
   await page.goto('/perfil');

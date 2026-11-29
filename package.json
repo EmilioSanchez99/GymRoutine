@@ -13,11 +13,12 @@
     "lint": "eslint src",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "test": "ng test --watch=false",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/with-qa-accounts.mjs browser",
     "preview": "vite preview --outDir dist/gymroutine/browser --host 127.0.0.1 --port 4173 --strictPort",
     "backend:start": "node scripts/start-local.mjs",
     "backend:prepare": "node scripts/prepare-local.mjs",
-    "test:accounts": "node --test scripts/accounts.test.mjs"
+    "test:accounts": "node scripts/with-qa-accounts.mjs accounts",
+    "test:routines": "node scripts/with-qa-accounts.mjs routines"
   },
   "dependencies": {
     "@angular/common": "22.3.0",
@@ -29,6 +30,7 @@
     "@angular/service-worker": "22.3.0",
     "@ionic/angular": "9.0.14",
     "@supabase/supabase-js": "2.119.2",
+    "dexie": "4.4.7",
     "ionicons": "8.1.1",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",

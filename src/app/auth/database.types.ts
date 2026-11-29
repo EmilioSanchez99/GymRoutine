@@ -4,6 +4,186 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
+            "exercises": {
+                Row: {
+                    "common_errors": string;
+                    "id": string;
+                    "muscles": string;
+                    "name": string;
+                    "source_page": number;
+                    "source_position": number;
+                    "technique": string;
+                    "weight_convention": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "common_errors": string;
+                    "id": string;
+                    "muscles": string;
+                    "name": string;
+                    "source_page": number;
+                    "source_position": number;
+                    "technique": string;
+                    "weight_convention": string;
+                };
+                Update: {
+                    "common_errors"?: string;
+                    "id"?: string;
+                    "muscles"?: string;
+                    "name"?: string;
+                    "source_page"?: number;
+                    "source_position"?: number;
+                    "technique"?: string;
+                    "weight_convention"?: string;
+                };
+                Relationships: [
+                ];
+            };
+            "routine_days": {
+                Row: {
+                    "id": string;
+                    "name": string;
+                    "position": number;
+                    "routine_id": string;
+                    "user_id": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "id"?: string;
+                    "name": string;
+                    "position": number;
+                    "routine_id": string;
+                    "user_id": string;
+                };
+                Update: {
+                    "id"?: string;
+                    "name"?: string;
+                    "position"?: number;
+                    "routine_id"?: string;
+                    "user_id"?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "routine_days_user_id_routine_id_fkey";
+                        columns: [
+                            "user_id",
+                            "routine_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "routines";
+                        referencedColumns: [
+                            "user_id",
+                            "id"
+                        ];
+                    }
+                ];
+            };
+            "routine_exercises": {
+                Row: {
+                    "day_id": string;
+                    "exercise_id": string;
+                    "id": string;
+                    "max_reps": number | null;
+                    "max_rest": number;
+                    "max_seconds": number | null;
+                    "max_sets": number;
+                    "min_reps": number | null;
+                    "min_rest": number;
+                    "min_seconds": number | null;
+                    "min_sets": number;
+                    "per_side": string;
+                    "position": number;
+                    "rir_max": number;
+                    "rir_min": number;
+                    "user_id": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "day_id": string;
+                    "exercise_id": string;
+                    "id"?: string;
+                    "max_reps"?: number | null;
+                    "max_rest": number;
+                    "max_seconds"?: number | null;
+                    "max_sets": number;
+                    "min_reps"?: number | null;
+                    "min_rest": number;
+                    "min_seconds"?: number | null;
+                    "min_sets": number;
+                    "per_side": string;
+                    "position": number;
+                    "rir_max"?: number;
+                    "rir_min"?: number;
+                    "user_id": string;
+                };
+                Update: {
+                    "day_id"?: string;
+                    "exercise_id"?: string;
+                    "id"?: string;
+                    "max_reps"?: number | null;
+                    "max_rest"?: number;
+                    "max_seconds"?: number | null;
+                    "max_sets"?: number;
+                    "min_reps"?: number | null;
+                    "min_rest"?: number;
+                    "min_seconds"?: number | null;
+                    "min_sets"?: number;
+                    "per_side"?: string;
+                    "position"?: number;
+                    "rir_max"?: number;
+                    "rir_min"?: number;
+                    "user_id"?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "routine_exercises_exercise_id_fkey";
+                        columns: [
+                            "exercise_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "exercises";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "routine_exercises_user_id_day_id_fkey";
+                        columns: [
+                            "user_id",
+                            "day_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "routine_days";
+                        referencedColumns: [
+                            "user_id",
+                            "id"
+                        ];
+                    }
+                ];
+            };
+            "routines": {
+                Row: {
+                    "id": string;
+                    "name": string;
+                    "template_key": string;
+                    "user_id": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "id"?: string;
+                    "name": string;
+                    "template_key": string;
+                    "user_id": string;
+                };
+                Update: {
+                    "id"?: string;
+                    "name"?: string;
+                    "template_key"?: string;
+                    "user_id"?: string;
+                };
+                Relationships: [
+                ];
+            };
             "user_preferences": {
                 Row: {
                     "created_at": string;
@@ -93,6 +273,51 @@ export type Database = {
                 Relationships: [
                 ];
             };
+            "weekly_plan": {
+                Row: {
+                    "activity": string;
+                    "day_id": string | null;
+                    "detail": string;
+                    "id": string;
+                    "position": number;
+                    "user_id": string;
+                    "weekday": number;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "activity": string;
+                    "day_id"?: string | null;
+                    "detail": string;
+                    "id"?: string;
+                    "position": number;
+                    "user_id": string;
+                    "weekday": number;
+                };
+                Update: {
+                    "activity"?: string;
+                    "day_id"?: string | null;
+                    "detail"?: string;
+                    "id"?: string;
+                    "position"?: number;
+                    "user_id"?: string;
+                    "weekday"?: number;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "weekly_plan_user_id_day_id_fkey";
+                        columns: [
+                            "user_id",
+                            "day_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "routine_days";
+                        referencedColumns: [
+                            "user_id",
+                            "id"
+                        ];
+                    }
+                ];
+            };
         };
         Views: {
             [_ in never]: never;
@@ -104,6 +329,12 @@ export type Database = {
                     "new_goals": string;
                     "new_name": string;
                     "new_unit": string;
+                };
+                Returns: undefined;
+            };
+            "seed_routine_v1": {
+                Args: {
+                    "owner_id": string;
                 };
                 Returns: undefined;
             };

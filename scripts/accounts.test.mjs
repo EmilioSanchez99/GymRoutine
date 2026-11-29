@@ -8,7 +8,7 @@ import { localStack, localClient } from './local-stack.mjs';
 test('cuatro cuentas privadas, autorización SQL y guardado atómico', async () => {
   const status = localStack();
   const create = () => localClient(status.API_URL, status.PUBLISHABLE_KEY || status.ANON_KEY);
-  const accounts = JSON.parse(await readFile('.local/test-accounts.json', 'utf8'));
+  const accounts = JSON.parse(await readFile(process.env.GYMROUTINE_QA_ACCOUNTS, 'utf8'));
   assert.equal(accounts.length, 4);
   const anonymous = create();
   const signup = await anonymous.auth.signUp({ email: 'alta-' + randomUUID() + '@gymroutine.test', password: randomUUID() });

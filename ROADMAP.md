@@ -26,9 +26,10 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
   - [x] Migraciones, Auth, guardas, recuperación, perfiles y preferencias. Crear cuatro cuentas de prueba.
   - [x] RLS, FK de padre/propietario y pruebas directas con dos JWT.
   - Evidencia en Windows: PostgreSQL 17.12, cuatro inicios de sesión independientes, alta pública rechazada, edición atómica con versión y prueba SQL de parentesco. Chromium verifica recuperación mediante el buzón local, navegación offline con sesión vigente y cierre de sesión en dos pestañas. El workflow incluye las pruebas del backend para su próxima ejecución remota.
-- [ ] F1.3 Preparar contenido y réplica por cuenta.
-  - [ ] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
-  - [ ] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
+- [x] F1.3 Preparar contenido y réplica por cuenta.
+  - [x] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
+  - [x] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
+  - Evidencia local: cuatro cuentas temporales recibieron 7+7+9 posiciones con sus rangos y ocho actividades semanales. Repetir el seed conservó una edición privada. Chromium comprobó el rollback al fallar la outbox, el arranque offline, la independencia del snapshot tras cambiar el catálogo y el aislamiento al cambiar de usuario.
 - [ ] F1.4 Implementar registro activo e historial básico.
   - [ ] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
   - [ ] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.

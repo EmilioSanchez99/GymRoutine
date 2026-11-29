@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-const [account] = JSON.parse(readFileSync('.local/test-accounts.json', 'utf8'));
+const [account] = JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'));
 
 test('navega, abre y cierra el modal y recupera el shell sin conexión', async ({ page, context }) => {
   await page.goto('/');

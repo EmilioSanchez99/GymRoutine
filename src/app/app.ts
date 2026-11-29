@@ -13,7 +13,7 @@ import { sections } from './sections';
     <ion-app>
       <header class="masthead"><img src="icon-192.png" alt="" width="36" height="36">GymRoutine</header>
       <main><router-outlet /></main>
-      @if (auth.user()) {
+      @if (auth.ownerId()) {
       <nav aria-label="Navegación principal">
         @for (item of sections; track item.path) {
           <a [routerLink]="['/', item.path]" routerLinkActive="active" ariaCurrentWhenActive="page">
