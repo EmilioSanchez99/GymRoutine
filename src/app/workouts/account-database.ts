@@ -1,0 +1,258 @@
+import Dexie, { type Table } from 'dexie';
+import type { Tables } from '../auth/database.types';
+import { RegisterError, targetReached, validateSet, type Convention, type DropRecord, type Edit, type EndStatus, type SetDetail, type SetRecord } from './set-record';
+
+export type Day = Tables<'routine_days'>;
+type Prescription = Tables<'routine_exercises'>;
+type Exercise = Tables<'exercises'>;
+export interface PlannedExercise extends Prescription { exercise: Exercise }
+export interface RoutineDay extends Day { entries: PlannedExercise[] }
+export interface RoutineBundle {
+  routine: Tables<'routines'>;
+  days: Day[];
+  entries: Prescription[];
+  catalog: Exercise[];
+  week: Tables<'weekly_plan'>[];
+}
+
+export interface SessionSnapshot {
+  id: string;
+  userId: string;
+  routineId: string;
+  routineName: string;
+  dayId: string;
+  dayName: string;
+  startedAt: string;
+  localDate: string;
+  timeZone: string;
+  status: 'active' | EndStatus;
+  finishedAt?: string;
+  durationSeconds?: number;
+  lastOperationId?: string;
+}
+export interface ExerciseSnapshot extends PlannedExercise {
+  sessionId: string;
+  plannedEntryId: string;
+}
+export interface StartOperation {
+  id: string;
+  userId: string;
+  entityId: string;
+  protocol: 1;
+  baseVersion: 0;
+  kind: 'start_session';
+  status: 'pending';
+  attempts: number;
+  createdAt: string;
+  payload: { session: SessionSnapshot; exercises: ExerciseSnapshot[] };
+}
+
+interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
+  kind: Edit['kind'];
+  dependsOn: string;
+  payload: { sessionId: string; set?: SetDetail; removedId?: string; session?: SessionSnapshot };
+}
+
+export class AccountDatabase extends Dexie {
+  routines!: Table<Tables<'routines'>, string>;
+  days!: Table<Day, string>;
+  entries!: Table<Prescription, string>;
+  catalog!: Table<Exercise, string>;
+  week!: Table<Tables<'weekly_plan'>, string>;
+  sessions!: Table<SessionSnapshot, string>;
+  snapshots!: Table<ExerciseSnapshot, string>;
+  outbox!: Table<StartOperation | EditOperation, string>;
+  sets!: Table<SetRecord, string>;
+  drops!: Table<DropRecord, string>;
+  meta!: Table<{ key: string }, string>;
+
+  constructor(readonly owner: string) {
+    super('gymroutine-' + owner, { autoOpen: false });
+    this.version(1).stores({
+      routines: 'id', days: 'id,position', entries: 'id,day_id', catalog: 'id',
+      week: 'id,[weekday+position]', sessions: 'id,status',
+      snapshots: 'id,sessionId', outbox: 'id,status,entityId', meta: 'key',
+    });
+    this.version(2).stores({
+      sets: 'id,sessionId,snapshotId,exerciseId', drops: 'id,setId',
+    });
+  }
+
+  async install(bundle: RoutineBundle) {
+    const { routine, days, entries, catalog, week } = bundle;
+    const dayIds = new Set(days.map(day => day.id));
+    const exerciseIds = new Set(catalog.map(exercise => exercise.id));
+    if ([routine, ...days, ...entries, ...week].some(row => row.user_id !== this.owner)
+      || !days.length || !week.length || days.some(day => day.routine_id !== routine.id || !entries.some(entry => entry.day_id === day.id))
+      || entries.some(entry => !dayIds.has(entry.day_id) || !exerciseIds.has(entry.exercise_id))
+      || week.some(slot => slot.day_id !== null && !dayIds.has(slot.day_id))) {
+      throw new Error('La planificación recibida está incompleta.');
+    }
+    await this.transaction('rw', [this.meta, this.routines, this.days, this.entries, this.catalog, this.week], async () => {
+      if (await this.meta.get('ready-v1')) return;
+      await this.routines.add(routine);
+      await this.days.bulkAdd(days);
+      await this.entries.bulkAdd(entries);
+      await this.catalog.bulkAdd(catalog);
+      await this.week.bulkAdd(week);
+      await this.meta.add({ key: 'ready-v1' });
+    });
+  }
+
+  private async exerciseList(dayId: string): Promise<PlannedExercise[]> {
+    const entries = await this.entries.where('day_id').equals(dayId).sortBy('position');
+    const catalog = await this.catalog.bulkGet(entries.map(entry => entry.exercise_id));
+    return entries.map((entry, i) => {
+      const exercise = catalog[i];
+      if (!exercise) throw new Error('Falta el ejercicio del catálogo.');
+      return { ...entry, exercise };
+    });
+  }
+
+  async view() {
+    return this.transaction('r', this.tables, async () => {
+      const days: RoutineDay[] = [];
+      for (const day of await this.days.orderBy('position').toArray()) {
+        days.push({ ...day, entries: await this.exerciseList(day.id) });
+      }
+      const active = await this.sessions.where('status').equals('active').first();
+      const exercises = active ? await this.snapshots.where('sessionId').equals(active.id).sortBy('position') : [];
+      const sets = active ? await this.detailSets(active.id) : [];
+      const history = (await this.sessions.where('status').anyOf('completed','incomplete','cancelled').toArray())
+        .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
+      const finished = new Map(history.filter(s => s.status !== 'cancelled').map(s => [s.id, s.startedAt]));
+      const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
+        .filter(s => s.completedAt && finished.has(s.sessionId))
+        .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
+      return { days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+    });
+  }
+
+  private async detailSets(sessionId: string): Promise<SetDetail[]> {
+    const rows = await this.sets.where('sessionId').equals(sessionId).sortBy('position');
+    const drops = await this.drops.where('setId').anyOf(rows.map(r => r.id)).sortBy('position');
+    return rows.map(row => ({ ...row, drops: drops.filter(drop => drop.setId === row.id) }));
+  }
+
+  async detail(id: string) {
+    return this.transaction('r', [this.sessions,this.snapshots,this.sets,this.drops], async () => {
+      const session = await this.sessions.get(id);
+      if (!session || session.userId !== this.owner) throw new RegisterError('Sesión no disponible.');
+      return { session, exercises: await this.snapshots.where('sessionId').equals(id).sortBy('position'), sets: await this.detailSets(id) };
+    });
+  }
+
+  async record(sessionId: string, edit: Edit) {
+    await this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox], async () => {
+      const session = await this.sessions.get(sessionId);
+      if (!session || session.userId !== this.owner || session.status !== 'active')
+        throw new RegisterError('Esta sesión ya no está activa.');
+      const dependsOn = session.lastOperationId ?? (await this.outbox.where('entityId').equals(session.id)
+        .filter(op => op.kind === 'start_session').first())?.id;
+      if (!dependsOn) throw new RegisterError('Falta la operación de inicio de esta sesión.');
+      const now = new Date().toISOString();
+      const id = crypto.randomUUID();
+      const payload: EditOperation['payload'] = { sessionId };
+      let entityId = sessionId;
+      if (edit.kind === 'finish_session') {
+        if (edit.status === 'completed') {
+          const entries = await this.snapshots.where('sessionId').equals(sessionId).toArray();
+          const sets = await this.detailSets(sessionId);
+          if (!entries.every(entry => targetReached(entry, sets)))
+            throw new RegisterError('Quedan series objetivo. Puedes guardar la sesión como incompleta.');
+        }
+        session.status = edit.status;
+        session.finishedAt = now;
+        session.durationSeconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(session.startedAt)) / 1000));
+        payload.session = { ...session };
+      } else if (edit.kind === 'add_set') {
+        const entry = await this.snapshots.get(edit.snapshotId);
+        if (!entry || entry.sessionId !== sessionId) throw new RegisterError('Ejercicio no disponible.');
+        const existing = await this.sets.where('snapshotId').equals(entry.id).toArray();
+        const row: SetRecord = {
+          id: crypto.randomUUID(), sessionId, snapshotId: entry.id, exerciseId: entry.exercise_id,
+          position: Math.max(0,...existing.map(s => s.position)) + 1, grams: null, amount: null,
+          convention: entry.exercise.weight_convention === 'variant' ? '' : entry.exercise.weight_convention as Convention,
+          equipment: '', dumbbells: entry.per_side ? 1 : 2, category: 'normal', side: '',
+          failure: false, rir: null, rpe: null, completedAt: null,
+        };
+        await this.sets.add(row);
+        entityId = row.id;
+        payload.set = { ...row, drops: [] };
+      } else {
+        const row = await this.sets.get(edit.setId);
+        if (!row || row.sessionId !== sessionId) throw new RegisterError('La serie ya no está disponible.');
+        entityId = row.id;
+        if (edit.kind === 'remove_set') {
+          await this.drops.where('setId').equals(row.id).delete();
+          await this.sets.delete(row.id);
+          payload.removedId = row.id;
+        } else {
+          const entry = await this.snapshots.get(row.snapshotId);
+          if (!entry || entry.sessionId !== sessionId) throw new RegisterError('Ejercicio no disponible.');
+          if (edit.kind === 'edit_set') Object.assign(row, edit.patch);
+          const drops = await this.drops.where('setId').equals(row.id).sortBy('position');
+          if (edit.kind === 'add_drop') {
+            const drop = { id: crypto.randomUUID(), setId: row.id, position: (drops.at(-1)?.position ?? 0) + 1, grams: null, amount: null, failure: false, completedAt: null };
+            await this.drops.add(drop);
+            drops.push(drop);
+          } else if (edit.kind === 'edit_drop' || edit.kind === 'remove_drop' || edit.kind === 'toggle_drop') {
+            const index = drops.findIndex(drop => drop.id === edit.dropId);
+            if (index < 0) throw new RegisterError('La descarga ya no está disponible.');
+            if (edit.kind !== 'remove_drop') {
+              if (edit.kind === 'edit_drop') Object.assign(drops[index], edit.patch);
+              const confirm = edit.kind === 'toggle_drop' && edit.completed;
+              if (confirm) validateSet({ ...row, drops: drops.slice(0, index + 1) }, entry, true);
+              drops[index].completedAt = confirm ? now : null;
+              await this.drops.put(drops[index]);
+            } else {
+              await this.drops.delete(edit.dropId);
+              drops.splice(index,1);
+            }
+          }
+          row.completedAt = edit.kind === 'toggle_set' && edit.completed ? now : null;
+          payload.set = { ...row, drops };
+          validateSet(payload.set, entry, !!row.completedAt);
+          if (row.completedAt && drops.length) {
+            for (const drop of drops) drop.completedAt ??= now;
+            await this.drops.bulkPut(drops);
+          }
+          await this.sets.put(row);
+        }
+      }
+      session.lastOperationId = id;
+      await this.sessions.put(session);
+      await this.outbox.add({ id, userId: this.owner, entityId, protocol: 1, baseVersion: 0,
+        dependsOn, kind: edit.kind, status: 'pending', attempts: 0, createdAt: now, payload });
+    });
+  }
+
+  async start(dayId: string) {
+    return this.transaction('rw', [this.sessions, this.snapshots, this.outbox, this.catalog, this.entries, this.days, this.routines], async () => {
+      const active = await this.sessions.where('status').equals('active').first();
+      if (active) return active.id;
+      const day = await this.days.get(dayId);
+      const routine = day && await this.routines.get(day.routine_id);
+      if (!day || !routine || routine.user_id !== this.owner) throw new Error('Día no disponible.');
+      const now = new Date();
+      const localDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+      const session: SessionSnapshot = {
+        id: crypto.randomUUID(), userId: this.owner, routineId: routine.id, routineName: routine.name,
+        dayId, dayName: day.name, status: 'active', startedAt: now.toISOString(),
+        localDate, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      };
+      const exercises = (await this.exerciseList(dayId)).map(entry => ({
+        ...entry, plannedEntryId: entry.id, id: crypto.randomUUID(), sessionId: session.id,
+      }));
+      if (!exercises.length) throw new Error('El día no tiene ejercicios.');
+      await this.sessions.add(session);
+      await this.snapshots.bulkAdd(exercises);
+      await this.outbox.add({
+        id: crypto.randomUUID(), userId: this.owner, entityId: session.id, protocol: 1,
+        kind: 'start_session', baseVersion: 0, status: 'pending', attempts: 0, createdAt: session.startedAt,
+        payload: { session, exercises },
+      });
+      return session.id;
+    });
+  }
+}

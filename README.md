@@ -2,11 +2,23 @@
 
 PWA privada en español para cuatro personas que combinan gimnasio y escalada. El objetivo principal es poder registrar una serie en el gimnasio, cerrar el móvil y recuperar el entrenamiento incluso sin cobertura.
 
-El shell de F1.1 permite navegar entre cinco secciones y abrir la información de GymRoutine en Perfil. La autenticación y los datos de entrenamiento corresponden a los siguientes incrementos.
+Las cinco secciones requieren una cuenta privada. Perfil permite editar nombre, objetivos y unidad de peso. El acceso, la recuperación y el guardado de perfil utilizan Supabase local.
 
 ## Desarrollo local
 
-Con Node 24.22.3 y npm 12.2.3, ejecuta `npm ci --strict-peer-deps` en la raíz y después `npm start`. Abre [localhost:4200](http://localhost:4200). Para probar el service worker, ejecuta `npm run build` y `npm run preview`, abre [localhost:4173](http://127.0.0.1:4173) con conexión y recarga después en modo offline.
+Con Node 24.22.3, npm 12.2.3 y Docker funcionando, ejecuta en la raíz:
+
+```powershell
+npm ci --strict-peer-deps
+npm run backend:start
+npx --no-install supabase migration up --local
+npm run backend:prepare
+npm start
+```
+
+Abre [GymRoutine local](http://localhost:4200/acceso). Las cuatro credenciales sintéticas están en `.local/test-accounts.json`, excluido de Git y del build. El aprovisionamiento puede repetirse. En «He olvidado mi contraseña» solicita un código y consúltalo en el [buzón de desarrollo](http://127.0.0.1:54324). Para detener el backend conservando el volumen usa `npx --no-install supabase stop`.
+
+Para probar el service worker, ejecuta `npm run build` y `npm run preview`, abre [localhost:4173](http://127.0.0.1:4173) con conexión y recarga después en modo offline. La configuración pública que genera `backend:prepare` debe existir antes de compilar.
 
 Usa `npm run lint`, `npm run typecheck` y `npm test` para las comprobaciones locales. Para la prueba de navegador instala Chromium con `npx playwright install chromium`, compila producción y ejecuta `npm run test:e2e` con el puerto 4173 libre. El test inicia su propio servidor.
 
@@ -21,4 +33,12 @@ Usa `npm run lint`, `npm run typecheck` y `npm test` para las comprobaciones loc
 | Operación privada | [Seguridad](docs/security.md) · [Despliegue](docs/deployment.md) |
 | Justificación y discrepancias | [Decisiones](docs/decisions/0001-base.md) · [Revisión de fuentes](docs/decisions/0002-fuentes.md) |
 
-El siguiente incremento, F1.2, incorpora el backend local y las pruebas de aislamiento entre cuentas.
+## Rutina y uso sin conexión
+
+Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tres días del plan con ejercicios, series, repeticiones o segundos por lado y descansos. Calendario muestra la distribución semanal, incluida la escalada suave del lunes. Al iniciar un día se guarda la sesión en este dispositivo. Puedes cerrar la PWA y utilizar «Continuar entrenamiento» en Inicio al volver.
+
+En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introduce la carga en kg y las repeticiones o segundos. Indica el lado si corresponde. Puedes añadir descargas, marcar el fallo y completar o desmarcar cada serie. «Usar valores anteriores» copia una referencia comparable y deja la serie pendiente de confirmación.
+
+«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan en este navegador y quedan pendientes de sincronización entre dispositivos hasta F1.5.
+
+La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.

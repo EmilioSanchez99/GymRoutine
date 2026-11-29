@@ -22,15 +22,18 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
   - [x] Validar Node/npm y peers, generar proyecto standalone estricto, incorporar Ionic, SW y manifest, fijar lockfile y scripts.
   - [x] Probar cinco destinos, navegación y modal Ionic, tokens iniciales, producción y Vitest. Configurar el workflow de CI.
   - Evidencia local del 29-11-2026: instalación limpia con pares estrictos, lint, tipos, cinco pruebas Vitest, build de producción y un E2E en Chromium. El E2E abrió y cerró el modal y recargó Perfil sin red antes de navegar a Inicio. La ejecución del workflow en GitHub queda pendiente del primer push autorizado.
-- [ ] F1.2 Crear esquema reproducible y acceso privado sobre Supabase local.
-  - [ ] Migraciones, Auth, guardas, recuperación, perfiles y preferencias. Crear cuatro cuentas de prueba.
-  - [ ] RLS, FK de padre/propietario y pruebas directas con dos JWT.
-- [ ] F1.3 Preparar contenido y réplica por cuenta.
-  - [ ] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
-  - [ ] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
-- [ ] F1.4 Implementar registro activo e historial básico.
-  - [ ] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
-  - [ ] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
+- [x] F1.2 Crear esquema reproducible y acceso privado sobre Supabase local.
+  - [x] Migraciones, Auth, guardas, recuperación, perfiles y preferencias. Crear cuatro cuentas de prueba.
+  - [x] RLS, FK de padre/propietario y pruebas directas con dos JWT.
+  - Evidencia en Windows: PostgreSQL 17.12, cuatro inicios de sesión independientes, alta pública rechazada, edición atómica con versión y prueba SQL de parentesco. Chromium verifica recuperación mediante el buzón local, navegación offline con sesión vigente y cierre de sesión en dos pestañas. El workflow incluye las pruebas del backend para su próxima ejecución remota.
+- [x] F1.3 Preparar contenido y réplica por cuenta.
+  - [x] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
+  - [x] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
+  - Evidencia local: cuatro cuentas temporales recibieron 7+7+9 posiciones con sus rangos y ocho actividades semanales. Repetir el seed conservó una edición privada. Chromium comprobó el rollback al fallar la outbox, el arranque offline, la independencia del snapshot tras cambiar el catálogo y el aislamiento al cambiar de usuario.
+- [x] F1.4 Implementar registro activo e historial básico.
+  - [x] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
+  - [x] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
+  - Verificado en Windows con lint, tipos, build de producción, 10 pruebas unitarias, dos pruebas de integración y ocho pruebas en Chromium. Una recarga sin red conservó el Drop-Set de 845 kg. La actualización desde la base F1.3 preservó la sesión y su operación pendiente. Al provocar un fallo de almacenamiento, el reintento guardó exactamente una serie y una operación nueva.
 - [ ] F1.5 Entregar primer circuito de sincronización.
   - [ ] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
   - [ ] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
