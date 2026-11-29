@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, inject, signal } from '@angular/core';
 import type { AccountDatabase } from './account-database';
 import { RoutineStore } from './routine-store';
@@ -9,7 +10,7 @@ export function elapsed(seconds: number) {
 }
 
 @Component({
-  selector: 'app-session-history',
+  selector: 'app-session-history', imports:[RouterLink],
   template: `
     <section class="panel"><h2>Historial de gimnasio</h2>
       @for (item of store.view()?.history; track item.id) {
@@ -21,7 +22,7 @@ export function elapsed(seconds: number) {
             <article><h3>{{ record.session.routineName }} · {{ record.session.dayName }}</h3>
               <p>{{ labels[record.session.status] }} · Inicio {{ date(record.session.startedAt,record.session.timeZone) }} · Fin {{ date(record.session.finishedAt!,record.session.timeZone) }} · Duración {{ elapsed(record.session.durationSeconds ?? 0) }}</p>
               @for (entry of record.exercises; track entry.id) {
-                <h4>{{ entry.exercise.name }}</h4>
+                <h4>{{ entry.exercise.name }}</h4><a routerLink="/progreso" [queryParams]="{ejercicio:entry.exercise_id}">Progreso del ejercicio</a>
                 @for (row of record.sets; track row.id) {
                   @if (row.snapshotId === entry.id) {
                     <p>Serie {{ row.position }} · {{ row.completedAt ? 'Completada' : 'Pendiente' }} · {{ row.category }}

@@ -1,3 +1,4 @@
+import { SessionRecord } from '../progress/session-record';
 import { RestPanel } from './rest-panel';
 import { NgTemplateOutlet } from '@angular/common';
 import { MonthPlan, weekdays } from './month-plan';
@@ -22,7 +23,7 @@ export function prescription(entry: PlannedExercise): string {
 
 @Component({
   selector: 'app-routine-panel',
-  imports: [NgTemplateOutlet, RouterLink, SetEditor, SessionHistory, MonthPlan, RestPanel],
+  imports: [NgTemplateOutlet, RouterLink, SetEditor, SessionHistory, MonthPlan, RestPanel, SessionRecord],
   template: `
     @if (store.error(); as message) {
       <section class="panel" role="alert"><p>{{ message }}</p>
@@ -40,6 +41,7 @@ export function prescription(entry: PlannedExercise): string {
             @for(r of histories()[entry.exercise_id];track r.id){<p>{{r.date}} · {{r.grams===null?'Sin lastre':r.grams/1000+' kg'}} × {{r.amount}} {{entry.min_seconds?'s':'reps'}}</p>}
             @empty {<p>Sin series confirmadas en sesiones cerradas.</p>}
           </details>
+          <a class="action" routerLink="/progreso" [queryParams]="{ejercicio:entry.exercise_id}">Progreso del ejercicio</a>
           <small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>
         </details></ng-template>
       @if (mode() === 'calendario') {
@@ -85,7 +87,7 @@ export function prescription(entry: PlannedExercise): string {
         <section class="panel"><h2>{{ active.dayName }}</h2>
           <p>Sesión activa · {{ view.pending ? 'Pendiente de sincronizar' : store.syncState() }}</p>
           <p>{{ clock() }} · {{ completed() }} de {{ view.exercises.length }} ejercicios completados</p>
-          <app-rest-panel />
+          <app-rest-panel /><app-session-record [session]="active.id" />
           <progress aria-label="Ejercicios completados" [value]="completed()" [max]="view.exercises.length"></progress>
           <ol>@for (entry of view.exercises; track entry.id) {
             <li><details><summary><strong>{{ entry.exercise.name }}</strong><small>{{ format(entry) }}</small></summary>

@@ -63,14 +63,16 @@ La implementación de F2.4 está disponible. Chromium verificó temas, activaci�
 
 Dependencia: F1 y convenciones/técnicas de F2. Prioridad P1. §§18, 20–21.
 
-- [ ] F3.1 Implementar funciones puras y oráculos por modalidad.
-  - [ ] Volumen comparable, reps, series efectivas, mejores series, récords y 1RM estimado donde proceda.
-- [ ] F3.2 Crear vistas globales y por ejercicio.
-  - [ ] Frecuencia, duración, distribución muscular, comparaciones, gráficas diferidas, filtros y estados vacíos.
-- [ ] F3.3 Progresión doble con RIR cuando exista.
-  - [ ] Considerar todas las series objetivo, descargas excluidas y escalones reales de carga. Explicar sugerencia y caída persistente.
+- [x] F3.1 Implementar funciones puras y oráculos por modalidad.
+  - [x] Volumen comparable, reps, series efectivas, mejores series, récords y 1RM estimado donde proceda.
+- [x] F3.2 Crear vistas globales y por ejercicio.
+  - [x] Frecuencia, duración, distribución muscular, comparaciones, gráficas diferidas, filtros y estados vacíos.
+- [x] F3.3 Progresión doble con RIR cuando exista.
+  - [x] Considerar todas las series objetivo, descargas excluidas y escalones reales de carga. Explicar sugerencia y caída persistente.
 
 **Salida verificable:** el ejemplo de §13 produce 34 reps y 1.350 kg. Las series de calentamiento no aumentan series efectivas. Los filtros semanal/mensual coinciden con sesiones registradas. El algoritmo explica mantener o subir carga y conserva el plan hasta elección explícita. §40.16.
+
+Verificación de F3 en Windows: 19 pruebas unitarias, 3 de integración y 11 de extremo a extremo en Chromium. El recorrido de histórico, recarga offline, segunda instalación y cambio de cuenta también pasó en WebKit. La versión local para el iPhone conserva el origen HTTPS de F2.
 
 ## F4 · Escalada, recuperación y medidas
 

@@ -1,0 +1,20 @@
+# Estadísticas y progresión de gimnasio
+
+La pestaña Progreso lee una instantánea transaccional de sesiones, ejercicios congelados, series y descargas en la base Dexie del propietario. Angular observa la consulta con liveQuery. El cierre, la sincronización o una modificación invalidan la proyección. Los récords se reconstruyen del histórico, sin contadores acumulados que puedan quedar desactualizados. Chart.js se descarga al abrir la pantalla y el service worker incluye el módulo para uso offline.
+
+## Qué entra en cada cálculo
+
+- El recuento de sesiones y la duración incluyen entrenamientos completados o cerrados como incompletos. Se utiliza la duración completa de la sesión, también en el filtro de ejercicio. El recuento por ejercicio exige al menos una serie efectiva.
+- Una serie efectiva es una serie normal confirmada. Calentamiento, aproximación, cancelaciones y borradores quedan fuera. El aviso durante una sesión compara la serie confirmada con los récords previos. Solo aparece al superar un valor conocido.
+- Las ventanas de semana, mes, tres meses, seis meses y año abarcan los últimos 7, 30, 90, 180 y 365 días locales, incluido hoy. La comparación usa los mismos días inmediatamente anteriores. Las barras semanales empiezan en lunes y las mensuales usan el mes natural. Los puntos de evolución corresponden a sesiones registradas.
+- Las cargas se almacenan en gramos. Se suman los productos de carga por repeticiones de la serie principal, cada descarga y cada tramo de Rest-Pause. En mancuernas cada tramo se multiplica por el número de unidades. Cada lado aporta su registro y la pertenencia a una superserie solo relaciona ejercicios. Para peso corporal se contabiliza únicamente lastre registrado. Un isométrico aporta segundos.
+- Los totales de carga y los récords se agrupan por ejercicio, equipo, convención, lado, unidades de mancuerna y modalidad. Para máquinas sin identificador se limita la comparación a la sesión. La pantalla global presenta un total de kg únicamente cuando hay una sola familia comparable con volumen. Para comparar dos máquinas conviene registrar siempre sus nombres.
+- Epley usa la carga del tramo principal por (1 + repeticiones / 30) de 2 a 10 repeticiones. Con una repetición se muestra la carga registrada. Se limita a trabajo dinámico con barra, mancuernas o máquina. En mancuernas se expresa por unidad. Se excluyen AMRAP y Rest-Pause. Es una estimación dependiente de la modalidad y del esfuerzo registrado.
+- Los récords se construyen en orden cronológico dentro de la variante. Los empates conservan la primera fecha. Se distinguen carga, reps a una carga, volumen de serie, volumen de sesión, estimación de 1RM y duración isométrica. La mejor serie del filtro se elige por volumen externo o, si no existe, por repeticiones o segundos.
+- La distribución muscular usa las asociaciones del catálogo base. El primer grupo de cada ficha cuenta como principal y el resto como secundarios. Una serie suma una participación a cada grupo implicado y la frecuencia cuenta sesiones distintas. Son participaciones descriptivas, sin equivalencia fisiológica entre ellas.
+
+## Progresión doble
+
+La guía original, página 12, propone alcanzar el máximo del rango con buena técnica antes de subir aproximadamente un 2–5 %. El motor consulta la prescripción actual y la última sesión de la misma variante. Requiere cubrir las series previstas con carga uniforme. Evalúa el trabajo convencional, sin sumar descargas ni tramos extra para desbloquear aumentos. Cuando consta RIR, se exige al menos 2 y se comprueba el indicador de fallo. Una caída en dos comparaciones consecutivas con carga y número de series iguales da lugar a revisar la carga o el descanso.
+
+El campo de escalón representa el incremento disponible a partir de la carga efectivamente registrada. Se usa para calcular un múltiplo en el intervalo sugerido. Sin escalón válido se expresa un porcentaje. En trabajo unilateral se comprueba el otro lado en la misma sesión antes de sugerir subir. La sugerencia es de consulta y la planificación se edita mediante las acciones habituales del usuario.
