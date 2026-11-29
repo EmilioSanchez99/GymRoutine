@@ -1,0 +1,115 @@
+import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',async({page,context})=>{
+  const account=JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[4];
+  await page.goto('/acceso');
+  await page.getByLabel('Correo electrónico').fill(account.email);
+  await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
+  await page.getByRole('button',{name:'Entrar'}).click();
+  await page.getByRole('link',{name:'Ver entrenamientos'}).click();
+  await expect(page.locator('.exercise-photo')).toHaveCount(23);
+  for(const img of await page.locator('.exercise-photo').all()){
+    expect(await img.evaluate(async e=>{const image=new Image();image.src=e.getAttribute('src')!;await image.decode();return image.width;})).toBeGreaterThan(100);
+  }
+  await context.setOffline(true);
+  const first=page.locator('section.panel').filter({has:page.getByRole('button',{name:'Iniciar día 1'})});
+  await first.locator('summary').first().click();
+  await first.getByLabel('Series planificadas').first().fill('5');
+  await first.getByRole('button',{name:'Guardar series'}).first().click();
+  await first.getByRole('button',{name:'Subir ejercicio'}).first().click();
+  await page.getByRole('link',{name:'Calendario',exact:true}).click();
+  await page.getByText('Editar distribución semanal').click();
+  await page.locator('app-routine-panel select').first().selectOption('2');
+  await page.getByRole('button',{name:'Mes siguiente'}).click();
+  await page.getByRole('link',{name:'Perfil',exact:true}).click();
+  await page.getByLabel('Apariencia').selectOption('light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','light');
+  await context.setOffline(false);
+  await page.getByRole('button',{name:'Sincronizar ahora'}).click();
+  await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:25000});
+  await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
+  await page.getByRole('button',{name:'Iniciar día 1'}).click();
+  const exercise=page.locator('ol > li').first();
+  await expect(exercise.locator('strong').first()).toHaveText('Prensa de piernas');
+  await exercise.locator('summary').first().click();
+  await exercise.getByRole('button',{name:'Añadir serie'}).click();
+  const form=exercise.locator('form');
+  await form.getByLabel('Peso (kg)',{exact:true}).fill('25');
+  await form.getByLabel('Repeticiones',{exact:true}).fill('8');
+  await exercise.getByText('Ficha técnica · Prensa de piernas').click();
+  await expect(exercise.getByRole('img')).toBeVisible();
+  await expect(form.getByLabel('Repeticiones',{exact:true})).toHaveValue('8');
+  await form.getByText('Técnicas de intensidad').click();
+  await form.getByLabel('AMRAP').check();
+  await form.getByLabel('Superserie con').selectOption({index:1});
+  await form.getByLabel('Pausa (s)',{exact:true}).fill('10');
+  await form.getByLabel('Trabajo tras pausa (reps)').fill('3');
+  await form.getByRole('button',{name:'Añadir tramo Rest-Pause'}).click();
+  await form.getByRole('button',{name:'Añadir descarga'}).click();
+  await form.locator('fieldset').getByLabel('Peso (kg)').fill('15');
+  await form.locator('fieldset').getByLabel('Repeticiones').fill('6');
+  await expect(page.getByRole('timer')).toHaveCount(0);
+  await form.getByRole('button',{name:'Completar serie'}).click();
+  await page.getByRole('button',{name:'Pausar',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Reanudar',exact:true})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Reanudar',exact:true})).toBeVisible();
+  await page.getByLabel('Duración manual (s)').fill('1');
+  await page.getByRole('button',{name:'Aplicar duración'}).click();
+  await page.getByRole('button',{name:'Reanudar'}).click();
+  await expect(page.getByText('Descanso terminado',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Perfil',exact:true}).click();
+  await page.getByLabel('Apariencia').selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+});
+
+test('abre las 23 fichas en sesión, completa con teclado y conserva el histórico al editar el plan',async({page})=>{
+  const account=JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[5];
+  await page.goto('/acceso');
+  await page.getByLabel('Correo electrónico').fill(account.email);
+  await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
+  await page.getByRole('button',{name:'Entrar'}).click();
+  await page.getByRole('link',{name:'Ver entrenamientos'}).click();
+  await expect(page.locator('.exercise-photo')).toHaveCount(23);
+  let seen=0;
+  for(const day of [1,2,3]){
+    await page.getByRole('button',{name:'Iniciar día '+day}).click();
+    const entries=page.locator('ol > li');
+    const n=[7,7,9][day-1];
+    await expect(entries).toHaveCount(n);
+    for(let i=0;i<n;i++){
+      const entry=entries.nth(i);
+      await entry.locator('summary').first().focus();
+      await page.keyboard.press('Enter');
+      const card=entry.getByText(/^Ficha técnica · /);
+      await card.focus();
+      await page.keyboard.press('Enter');
+      await expect(entry.getByRole('img')).toBeVisible();
+      seen++;
+    }
+    if(day===1){
+      const lift=entries.nth(1);
+      await page.evaluate(()=>document.documentElement.style.zoom='2');
+      await lift.getByRole('button',{name:'Añadir serie'}).focus();
+      await page.keyboard.press('Enter');
+      const form=lift.locator('form');
+      await form.getByLabel('Peso (kg)',{exact:true}).fill('15');
+      await form.getByLabel('Repeticiones',{exact:true}).fill('6');
+      expect(await form.ariaSnapshot()).toContain('Completar serie');
+      await form.getByRole('button',{name:'Completar serie'}).focus();
+      await page.keyboard.press('Enter');
+      await expect(form.getByRole('button',{name:'Desmarcar serie'})).toBeVisible();
+      await page.evaluate(()=>document.documentElement.style.zoom='1');
+    }
+    await page.getByRole('button',{name:'Finalizar entrenamiento'}).click();
+    await page.getByRole('button',{name:'Confirmar cierre'}).click();
+  }
+  expect(seen).toBe(23);
+  await page.getByRole('link',{name:'Calendario',exact:true}).click();
+  await page.getByText('Editar distribución semanal').click();
+  await page.locator('app-routine-panel select').first().selectOption('2');
+  const session=page.locator('app-session-history button').filter({hasText:/Empuje/i}).first();
+  await session.click();
+  await expect(page.getByText(/15 kg × 6 reps/)).toBeVisible();
+});

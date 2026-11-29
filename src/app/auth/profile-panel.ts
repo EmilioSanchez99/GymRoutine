@@ -1,3 +1,4 @@
+import { DevicePreferences } from '../device-preferences';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoutineStore } from '../workouts/routine-store';
@@ -9,6 +10,15 @@ import { Auth } from './auth';
     <section class="panel"><h2>Sincronización de entrenamientos</h2><p role="status">{{ routines.syncState() }} · {{ routines.view()?.pending ?? 0 }} pendientes</p>
       @if (routines.view()?.confirmedAt; as stamp) { <p>Última confirmación {{ formatDate(stamp) }}</p> }
       <button type="button" (click)="routines.syncNow()">Sincronizar ahora</button></section>
+    <section class="panel account-form"><h2>Preferencias de este dispositivo</h2>
+      <label>Apariencia<select #theme (change)="prefs.setTheme(theme.value)">
+        <option value="system" [selected]="prefs.theme()==='system'">Sistema</option>
+        <option value="light" [selected]="prefs.theme()==='light'">Claro</option>
+        <option value="dark" [selected]="prefs.theme()==='dark'">Oscuro</option></select></label>
+      <label><input #sound type="checkbox" [checked]="prefs.sound()" (change)="prefs.enableSound(sound.checked)">Sonido al terminar el descanso</label>
+      <label><input #vibrate type="checkbox" [checked]="prefs.vibration()" (change)="prefs.vibration.set(vibrate.checked)">Vibración si está disponible</label>
+      @if(notifications){<button (click)="requestNotifications()">Activar notificaciones de descanso</button>}
+    </section>
     <form class="panel account-form" (ngSubmit)="save()">
       <label>Nombre<input name="name" maxlength="80" [(ngModel)]="name"></label>
       <label>Objetivos<textarea name="goals" maxlength="1000" [(ngModel)]="goals"></textarea></label>
@@ -22,6 +32,9 @@ import { Auth } from './auth';
 export class ProfilePanel {
   protected readonly routines = inject(RoutineStore);
   protected formatDate(stamp: string) { return new Date(stamp).toLocaleString('es-ES'); }
+  protected readonly prefs=inject(DevicePreferences);
+  protected readonly notifications=typeof Notification!=='undefined';
+  protected requestNotifications(){void Notification.requestPermission().catch(()=>undefined);}
   protected readonly auth = inject(Auth);
   private readonly owner = computed(() => this.auth.user()?.id);
   readonly version = signal(0);

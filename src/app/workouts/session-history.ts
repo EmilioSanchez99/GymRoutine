@@ -29,6 +29,8 @@ export function elapsed(seconds: number) {
                       @if (row.convention === 'per_dumbbell') { · {{ row.dumbbells }} unidades }
                       <br>{{ row.grams === null ? 'Sin carga registrada' : row.grams / 1000 + ' kg' }} × {{ row.amount ?? '—' }} {{ entry.min_seconds ? 's' : 'reps' }}
                       @if (row.rir !== null) { · RIR {{ row.rir }} } @if (row.rpe !== null) { · RPE {{ row.rpe }} }
+                      @if(row.amrap){ · AMRAP } @if(row.partner){ · Superserie con {{ partnerName(record.exercises,row.partner) }} }
+                      @for(part of row.pauses;track $index){ · Rest-Pause {{part.seconds}} s + {{part.amount}} {{entry.min_seconds?'s':'reps'}} }
                       @if (row.failure) { · Al fallo }
                     </p>
                     @for (drop of row.drops; track drop.id; let i = $index) {
@@ -60,6 +62,7 @@ export class SessionHistory {
   protected readonly sum = totals;
   protected readonly elapsed = elapsed;
   protected date(value: string, timeZone: string) { return new Date(value).toLocaleString('es-ES', {timeZone}); }
+  protected partnerName(entries:{id:string;exercise:{name:string}}[],id:string){return entries.find(e=>e.id===id)?.exercise.name;}
   protected matches(id: string) { return (set: { snapshotId: string }) => set.snapshotId === id; }
   protected async open(id: string) {
     this.error.set('');

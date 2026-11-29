@@ -1,3 +1,5 @@
+import { adjustClock, type ClockAction } from './rest-clock';
+import { editPlan, type PlanChange } from './planning';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { synchronize } from './workout-sync';
 import { liveQuery } from 'dexie';
@@ -17,6 +19,7 @@ export class RoutineStore {
   readonly canRetry = computed(() => !!this.error() && !!this.failure()?.retry);
   readonly syncState = signal('Guardado en el dispositivo');
   syncNow: () => void = () => undefined;
+  readonly photos=signal<Record<string,string>>({});
   private db?: AccountDatabase;
   readonly view = computed(() => this.result()?.owner === this.owner() ? this.result()?.view : undefined);
   readonly error = computed(() => this.failure()?.owner === this.owner() ? this.failure()?.message : undefined);
@@ -26,11 +29,13 @@ export class RoutineStore {
       const owner = this.owner();
       this.attempt();
       this.result.set(null);
+      this.photos.set({});
       this.failure.set(null);
       if (!owner) return;
       const db = new AccountDatabase(owner);
       this.db = db;
       const controller = new AbortController();
+      let photoSubscription: {unsubscribe():void} | undefined;
       let subscription: { unsubscribe(): void } | undefined;
       const valid = () => !controller.signal.aborted && this.owner() === owner;
       const failed = () => {
@@ -86,6 +91,7 @@ export class RoutineStore {
         clearTimeout(timer);
         this.syncNow = () => undefined;
         controller.abort();
+        photoSubscription?.unsubscribe();
         subscription?.unsubscribe();
         db.close();
         this.db = undefined;
@@ -107,6 +113,9 @@ export class RoutineStore {
           await db.install({ routine: routine.data, days: days.data, entries: entries.data, catalog: catalog.data, week: week.data });
         }
         if (valid()) {
+          photoSubscription=liveQuery(()=>db.meta.get('photos-v1')).subscribe({next:row=>{
+            if(valid())this.photos.set(row?.photos ?? {});
+          },error:failed});
           for (const event of ['online','offline','focus']) window.addEventListener(event,wake,{signal:controller.signal});
           schedule();
         }
@@ -125,11 +134,35 @@ export class RoutineStore {
     failure.retry();
   }
 
+  async exerciseHistory(id:string){
+    const db=this.db;
+    if(!db || db.owner!==this.owner())return [];
+    const rows=await db.exerciseHistory(id);
+    return this.db===db && db.owner===this.owner()?rows:[];
+  }
   async detail(id: string) {
     const db = this.db;
     if (!db || db.owner !== this.owner()) return;
     const detail = await db.detail(id);
     return this.db === db && db.owner === this.owner() ? detail : undefined;
+  }
+
+  async clock(action:ClockAction,value=0) {
+    const db=this.db;
+    if(!db || db.owner!==this.owner()) return;
+    try {
+      await db.transaction('rw',db.meta,async()=>{
+        const timer=(await db.meta.get('rest-clock'))?.timer;
+        if(timer) await db.meta.put({key:'rest-clock',timer:adjustClock(timer,action,value)});
+      });
+    } catch { if(this.db===db) this.failure.set({owner:db.owner,message:'No se pudo guardar el temporizador.'}); }
+  }
+
+  async plan(change: PlanChange) {
+    const db = this.db;
+    if (!db || db.owner !== this.owner()) return;
+    try { await editPlan(db,change); if (this.db===db) { this.failure.set(null); this.syncNow(); } }
+    catch { if (this.db===db) this.failure.set({owner:db.owner,message:'No se pudo guardar el cambio de planificación.'}); }
   }
 
   async record(sessionId: string, edit: Edit) {
