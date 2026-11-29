@@ -1,0 +1,105 @@
+# Hoja de ruta de GymRoutine
+
+P0 protege acceso, integridad y registro esencial. P1 completa funciones requeridas. P2 identifica trabajo futuro opcional. Una fase se cierra con resultados reproducibles de [testing](docs/testing.md) y revisión de sus criterios. Los números de aceptación remiten al §40 de la especificación.
+
+## F0 · Fuentes, arquitectura y planificación
+
+Dependencia: repositorio inicial. Prioridad P0.
+
+- [x] Inspeccionar las dos fuentes y el estado inicial de Git.
+  - [x] Contrastar 23 posiciones, imágenes, variantes, unidades y calendario.
+- [x] Inventariar Windows y seleccionar versiones mediante matrices y metadatos publicados.
+- [x] Documentar datos, diseño, operación, decisiones, riesgos y pruebas.
+  - [x] Definir fases, criterios de salida, ramas y commits.
+
+**Aceptación documental:** las rutas solicitadas existen, las fuentes conservan sus contenidos y la entrega consiste en documentación. La validación ejecutable del stack pertenece a F1.
+
+## F1 · MVP de gimnasio local y sincronización básica
+
+Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–18, 29–35.
+
+- [x] F1.1 Preparar herramientas y shell en Windows.
+  - [x] Validar Node/npm y peers, generar proyecto standalone estricto, incorporar Ionic, SW y manifest, fijar lockfile y scripts.
+  - [x] Probar cinco destinos, navegación y modal Ionic, tokens iniciales, producción y Vitest. Configurar el workflow de CI.
+  - Evidencia local del 29-11-2026: instalación limpia con pares estrictos, lint, tipos, cinco pruebas Vitest, build de producción y un E2E en Chromium. El E2E abrió y cerró el modal y recargó Perfil sin red antes de navegar a Inicio. La ejecución del workflow en GitHub queda pendiente del primer push autorizado.
+- [ ] F1.2 Crear esquema reproducible y acceso privado sobre Supabase local.
+  - [ ] Migraciones, Auth, guardas, recuperación, perfiles y preferencias. Crear cuatro cuentas de prueba.
+  - [ ] RLS, FK de padre/propietario y pruebas directas con dos JWT.
+- [ ] F1.3 Preparar contenido y réplica por cuenta.
+  - [ ] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
+  - [ ] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
+- [ ] F1.4 Implementar registro activo e historial básico.
+  - [ ] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
+  - [ ] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
+- [ ] F1.5 Entregar primer circuito de sincronización.
+  - [ ] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
+  - [ ] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
+
+**Salida verificable:** instalación limpia y build verde. Cuatro perfiles locales aislados, 7+7+9 posiciones correctas. Una sesión con decimal, unilateral, plancha y Drop-Set sobrevive al cierre offline y aparece una sola vez en otra instalación tras reconectar. Un intento de insertar un hijo ajeno falla. §40.3–15, 22–23 en los flujos del MVP.
+
+## F2 · Experiencia de entrenamiento y planificación
+
+Dependencia: F1. Prioridad P1. §§5–6, 8, 10–15, 18–19, 22, 28, 32.
+
+- [ ] F2.1 Completar Inicio, calendarios semanal/mensual, secuencia y edición de rutinas existentes.
+  - [ ] Reasignar días, cambiar orden planificado y series, consultar plan y realizado en fecha local.
+- [ ] F2.2 Biblioteca técnica y fotografías.
+  - [ ] Extraer y optimizar 23 asociaciones, registrar procedencia o placeholder. Fichas con músculos, técnica, errores, historial y alternativas documentadas.
+- [ ] F2.3 Registro avanzado y descanso.
+  - [ ] Superserie, Rest-Pause, AMRAP, calentamiento, aproximación y fallo combinable.
+  - [ ] Temporizador persistido, pausa y ajustes, preferencias de sonido/vibración y alternativa visual.
+- [ ] F2.4 Completar temas claro/oscuro/sistema, safe areas y accesibilidad táctil.
+
+**Salida verificable:** mover gimnasio a otro día conserva histórico y planes de los compañeros. Lunes muestra dos actividades. Las 23 fichas abren desde la sesión sin perder la entrada. Bloquear/reabrir recalcula el descanso, iniciado al acabar el Drop-Set. Con lector de pantalla, zoom y ambos temas se puede completar una serie. §40.17–18, 21.
+
+## F3 · Estadísticas y progresión
+
+Dependencia: F1 y convenciones/técnicas de F2. Prioridad P1. §§18, 20–21.
+
+- [ ] F3.1 Implementar funciones puras y oráculos por modalidad.
+  - [ ] Volumen comparable, reps, series efectivas, mejores series, récords y 1RM estimado donde proceda.
+- [ ] F3.2 Crear vistas globales y por ejercicio.
+  - [ ] Frecuencia, duración, distribución muscular, comparaciones, gráficas diferidas, filtros y estados vacíos.
+- [ ] F3.3 Progresión doble con RIR cuando exista.
+  - [ ] Considerar todas las series objetivo, descargas excluidas y escalones reales de carga. Explicar sugerencia y caída persistente.
+
+**Salida verificable:** el ejemplo de §13 produce 34 reps y 1.350 kg. Las series de calentamiento no aumentan series efectivas. Los filtros semanal/mensual coinciden con sesiones registradas. El algoritmo explica mantener o subir carga y conserva el plan hasta elección explícita. §40.16.
+
+## F4 · Escalada, recuperación y medidas
+
+Dependencia: F2–F3. Prioridad P1. §§23–25, 28.
+
+- [ ] F4.1 Registrar escalada y esfuerzo.
+  - [ ] Modalidad, intensidad, fecha/hora, duración, RPE, sensaciones y molestias. Integrar en historial, semana y calendario.
+- [ ] F4.2 Registrar RIR/RPE y recuperación percibida.
+  - [ ] Relacionar fatiga y frecuencia con avisos explicables y opcionales.
+- [ ] F4.3 Completar perfil y medidas longitudinales.
+  - [ ] Peso, altura, grasa manual, IMC calculado, preferencias de unidades y evolución.
+
+**Salida verificable:** una sesión de escalada intensa y otra de gimnasio coexisten en una fecha. Cambiar kg/lb conserva registros. Dos mediciones fechadas generan dos IMC con su talla respectiva. Otra cuenta no accede a estas filas. Las recomendaciones se identifican como orientativas. §40.19–20.
+
+## F5 · Convergencia, PWA y preparación de entrega
+
+Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado. §§17, 31–37, 40.
+
+- [ ] F5.1 Completar resolución de conflictos y recuperación multidispositivo en todas las entidades.
+  - [ ] Probar doble edición, borrado frente a alta hija, eco, duplicados y dos sesiones activas.
+  - [ ] Restaurar un dispositivo desde el servidor y ensayar migraciones N→N+1 con outbox y sesiones activas.
+- [ ] F5.2 Verificar instalación y actualización segura.
+  - [ ] Chrome Android y Safari iPhone físicos, modo standalone, teclado, bloqueo y relanzamiento offline.
+  - [ ] Auditoría de accesibilidad, rendimiento, cuotas, CSP, cachés y exposición de secretos.
+- [ ] F5.3 Documentar instalación PWA, operación, usuarios, recuperación y vuelta al build anterior.
+  - [ ] CI reproducible, rollback ensayado, correo y costes comprobados. Mantener promoción a producción como acción autorizada separada.
+
+**Salida verificable:** dos dispositivos convergen con la misma cantidad y contenido de series tras resolver conflictos. Se restaura el historial confirmado en un dispositivo vacío. Una actualización durante una sesión se aplaza. Pruebas físicas en ambos sistemas, RLS y regresión completa documentadas. Revisar los 25 criterios de §40, incluidos 1–2, 22–25. El despliegue requiere autorización expresa.
+
+## F6 · Opcional, fuera de la entrega inicial
+
+Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Prioridad P2. §§26–27, 38.
+
+- [ ] Evaluar AI Training Coach bajo flag.
+  - [ ] Verificar consentimiento, proveedor desacoplado, límites y secreto en backend antes de habilitar informes.
+- [ ] Evaluar adaptadores nativos de salud y wearables.
+  - [ ] Validar acceso real por plataforma y justificar cualquier integración con Capacitor.
+
+**Aceptación si se autoriza:** demostrar las capacidades escogidas en dispositivos reales, respetar consentimiento y presupuesto. Con integraciones apagadas la PWA sigue siendo plenamente utilizable. §40.25.

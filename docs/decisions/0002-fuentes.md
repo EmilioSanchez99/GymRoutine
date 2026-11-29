@@ -1,0 +1,25 @@
+# Registro de fuentes, discrepancias y riesgos
+
+Revisión del 29-11-2026. REQUIREMENTS.md (§§1–41 y objetivo final) define el producto. La guía de noviembre de 2026 determina el contenido de la rutina. Se revisaron texto, tablas e imágenes de las 12 páginas. Las dos fuentes permanecen en docs.
+
+| Páginas | Resultado de la revisión | Comprobación futura |
+|---|---|---|
+| 1–2 | Tres sesiones de 60–75 min que complementan 4–5 días de escalada. Lunes doble, martes y jueves intensos, miércoles y viernes gimnasio, sábado moderado, domingo descanso. Calentamiento 5–10 min, dos semanas iniciales a 2 series y 3–4 RIR, después 1–3 RIR. | Importar como planificación editable. Presentar la adaptación como indicación de la guía. |
+| 3–5 | 7 entradas de empuje/cuádriceps, 7 de pierna/core y 9 de torso/compensatorios. Los rangos y descansos de §9 coinciden al convertir minutos a segundos. | Verificar por posición. Especial atención a búlgara por pierna, plancha 30–45 s por lado, curl 1–2 series y rotación por brazo. |
+| 6–7 | Fichas del día 1 agrupadas 4+3. Cada bloque incorpora imagen, músculos, técnica y errores. | Asociar por día y ordinal. El press admite máquina o barra. |
+| 8–9 | Fichas del día 2 agrupadas 4+3, incluida la plancha isométrica lateral. | Preservar segundos frente a repeticiones y el equipo utilizado. |
+| 10–11 | Fichas del día 3 agrupadas 5+4. Remo con apoyo, laterales en polea y press ligero necesitan identidad comparable. | Conservar distinción entre foto orientativa y variante realmente ejecutada. |
+| 12 | Progresión doble del 2–5 %, adaptación del primer mes, volumen de escalada, fatiga y recuperación. Incluye orientación nutricional contextual. | Emplear progresión determinista y observaciones opcionales. La orientación contextual no crea funciones de dieta o diagnóstico. |
+
+## Interpretaciones para implementar
+
+- **Nombre y archivos.** La especificación usa ClimbStrength provisional, menciona un PDF con «(1)» y grafía en minúsculas para requirements. Adoptar GymRoutine y las dos rutas reales con sus mayúsculas. El README inicial estaba vacío.
+- **Orden de trabajo.** §41 pide implementar después de documentar. El encargo actual establece una entrega previa exclusivamente documental. F1 queda pendiente.
+- **Entradas frente a variantes.** La cardinalidad 23 corresponde a posiciones del plan. Reutilizar catálogo solo si coinciden equipo y convención. Conservar la doble opción del press y de rodillas/crunch. Si la guía deja ambiguo el equipo, solicitar la variante en el registro antes de comparar cargas.
+- **Contenido y publicación.** Las fotos incrustadas se repiten en resumen y ficha. Extraer el recurso de cada ficha, optimizar y revisar visualmente su asociación. La guía las identifica como generadas. Falta confirmar permiso para servirlas desde una URL pública. Si deben permanecer privadas, descargarlas autenticadas tras login a almacenamiento por cuenta.
+- **Rangos frente al reloj.** Mostrar ambos límites. Propuesta inicial: usar el mínimo del intervalo salvo ajuste explícito del usuario. Conservar el rango original en el snapshot.
+- **Bootstrap frente a uso offline.** La primera autenticación y la recuperación en otro móvil necesitan red. Un dispositivo desalojado no puede restaurar escrituras que nunca salieron de él. Una sesión offline tampoco conoce revocaciones recientes.
+- **Técnicas y concurrencia.** El campo único intensityTechnique de §30 requiere ampliación para combinaciones de §14. La pertenencia a superserie, los segmentos y el fallo tienen representación independiente. Dos sesiones de dispositivos sin conexión pueden coincidir y requieren elección posterior.
+- **Estadísticas y medidas.** Separar convenciones y magnitudes. Los datos personales del PDF no son valores iniciales para los cuatro perfiles. El histórico usa solo trabajo registrado.
+- **Privacidad y coste.** RLS protege datos remotos, el aislamiento local depende también del perfil del dispositivo. El correo integrado y la pausa del plan gratuito pueden afectar recuperación de cuenta y sincronización. Verificar entrega y restauración antes de abrir producción.
+- **Compatibilidad móvil y dependencias.** Notificaciones puntuales con pantalla bloqueada, persistencia y háptica requieren pruebas físicas. La matriz publicada limita TypeScript a 6.0.x. Instalar y ejecutar el conjunto entero será la primera prueba técnica.

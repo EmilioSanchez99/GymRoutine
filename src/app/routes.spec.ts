@@ -1,0 +1,17 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { provideIonicAngular } from '@ionic/angular';
+import { describe, expect, it } from 'vitest';
+import { routes } from './routes';
+import { sections } from './sections';
+
+describe('Navegación principal', () => {
+  it.each(sections)('abre $title mediante /$path', async ({ path, title }) => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding()), provideIonicAngular()],
+    });
+    const harness = await RouterTestingHarness.create('/' + path);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
+  });
+});
