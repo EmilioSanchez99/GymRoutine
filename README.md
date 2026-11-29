@@ -39,6 +39,6 @@ Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tre
 
 En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introduce la carga en kg y las repeticiones o segundos. Indica el lado si corresponde. Puedes añadir descargas, marcar el fallo y completar o desmarcar cada serie. «Usar valores anteriores» copia una referencia comparable y deja la serie pendiente de confirmación.
 
-«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan en este navegador y quedan pendientes de sincronización entre dispositivos hasta F1.5.
+«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan primero en este navegador. Al recuperar conexión se sincronizan con la cuenta. En Perfil puedes consultar las operaciones pendientes y pulsar «Sincronizar ahora». Para actualizar una instalación local anterior, ejecuta `npx --no-install supabase migration up --local` antes de iniciar el nuevo frontend.
 
 La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.

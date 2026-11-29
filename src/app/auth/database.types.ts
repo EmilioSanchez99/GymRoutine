@@ -4,6 +4,10 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
+            workout_feed: {
+                Row: { owner: string; seq: number; operation_id: string; session_id: string; operation: Json };
+                Insert: never; Update: never; Relationships: [];
+            };
             "exercises": {
                 Row: {
                     "common_errors": string;
@@ -323,6 +327,7 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            push_workout: { Args: { op: Json }; Returns: number };
             "save_account": {
                 Args: {
                     "expected_version": number;

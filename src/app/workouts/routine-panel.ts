@@ -47,7 +47,7 @@ export function prescription(entry: PlannedExercise): string {
         </section>
       } @else if (view.active; as active) {
         <section class="panel"><h2>{{ active.dayName }}</h2>
-          <p>Sesión activa · Pendiente de sincronizar</p>
+          <p>Sesión activa · {{ view.pending ? 'Pendiente de sincronizar' : store.syncState() }}</p>
           <p>{{ clock() }} · {{ completed() }} de {{ view.exercises.length }} ejercicios completados</p>
           <progress aria-label="Ejercicios completados" [value]="completed()" [max]="view.exercises.length"></progress>
           <ol>@for (entry of view.exercises; track entry.id) {
