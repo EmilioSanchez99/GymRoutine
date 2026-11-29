@@ -23,3 +23,7 @@ Revisión del 29-11-2026. REQUIREMENTS.md (§§1–41 y objetivo final) define e
 - **Estadísticas y medidas.** Separar convenciones y magnitudes. Los datos personales del PDF no son valores iniciales para los cuatro perfiles. El histórico usa solo trabajo registrado.
 - **Privacidad y coste.** RLS protege datos remotos, el aislamiento local depende también del perfil del dispositivo. El correo integrado y la pausa del plan gratuito pueden afectar recuperación de cuenta y sincronización. Verificar entrega y restauración antes de abrir producción.
 - **Compatibilidad móvil y dependencias.** Notificaciones puntuales con pantalla bloqueada, persistencia y háptica requieren pruebas físicas. La matriz publicada limita TypeScript a 6.0.x. Instalar y ejecutar el conjunto entero será la primera prueba técnica.
+
+### Fotografías usadas en F2
+
+Se extrajeron las imágenes incrustadas de las fichas en orden vertical. Los ejercicios 1–4 y 5–7 del primer día provienen de las páginas 6 y 7. La misma distribución corresponde a las páginas 8 y 9 para el segundo día. Para el tercero, las páginas 10 y 11 contienen los ejercicios 1–5 y 6–9. Cada ficha conserva página y ordinal de la guía. Son ilustraciones orientativas del documento original. La interfaz sirve las copias optimizadas tras autenticación y muestra un estado de descarga pendiente en un dispositivo sin caché.

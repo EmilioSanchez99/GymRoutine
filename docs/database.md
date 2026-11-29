@@ -40,3 +40,11 @@ Los documentos JSON se limitan a operaciones, cambios, recibos y estructuras aco
 ## Cálculos derivados
 
 Contar solo trabajo confirmado. Para volumen con carga conocida, sumar carga externa × reps de cada tramo efectivo comparable. En mancuernas multiplicar por las unidades levantadas simultáneamente, y sumar cada lado registrado una vez. Para isométricos agregar segundos por lado. Para peso corporal mostrar reps y, si existe, lastre identificado. Separar máquinas o variantes con distinta escala, excluir calentamientos de series efectivas y tratar aproximaciones por separado. Para distribución muscular contar series por grupo principal e identificar participación secundaria. Derivar récords, IMC, resumen semanal y tendencias al consultar. Para 1RM usar una estimación etiquetada solo en series convencionales comparables con carga y pocas repeticiones, con fórmula y límites cubiertos por tests.
+
+## Planificación y biblioteca de F2
+
+Cada cuenta edita sus filas de weekly_plan y routine_exercises. La transacción local guarda el cambio y su operación en la entrada plan-queue de Dexie. PostgreSQL compara los valores anteriores bajo bloqueo por cuenta, valida la relación entre día y ejercicios y conserva un recibo en plan_edits. El cliente solicita plan_snapshot cuando cambia la secuencia remota y aplica el plan únicamente si ha terminado de enviar las ediciones locales. Las sesiones iniciadas siguen leyendo su snapshot.
+
+exercise_photos relaciona los 23 ejercicios del catálogo con sus imágenes WebP. Las consultas requieren autenticación. La primera descarga completa guarda la colección en la base de la cuenta. Las imágenes se leen mediante una suscripción independiente de las escrituras de series.
+
+Los campos opcionales amrap, partner y pauses amplían las series existentes. partner identifica un ejercicio del mismo snapshot. Cada tramo de Rest-Pause conserva segundos de pausa y cantidad de trabajo con la carga base. La ausencia de estos campos conserva el significado de las series anteriores.

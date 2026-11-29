@@ -44,6 +44,18 @@ import { RecordValue, WorkInputs } from './work-inputs';
         <label>RIR opcional<input #rir type="number" min="0" max="10" step="1" [recordValue]="row().rir" (input)="rir.validity.valid && patch({rir:rir.value === '' ? null : rir.valueAsNumber})"></label>
         <label>RPE opcional<input #rpe type="number" min="1" max="10" step="0.5" [recordValue]="row().rpe" (input)="rpe.validity.valid && patch({rpe:rpe.value === '' ? null : rpe.valueAsNumber})"></label>
       </div>
+      <details><summary>Técnicas de intensidad</summary>
+        <label><input #amrap type="checkbox" [checked]="row().amrap" (change)="patch({amrap:amrap.checked})">AMRAP</label>
+        <label>Superserie con<select #partner (change)="patch({partner:partner.value})">
+          <option value="">Sin pareja</option>
+          @for(item of store.view()?.exercises;track item.id){@if(item.id!==entry().id){<option [value]="item.id" [selected]="row().partner===item.id">{{item.exercise.name}}</option>}}
+        </select></label>
+        @for(part of row().pauses;track $index){<p>Rest-Pause · {{ part.seconds }} s de pausa · {{ part.amount }} {{ timed()?'s':'reps' }}
+          <button type="button" (click)="removePause($index)">Eliminar tramo</button></p>}
+        <label>Pausa (s)<input #pause type="number" min="1" step="1"></label>
+        <label>Trabajo tras pausa ({{timed()?'s':'reps'}})<input #amount type="number" min="1" step="1"></label>
+        <button type="button" (click)="addPause(pause,amount)">Añadir tramo Rest-Pause</button>
+      </details>
       @for (drop of row().drops; track drop.id; let n = $index) {
         <fieldset><legend>Descarga {{ n + 1 }}</legend>
           <app-work-inputs [work]="drop" [weightLabel]="weightLabel()" [timed]="timed()"
@@ -74,7 +86,7 @@ export class SetEditor {
   readonly entry = input.required<ExerciseSnapshot>();
   readonly index = input.required<number>();
   readonly previous = input.required<SetRecord[]>();
-  private readonly store = inject(RoutineStore);
+  protected readonly store = inject(RoutineStore);
   protected readonly removing = signal(false);
   protected readonly labels = conventionLabels;
   protected readonly conventions = Object.keys(conventionLabels) as Convention[];
@@ -96,6 +108,11 @@ export class SetEditor {
   protected categoryValue(value: string) { return value as SetRecord['category']; }
   protected edit(edit: Edit) { return this.store.record(this.row().sessionId, edit); }
   protected patch(patch: SetPatch) { return this.edit({kind:'edit_set',setId:this.row().id,patch}); }
+  protected addPause(pause:HTMLInputElement,amount:HTMLInputElement){
+    if(pause.valueAsNumber>0 && amount.valueAsNumber>0 && pause.reportValidity() && amount.reportValidity())
+      void this.patch({pauses:[...(this.row().pauses??[]),{seconds:pause.valueAsNumber,amount:amount.valueAsNumber}]});
+  }
+  protected removePause(index:number){void this.patch({pauses:this.row().pauses?.filter((_,i)=>i!==index)});}
   protected toggle(form: HTMLFormElement) {
     if (this.row().completedAt || form.reportValidity())
       void this.edit({kind:'toggle_set',setId:this.row().id,completed:!this.row().completedAt});

@@ -1,3 +1,4 @@
+import { DevicePreferences } from './device-preferences';
 import { Component, inject } from '@angular/core';
 import { Auth } from './auth/auth';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -10,7 +11,7 @@ import { sections } from './sections';
   selector: 'app-root',
   imports: [IonApp, IonIcon, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <ion-app>
+    <ion-app (click)="prefs.unlockAudio()">
       <header class="masthead"><img src="icon-192.png" alt="" width="36" height="36">GymRoutine</header>
       <main><router-outlet /></main>
       @if (auth.ownerId()) {
@@ -26,6 +27,7 @@ import { sections } from './sections';
   `,
 })
 export class App {
+  protected readonly prefs=inject(DevicePreferences);
   protected readonly auth = inject(Auth);
   protected readonly sections = sections;
   constructor() {

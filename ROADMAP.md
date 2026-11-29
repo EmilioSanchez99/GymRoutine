@@ -46,14 +46,16 @@ Evidencia F1.5: nueve pruebas Chromium, diez unitarias, dos suites de integraci�
 
 Dependencia: F1. Prioridad P1. §§5–6, 8, 10–15, 18–19, 22, 28, 32.
 
-- [ ] F2.1 Completar Inicio, calendarios semanal/mensual, secuencia y edición de rutinas existentes.
-  - [ ] Reasignar días, cambiar orden planificado y series, consultar plan y realizado en fecha local.
-- [ ] F2.2 Biblioteca técnica y fotografías.
-  - [ ] Extraer y optimizar 23 asociaciones, registrar procedencia o placeholder. Fichas con músculos, técnica, errores, historial y alternativas documentadas.
-- [ ] F2.3 Registro avanzado y descanso.
-  - [ ] Superserie, Rest-Pause, AMRAP, calentamiento, aproximación y fallo combinable.
-  - [ ] Temporizador persistido, pausa y ajustes, preferencias de sonido/vibración y alternativa visual.
+- [x] F2.1 Completar Inicio, calendarios semanal/mensual, secuencia y edición de rutinas existentes.
+  - [x] Reasignar días, cambiar orden planificado y series, consultar plan y realizado en fecha local.
+- [x] F2.2 Biblioteca técnica y fotografías.
+  - [x] Extraer y optimizar 23 asociaciones, registrar procedencia o placeholder. Fichas con músculos, técnica, errores, historial y alternativas documentadas.
+- [x] F2.3 Registro avanzado y descanso.
+  - [x] Superserie, Rest-Pause, AMRAP, calentamiento, aproximación y fallo combinable.
+  - [x] Temporizador persistido, pausa y ajustes, preferencias de sonido/vibración y alternativa visual.
 - [ ] F2.4 Completar temas claro/oscuro/sistema, safe areas y accesibilidad táctil.
+
+La implementación de F2.4 está disponible. Chromium verificó temas, activación por teclado, árbol accesible y registro con zoom al 200 %. Queda pendiente una pasada auditiva con lector de pantalla real. El bloqueo de un móvil físico y sus señales se revisarán también en F5.2.
 
 **Salida verificable:** mover gimnasio a otro día conserva histórico y planes de los compañeros. Lunes muestra dos actividades. Las 23 fichas abren desde la sesión sin perder la entrada. Bloquear/reabrir recalcula el descanso, iniciado al acabar el Drop-Set. Con lector de pantalla, zoom y ambos temas se puede completar una serie. §40.17–18, 21.
 

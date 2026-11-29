@@ -62,3 +62,22 @@ test('plantilla de 23 posiciones, calendario y copia privada por cuenta', async 
     execFileSync('docker',['exec','-i','supabase_db_gymroutine','psql','-U','postgres','-v','ON_ERROR_STOP=1'],{ input:sql });
   }
 });
+
+test('el plan valida propietario, cambios concurrentes y recibos',async()=>{
+  const status=localStack(), key=status.PUBLISHABLE_KEY||status.ANON_KEY;
+  const [a,b]=JSON.parse(await readFile(process.env.GYMROUTINE_QA_ACCOUNTS,'utf8'));
+  const first=localClient(status.API_URL,key), other=localClient(status.API_URL,key);
+  assert.ifError((await first.auth.signInWithPassword(a)).error);
+  assert.ifError((await other.auth.signInWithPassword(b)).error);
+  const {data:[slot]}=await first.from('weekly_plan').select('*').eq('weekday',1).eq('activity','gym').throwOnError();
+  const request={operation:crypto.randomUUID(),change:{kind:'weekday',id:slot.id,value:2,expected:[1]}};
+  assert.ok((await other.rpc('edit_plan',request)).error);
+  const {data:receipt}=await first.rpc('edit_plan',request).throwOnError();
+  assert.equal((await first.rpc('edit_plan',request).throwOnError()).data,receipt);
+  assert.equal((await first.rpc('edit_plan',{...request,operation:crypto.randomUUID()})).error.code,'40001');
+  const {data:second}=await other.rpc('plan_snapshot',{}).throwOnError();
+  assert.equal(second.week.filter(s=>s.weekday===1).length,2);
+  const guest=localClient(status.API_URL,key);
+  const photos=await guest.from('exercise_photos').select('exercise_id');
+  assert.ok(photos.error||photos.data.length===0);
+});
