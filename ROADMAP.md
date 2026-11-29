@@ -30,9 +30,10 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
   - [x] Catálogo, seed idempotente, planes privados y lunes doble. Verificar tablas del PDF.
   - [x] Bootstrap, transacciones Dexie, outbox, snapshots y reanudación.
   - Evidencia local: cuatro cuentas temporales recibieron 7+7+9 posiciones con sus rangos y ocho actividades semanales. Repetir el seed conservó una edición privada. Chromium comprobó el rollback al fallar la outbox, el arranque offline, la independencia del snapshot tras cambiar el catálogo y el aislamiento al cambiar de usuario.
-- [ ] F1.4 Implementar registro activo e historial básico.
-  - [ ] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
-  - [ ] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
+- [x] F1.4 Implementar registro activo e historial básico.
+  - [x] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
+  - [x] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
+  - Verificado en Windows con lint, tipos, build de producción, 10 pruebas unitarias, dos pruebas de integración y ocho pruebas en Chromium. Una recarga sin red conservó el Drop-Set de 845 kg. La actualización desde la base F1.3 preservó la sesión y su operación pendiente. Al provocar un fallo de almacenamiento, el reintento guardó exactamente una serie y una operación nueva.
 - [ ] F1.5 Entregar primer circuito de sincronización.
   - [ ] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
   - [ ] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.

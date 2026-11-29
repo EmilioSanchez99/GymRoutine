@@ -27,3 +27,9 @@ Guardar deadline absoluto o segundos restantes al pausar. Al recuperar visibilid
 Precargar las fotos autorizadas de los tres días para el primer uso offline, con carga diferida de su renderizado. Si falta una imagen, identificar el placeholder y conservar técnica y texto. Para fotos privadas usar almacenamiento ligado a la cuenta y su ciclo de limpieza.
 
 Ante nueva versión, avisar y diferir recarga durante una sesión o escritura activa. Coordinar cierre de conexiones Dexie entre pestañas antes de migrar, esperar commit y recargar el conjunto completo de assets. Una migración fallida deja intactos datos y cola y ofrece reintento con cliente compatible. Verificar arranque offline con build de producción y actualización N→N+1 con operaciones pendientes.
+
+## Registro de gimnasio en F1.4
+
+La versión 2 de la base Dexie de cada cuenta añade las tablas de series y descargas. Conserva la sesión activa, sus ejercicios congelados y la operación de inicio de la versión 1. El primer cambio sobre esa sesión enlaza con su operación de inicio. Cada escritura posterior persiste el cambio y su operación pendiente en una sola transacción. Un fallo de almacenamiento revierte ambas escrituras y permite reintentar el cambio.
+
+Las cargas se guardan como gramos enteros y se presentan en kg. Cada serie conserva la convención del equipo, el lado y las repeticiones o segundos. El volumen externo suma carga por repeticiones en cada tramo y tiene en cuenta el número de mancuernas. Los ejercicios por tiempo muestran segundos. El historial utiliza el snapshot del entrenamiento y la zona horaria guardada al iniciarlo.

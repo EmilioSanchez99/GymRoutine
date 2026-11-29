@@ -51,3 +51,11 @@ article { color: var(--ion-text-color); }
 .account-form button:disabled { opacity: .6; }
 .account-form p:empty { display: none; }
 .account-form a { color: var(--ion-color-primary); }
+
+app-set-editor, app-session-history, app-work-inputs {
+  input:not([type=checkbox]), select, button {
+    min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--border);
+    border-radius: .5rem; background: var(--ion-background-color); color: var(--ion-text-color); font: inherit;
+  }
+  button { color: var(--ion-color-primary); cursor: pointer; }
+}
