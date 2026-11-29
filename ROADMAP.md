@@ -74,6 +74,23 @@ Dependencia: F1 y convenciones/técnicas de F2. Prioridad P1. §§18, 20–21.
 
 Verificación de F3 en Windows: 19 pruebas unitarias, 3 de integración y 11 de extremo a extremo en Chromium. El recorrido de histórico, recarga offline, segunda instalación y cambio de cuenta también pasó en WebKit. La versión local para el iPhone conserva el origen HTTPS de F2.
 
+## F3.5 · Rediseño integral UI/UX
+
+Dependencia F3. Prioridad P1. Las referencias aprobadas están en [docs/design](docs/design/UI-SPECIFICATION.md).
+
+- [x] F3.5.1 Aplicar tokens compartidos, tipografía, superficies, barra inferior y temas claro/oscuro.
+- [x] F3.5.2 Rediseñar Inicio y Entrenamientos. Abrir una rutina, consultar sus ejercicios y activar la edición por separado.
+- [x] F3.5.3 Rediseñar la biblioteca con búsqueda y fotografías, el calendario mensual, el plan semanal y el acceso al histórico.
+- [x] F3.5.4 Adaptar filtros, indicadores y gráficas de Progreso, ajustes de Perfil y controles de sesión activa.
+- [x] F3.5.5 Verificar las ocho vistas a 402 × 874, ambos temas y los anchos de 360 y 430 px en Chromium y WebKit. Comparar con los mockups y registrar los resultados de regresión.
+- [ ] Verificar en un iPhone físico el teclado durante el registro de series, las áreas seguras y la navegación de la PWA instalada (prueba compartida con F5.2).
+
+**Aceptación.** Las ocho vistas tienen evidencia visual, los controles conservan sus acciones y los tests de registro, histórico, acceso, modo offline, sincronización y estadísticas pasan. La [galería](docs/design/final/README.md) identifica las diferencias de contenido respecto al prototipo.
+
+Verificación en Windows: lint, tipos, build de producción, 19 pruebas unitarias y 3 de integración superadas. Chromium pasó los 12 recorridos. En WebKit pasaron 11 en la ejecución conjunta y la migración F1.3 pasó al repetirla con una cuenta exclusiva, también verificada en Chromium. Se comprobaron las dimensiones de los 64 PNG de la galería.
+
+La revisión específica de Progreso incorpora actividad con métrica seleccionable, mapa muscular, récords y detalle individual por variante. [Comparativa y escenarios de prueba](docs/design/reviews/progress/README.md).
+
 ## F4 · Escalada, recuperación y medidas
 
 Dependencia: F2–F3. Prioridad P1. §§23–25, 28.

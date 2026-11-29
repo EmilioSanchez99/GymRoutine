@@ -1,17 +1,20 @@
+import { number, formatLabel } from './format';
 import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
 import Chart from 'chart.js/auto';
 @Component({
   selector: 'app-progress-chart',
-  template: ` <figure class="panel">
+  template: ` <figure class="panel" [class.compact]="values().length === 1">
     <figcaption>{{ title() }}</figcaption>
     @if (values().length) {
-      <div class="plot"><canvas #plot role="img" [attr.aria-label]="title()"></canvas></div>
+      <div class="plot" [style.height]="values().length === 1 ? '4rem' : null">
+        <canvas #plot role="img" [attr.aria-label]="title()"></canvas>
+      </div>
       <details>
-        <summary>Consultar datos · {{ unit() }}</summary>
+        <summary>Ver datos · {{ unit() }}</summary>
         <dl>
           @for (label of labels(); track $index) {
-            <dt>{{ label }}</dt>
-            <dd>{{ values()[$index] }} {{ unit() }}</dd>
+            <dt>{{ formatLabel(label) }}</dt>
+            <dd>{{ number(values()[$index]) }} {{ unit() }}</dd>
           }
         </dl>
       </details>
@@ -20,14 +23,39 @@ import Chart from 'chart.js/auto';
     }
   </figure>`,
   styles: `
+    summary {
+      list-style: none;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    summary::after {
+      content: ' ⌄';
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    dt {
+      overflow-wrap: anywhere;
+    }
     figure {
       margin: 0;
+    }
+    :host-context(.activity) figure {
+      padding: 4px;
+      border: 0;
+      background: transparent;
+    }
+    .compact .plot {
+      margin-block: 4px;
+    }
+    dl {
+      gap: 8px;
     }
     figcaption {
       font-weight: 700;
     }
     .plot {
-      height: 14rem;
+      height: 10rem;
       position: relative;
       margin-block: 1rem;
     }
@@ -41,6 +69,8 @@ import Chart from 'chart.js/auto';
   `,
 })
 export class ProgressChart {
+  protected number = number;
+  protected formatLabel = formatLabel;
   readonly title = input.required<string>();
   readonly unit = input.required<string>();
   readonly labels = input.required<string[]>();
@@ -64,17 +94,48 @@ export class ProgressChart {
         chart = new Chart(el, {
           type,
           data: {
-            labels,
-            datasets: [{ label: unit, data: values, borderColor: color, backgroundColor: color }],
+            labels: labels.map(formatLabel),
+            datasets: [
+              {
+                label: unit,
+                data: values,
+                cubicInterpolationMode: 'monotone',
+                borderColor: color,
+                backgroundColor:
+                  type === 'bar'
+                    ? values.map((_, i) => (i === values.length - 1 ? color : color + '88'))
+                    : color,
+                borderRadius: 6,
+                maxBarThickness: 36,
+              },
+            ],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             animation: false,
-            plugins: { legend: { display: false } },
+            plugins: {
+              legend: { display: false },
+              tooltip: { callbacks: { label: (c) => number(Number(c.raw)) + ' ' + unit } },
+            },
             scales: {
-              x: { ticks: { color: text, maxTicksLimit: 5 } },
-              y: { beginAtZero: true, ticks: { color: text } },
+              x: {
+                grid: { display: false },
+                ticks: {
+                  color: text,
+                  maxRotation: 0,
+                  maxTicksLimit: 4,
+                  callback: (_, i) => {
+                    const s = formatLabel(labels[i] ?? '');
+                    return s.length > 19 ? String(i + 1) : s;
+                  },
+                },
+              },
+              y: {
+                grid: { color: css.getPropertyValue('--border').trim() },
+                beginAtZero: true,
+                ticks: { color: text, precision: 0, maxTicksLimit: 4 },
+              },
             },
           },
         });

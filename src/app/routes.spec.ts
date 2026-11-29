@@ -2,13 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideIonicAngular } from '@ionic/angular';
-import { describe, expect, it } from 'vitest';
+import { registerIcons } from './app';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { routes } from './routes';
 import { sections } from './sections';
 import { Auth } from './auth/auth';
 import { RoutineStore } from './workouts/routine-store';
 
 describe('Navegación principal', () => {
+  beforeAll(registerIcons);
   it.each(sections)('abre $title mediante /$path', async ({ path, title }) => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding()), provideIonicAngular(),
@@ -16,6 +18,6 @@ describe('Navegación principal', () => {
         { provide: Auth, useValue: { restorePreparedAccount: async () => false, client: async () => ({}), user: () => ({ id: 'fixture' }) } }],
     });
     const harness = await RouterTestingHarness.create('/' + path);
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(path==='inicio'?'Tu entrenamiento':path==='progreso'?'Tu progreso':title);
   });
 });

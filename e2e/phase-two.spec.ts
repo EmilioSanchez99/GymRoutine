@@ -8,13 +8,16 @@ test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',a
   await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
   await page.getByRole('button',{name:'Entrar'}).click();
   await page.getByRole('link',{name:'Ver entrenamientos'}).click();
-  await expect(page.locator('.exercise-photo')).toHaveCount(23);
-  for(const img of await page.locator('.exercise-photo').all()){
+  await page.getByRole('link',{name:/Explorar ejercicios/}).click();
+  await expect(page.locator('img.thumb')).toHaveCount(23);
+  for(const img of await page.locator('img.thumb').all()){
     expect(await img.evaluate(async e=>{const image=new Image();image.src=e.getAttribute('src')!;await image.decode();return image.width;})).toBeGreaterThan(100);
   }
   await context.setOffline(true);
-  const first=page.locator('section.panel').filter({has:page.getByRole('button',{name:'Iniciar día 1'})});
-  await first.locator('summary').first().click();
+  await page.locator('app-routine-panel>a').click();
+  await page.locator('.routine-tile a').first().click();
+  await page.getByRole('button',{name:'Editar',exact:true}).click();
+  const first=page.locator('app-routine-panel');
   await first.getByLabel('Series planificadas').first().fill('5');
   await first.getByRole('button',{name:'Guardar series'}).first().click();
   await first.getByRole('button',{name:'Subir ejercicio'}).first().click();
@@ -26,6 +29,7 @@ test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',a
   await page.getByLabel('Apariencia').selectOption('light');
   await expect(page.locator('html')).toHaveAttribute('data-theme','light');
   await context.setOffline(false);
+  if(!await page.locator('details.sync').getAttribute('open') && !await page.getByRole('button',{name:'Sincronizar ahora'}).isVisible()) await page.locator('details.sync summary').click();
   await page.getByRole('button',{name:'Sincronizar ahora'}).click();
   await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:25000});
   await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
@@ -71,7 +75,9 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
   await page.getByRole('button',{name:'Entrar'}).click();
   await page.getByRole('link',{name:'Ver entrenamientos'}).click();
-  await expect(page.locator('.exercise-photo')).toHaveCount(23);
+  await page.getByRole('link',{name:/Explorar ejercicios/}).click();
+  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await page.locator('app-routine-panel>a').click();
   let seen=0;
   for(const day of [1,2,3]){
     await page.getByRole('button',{name:'Iniciar día '+day}).click();
@@ -115,6 +121,7 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   await page.context().setOffline(true);
   await page.locator('app-session-history article a').nth(1).click();
   await expect(page.getByRole('heading',{name:'Prensa de piernas',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Volumen',exact:true}).click();
   await expect(page.getByText('Volumen por sesión',{exact:true}).first()).toBeVisible();
   await page.getByText('Historial cronológico de series').click();
   await expect(page.locator('details[open]').getByText(/15 kg × 6 reps/)).toBeVisible();
@@ -122,6 +129,7 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   await expect(page.getByRole('heading',{name:'Prensa de piernas',exact:true})).toBeVisible();
   await page.context().setOffline(false);
   await page.getByRole('link',{name:'Perfil',exact:true}).click();
+  if(!await page.locator('details.sync').getAttribute('open') && !await page.getByRole('button',{name:'Sincronizar ahora'}).isVisible()) await page.locator('details.sync summary').click();
   await page.getByRole('button',{name:'Sincronizar ahora'}).click();
   await expect(page.getByText('Sincronizado · 0 pendientes')).toBeVisible({timeout:30000});
   const fresh=await browser.newContext({baseURL,viewport:{width:390,height:844}});
@@ -135,11 +143,11 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
       await phone.getByRole('link',{name:'Progreso',exact:true}).click();
     };
     await login(account);
-    await expect(phone.locator('.cards')).toContainText('90kg de volumen externo');
-    await expect(phone.locator('.cards')).toContainText('1series efectivas');
+    await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg');
+    await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('1');
     await phone.getByRole('link',{name:'Perfil',exact:true}).click();
     await phone.getByRole('button',{name:'Cerrar sesión'}).click();
     await login(JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[6]);
     await expect(phone.getByText('Todavía no hay entrenamientos registrados para esta selección.')).toBeVisible();
-    await expect(phone.locator('.cards')).toContainText('0series efectivas');
+    await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('0');
   } finally {await fresh.close();}});

@@ -1,5 +1,6 @@
 import { mkdtemp, writeFile, rm, rmdir } from 'node:fs/promises';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -20,7 +21,7 @@ const path = join(directory, 'accounts.json');
 const created = [];
 try {
   const accounts = [];
-  for (let i = 0; i < (process.argv[2] === 'browser' ? 7 : 4); i++) {
+  for (let i = 0; i < (process.argv[2] === 'browser' ? 11 : 4); i++) {
     const account = { email: 'qa-' + randomUUID() + '@gymroutine.test', password: randomBytes(24).toString('base64url') };
     const result = await admin.auth.admin.createUser({ ...account, email_confirm: true });
     if (result.error) throw result.error;
@@ -34,8 +35,15 @@ try {
 } finally {
   const errors = [];
   for (const id of created) {
-    const { error } = await admin.auth.admin.deleteUser(id);
-    if (error) errors.push(error);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { error } = await admin.auth.admin.deleteUser(id);
+      if (!error || error.status === 404) break;
+      if (attempt === 2 || (error.status && error.status < 500)) {
+        errors.push(error);
+        break;
+      }
+      await delay(500 * (attempt + 1));
+    }
   }
   await rm(path, { force: true });
   await rmdir(directory);
