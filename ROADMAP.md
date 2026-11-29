@@ -34,9 +34,11 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
   - [x] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
   - [x] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
   - Verificado en Windows con lint, tipos, build de producción, 10 pruebas unitarias, dos pruebas de integración y ocho pruebas en Chromium. Una recarga sin red conservó el Drop-Set de 845 kg. La actualización desde la base F1.3 preservó la sesión y su operación pendiente. Al provocar un fallo de almacenamiento, el reintento guardó exactamente una serie y una operación nueva.
-- [ ] F1.5 Entregar primer circuito de sincronización.
-  - [ ] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
-  - [ ] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
+- [x] F1.5 Entregar primer circuito de sincronización.
+  - [x] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
+  - [x] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
+
+Evidencia F1.5: nueve pruebas Chromium, diez unitarias, dos suites de integración, lint, tipos y build. Una segunda instalación recuperó un único entrenamiento cerrado con plancha bilateral, mancuernas y descarga. Se verificaron pérdida de acuse, respuesta de token caducado y preservación de ediciones incompatibles.
 
 **Salida verificable:** instalación limpia y build verde. Cuatro perfiles locales aislados, 7+7+9 posiciones correctas. Una sesión con decimal, unilateral, plancha y Drop-Set sobrevive al cierre offline y aparece una sola vez en otra instalación tras reconectar. Un intento de insertar un hijo ajeno falla. §40.3–15, 22–23 en los flujos del MVP.
 

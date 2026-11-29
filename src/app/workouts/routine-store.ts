@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { synchronize } from './workout-sync';
 import { liveQuery } from 'dexie';
 import { Auth } from '../auth/auth';
 import { AccountDatabase } from './account-database';
@@ -14,6 +15,8 @@ export class RoutineStore {
   private readonly result = signal<{ owner: string; view: View } | null>(null);
   private readonly failure = signal<{ owner: string; message: string; retry?: () => void } | null>(null);
   readonly canRetry = computed(() => !!this.error() && !!this.failure()?.retry);
+  readonly syncState = signal('Guardado en el dispositivo');
+  syncNow: () => void = () => undefined;
   private db?: AccountDatabase;
   readonly view = computed(() => this.result()?.owner === this.owner() ? this.result()?.view : undefined);
   readonly error = computed(() => this.failure()?.owner === this.owner() ? this.failure()?.message : undefined);
@@ -33,7 +36,55 @@ export class RoutineStore {
       const failed = () => {
         if (valid()) this.failure.set({ owner, message: 'No se pudo preparar la rutina. Comprueba la conexión y el espacio disponible.', retry: () => this.attempt.update(value => value + 1) });
       };
+      let timer: ReturnType<typeof setTimeout>;
+      let busy = false;
+      let wait = 1000;
+      const schedule = (delay = 600) => {
+        clearTimeout(timer);
+        if (valid()) timer = setTimeout(run, delay);
+      };
+      const run = async () => {
+        if (busy || !valid()) return;
+        if (!navigator.onLine) { this.syncState.set('Sin conexión'); return; }
+        busy = true;
+        try {
+          await navigator.locks.request('gymroutine-sync-'+owner,{ifAvailable:true},async lock => {
+            if (!lock || !valid()) return;
+            this.syncState.set('Sincronizando');
+            const client = await this.auth.client();
+            const {data} = await client.auth.getSession();
+            if (data.session?.user.id !== owner) throw new Error('Sesión caducada');
+            let ok: boolean;
+            try {
+              ok = await synchronize(db,client,controller.signal);
+            } catch (error) {
+              const expired = (cause: unknown) => typeof cause === 'object' && cause !== null && 'code' in cause && cause.code === 'PGRST303';
+              if (!expired(error)) throw error;
+              const refreshed = await client.auth.refreshSession();
+              if (refreshed.data.session?.user.id !== owner) throw new Error('Sesión caducada');
+              try { ok = await synchronize(db,client,controller.signal); }
+              catch (retryError) {
+                if (expired(retryError)) throw new Error('Sesión caducada');
+                throw retryError;
+              }
+            }
+            if (valid()) this.syncState.set(ok ? 'Sincronizado' : 'Conflicto pendiente');
+          });
+          wait = 1000;
+        } catch (error) {
+          if (valid()) this.syncState.set(error instanceof Error && error.message === 'Sesión caducada' ? 'Inicia sesión para sincronizar' : 'Error de sincronización');
+          wait = Math.min(wait * 2, 60000);
+        } finally {
+          busy = false;
+          schedule(wait > 1000 ? wait + Math.random()*500 : 15000);
+        }
+      };
+      this.syncState.set('Guardado en el dispositivo');
+      this.syncNow = () => schedule(0);
+      const wake = () => schedule(0);
       onCleanup(() => {
+        clearTimeout(timer);
+        this.syncNow = () => undefined;
         controller.abort();
         subscription?.unsubscribe();
         db.close();
@@ -54,6 +105,10 @@ export class RoutineStore {
           ]);
           if (!valid()) return;
           await db.install({ routine: routine.data, days: days.data, entries: entries.data, catalog: catalog.data, week: week.data });
+        }
+        if (valid()) {
+          for (const event of ['online','offline','focus']) window.addEventListener(event,wake,{signal:controller.signal});
+          schedule();
         }
         if (valid()) subscription = liveQuery(() => db.view()).subscribe({
           next: view => { if (valid()) this.result.set({ owner, view }); },
@@ -82,6 +137,7 @@ export class RoutineStore {
     if (!db || db.owner !== this.owner()) return false;
     try {
       await db.record(sessionId, edit);
+      if (this.db === db) this.syncNow();
       if (this.db !== db || db.owner !== this.owner()) return false;
       this.failure.set(null);
       return true;

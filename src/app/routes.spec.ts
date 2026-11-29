@@ -12,7 +12,7 @@ describe('Navegación principal', () => {
   it.each(sections)('abre $title mediante /$path', async ({ path, title }) => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding()), provideIonicAngular(),
-        { provide: RoutineStore, useValue: { view: () => undefined, error: () => undefined } },
+        { provide: RoutineStore, useValue: { syncState: () => 'Sincronizado', view: () => undefined, error: () => undefined } },
         { provide: Auth, useValue: { restorePreparedAccount: async () => false, client: async () => ({}), user: () => ({ id: 'fixture' }) } }],
     });
     const harness = await RouterTestingHarness.create('/' + path);

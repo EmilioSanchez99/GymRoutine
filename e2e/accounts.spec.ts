@@ -15,7 +15,7 @@ test('el cierre de sesión bloquea las dos pestañas y la ruta privada anterior'
   const save = page.getByRole('button', { name: 'Guardar perfil' });
   await expect(save).toBeEnabled();
   await save.click();
-  await expect(page.getByRole('status')).toHaveText('Perfil guardado.');
+  await expect(page.locator('form').getByRole('status')).toHaveText('Perfil guardado.');
   const other = await context.newPage();
   await other.goto('/perfil');
   await expect(other.getByRole('button', { name: 'Guardar perfil' })).toBeEnabled();

@@ -1,10 +1,14 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RoutineStore } from '../workouts/routine-store';
 import { Auth } from './auth';
 
 @Component({
   selector: 'app-profile-panel', imports: [FormsModule],
   template: `
+    <section class="panel"><h2>Sincronización de entrenamientos</h2><p role="status">{{ routines.syncState() }} · {{ routines.view()?.pending ?? 0 }} pendientes</p>
+      @if (routines.view()?.confirmedAt; as stamp) { <p>Última confirmación {{ formatDate(stamp) }}</p> }
+      <button type="button" (click)="routines.syncNow()">Sincronizar ahora</button></section>
     <form class="panel account-form" (ngSubmit)="save()">
       <label>Nombre<input name="name" maxlength="80" [(ngModel)]="name"></label>
       <label>Objetivos<textarea name="goals" maxlength="1000" [(ngModel)]="goals"></textarea></label>
@@ -16,6 +20,8 @@ import { Auth } from './auth';
   `,
 })
 export class ProfilePanel {
+  protected readonly routines = inject(RoutineStore);
+  protected formatDate(stamp: string) { return new Date(stamp).toLocaleString('es-ES'); }
   protected readonly auth = inject(Auth);
   private readonly owner = computed(() => this.auth.user()?.id);
   readonly version = signal(0);

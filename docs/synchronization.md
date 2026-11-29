@@ -27,3 +27,9 @@ Con 401, renovar sesión una vez y pedir acceso si caducó. Con 403, pausar y di
 ## Operación
 
 Mostrar «Guardado en el dispositivo», «Pendiente de sincronizar», «Sincronizando», «Sincronizado» y «Error de sincronización». Perfil muestra número pendiente, última confirmación y reintento manual. Para diagnosticar, verificar identidad, conectividad, código de error, dependencias y cursor. No vaciar IndexedDB para corregir errores. Usar identificadores técnicos y contadores sin payload, token ni medidas personales.
+
+## Circuito de entrenamientos de F1.5
+
+El RPC push_workout usa el JWT y serializa las escrituras por propietario. El UUID de la operación anterior actúa como versión de la sesión. El feed conserva el recibo y las mutaciones de cada agregado. El cliente lee páginas de 40 hasta la secuencia capturada y confirma en Dexie cada operación junto con su cursor. Una respuesta perdida se recupera leyendo el mismo recibo.
+
+El coordinador utiliza Web Locks por cuenta. Se activa con foco, reconexión, revisión periódica y reintento desde Perfil. Al cerrar sesión cancela la transferencia. Una operación incompatible mantiene la propuesta local en la cola y la remota en metadatos de conflicto. La elección y combinación de versiones se desarrollarán en F5.1.

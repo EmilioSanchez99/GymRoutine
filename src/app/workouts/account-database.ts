@@ -47,7 +47,7 @@ export interface StartOperation {
   payload: { session: SessionSnapshot; exercises: ExerciseSnapshot[] };
 }
 
-interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
+export interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
   kind: Edit['kind'];
   dependsOn: string;
   payload: { sessionId: string; set?: SetDetail; removedId?: string; session?: SessionSnapshot };
@@ -64,7 +64,7 @@ export class AccountDatabase extends Dexie {
   outbox!: Table<StartOperation | EditOperation, string>;
   sets!: Table<SetRecord, string>;
   drops!: Table<DropRecord, string>;
-  meta!: Table<{ key: string }, string>;
+  meta!: Table<{ key: string; cursor?: number; confirmedAt?: string; conflict?: StartOperation | EditOperation }, string>;
 
   constructor(readonly owner: string) {
     super('gymroutine-' + owner, { autoOpen: false });
@@ -124,7 +124,7 @@ export class AccountDatabase extends Dexie {
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
         .filter(s => s.completedAt && finished.has(s.sessionId))
         .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
-      return { days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+      return { pending: await this.outbox.count(), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
     });
   }
 
