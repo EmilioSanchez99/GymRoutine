@@ -1,24 +1,54 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 const sessionKey = 'gymroutine-auth';
+const ownerKey = 'gymroutine-last-account';
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly router = inject(Router);
   private readonly identity = signal<User | null>(null);
   readonly user = this.identity.asReadonly();
+  private readonly offlineOwner = signal<string | null>(null);
+  readonly ownerId = computed(() => this.user()?.id ?? this.offlineOwner());
   private connection?: Promise<SupabaseClient<Database>>;
   private config?: { url: string; key: string };
 
   constructor() {
     window.addEventListener('storage', event => {
-      if (event.key === sessionKey && !event.newValue && this.user()) {
+      const owner = this.ownerId();
+      const closed = event.key === sessionKey && !event.newValue;
+      const changedOwner = event.key === ownerKey && event.newValue !== owner;
+      if (owner && (closed || changedOwner)) {
         this.identity.set(null);
+        this.offlineOwner.set(null);
         void this.router.navigateByUrl('/acceso', { replaceUrl: true });
       }
     });
+    window.addEventListener('online', () => {
+      if (this.offlineOwner()) void this.client().then(async client => {
+        const { data, error } = await client.auth.getSession();
+        if (!error && !data.session && navigator.onLine) {
+          this.offlineOwner.set(null);
+          await this.router.navigateByUrl('/acceso', { replaceUrl: true });
+        }
+      }).catch(() => { /* Se mantiene el trabajo local mientras falla el transporte. */ });
+    });
+  }
+
+  async restorePreparedAccount(): Promise<boolean> {
+    if (navigator.onLine) return false;
+    const owner = localStorage.getItem(ownerKey);
+    if (!owner || !localStorage.getItem(sessionKey)) return false;
+    const { AccountDatabase } = await import('../workouts/account-database');
+    const db = new AccountDatabase(owner);
+    try {
+      await db.open();
+      if (!await db.meta.get('ready-v1') || localStorage.getItem(ownerKey) !== owner) return false;
+      this.offlineOwner.set(owner);
+      return true;
+    } finally { db.close(); }
   }
 
   client(): Promise<SupabaseClient<Database>> {
@@ -38,6 +68,13 @@ export class Auth {
     this.config = config;
     client.auth.onAuthStateChange((_event, session) => {
       const previous = this.identity();
+      if (session) {
+        localStorage.setItem(ownerKey, session.user.id);
+        this.offlineOwner.set(null);
+      } else if (_event === 'SIGNED_OUT') {
+        localStorage.removeItem(ownerKey);
+        this.offlineOwner.set(null);
+      }
       this.identity.set(session?.user ?? null);
       if (previous && previous.id !== session?.user.id) {
         queueMicrotask(() => void this.router.navigateByUrl(session ? '/inicio' : '/acceso', { replaceUrl: true }));
@@ -56,6 +93,14 @@ export class Auth {
   }
 
   async signOut() {
+    localStorage.removeItem(ownerKey);
+    this.offlineOwner.set(null);
+    if (!navigator.onLine) {
+      localStorage.removeItem(sessionKey);
+      this.identity.set(null);
+      location.replace('/acceso');
+      return;
+    }
     const client = await this.client();
     const { error } = await client.auth.signOut({ scope: 'local' });
     if (error) {
@@ -94,6 +139,7 @@ export const requireAccount: CanActivateFn = async () => {
   const auth = inject(Auth);
   const router = inject(Router);
   try {
+    if (await auth.restorePreparedAccount()) return true;
     await auth.client();
     if (auth.user()) return true;
   } catch { /* La pantalla de acceso permite reintentar la conexión. */ }

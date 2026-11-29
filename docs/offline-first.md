@@ -1,5 +1,11 @@
 # Entrenar sin conexión
 
+## Disponible desde F1.3
+
+El primer acceso a Inicio, Entrenamientos o Calendario descarga el catálogo y el plan del usuario. Dexie escribe las cinco colecciones y el marcador de preparación en una sola transacción en IndexedDB. Su nombre incluye el UUID de la cuenta. Las siguientes aperturas leen esa base y las pestañas observan los cambios con `liveQuery`. Al salir se cierra la conexión y la réplica queda reservada a su propietario. Para recargar toda la aplicación sin conexión también debe haberse instalado el service worker de producción.
+
+Iniciar un día crea la cabecera, los ejercicios con la prescripción y técnica vigentes, y una operación `start_session` pendiente en un único commit local. Una segunda petición en el mismo dispositivo recupera la sesión activa. Las pruebas de navegador simulan un fallo al escribir la outbox, recargan sin red y modifican el catálogo de prueba después de iniciar para verificar el snapshot. El envío a Supabase se incorpora en F1.5.
+
 ## Preparación y arranque
 
 El primer acceso requiere red. Tras autenticar, abrir Dexie del usuario, obtener su plantilla privada, catálogo, preferencias e historial por páginas. Registrar Angular Service Worker sobre HTTPS y precargar shell, rutas necesarias para entrenar y recursos de la rutina en cachés versionadas. Mostrar «Disponible sin conexión» después de comprobar los recursos y completar el bootstrap local. Una primera visita en modo avión muestra instrucciones de conexión si el shell ya existe.

@@ -33,4 +33,8 @@ Usa `npm run lint`, `npm run typecheck` y `npm test` para las comprobaciones loc
 | Operación privada | [Seguridad](docs/security.md) · [Despliegue](docs/deployment.md) |
 | Justificación y discrepancias | [Decisiones](docs/decisions/0001-base.md) · [Revisión de fuentes](docs/decisions/0002-fuentes.md) |
 
-La prueba de integración de cuentas se ejecuta con `npm run test:accounts`. El siguiente incremento es F1.3, con el catálogo, la rutina y la réplica local por cuenta.
+## Rutina y uso sin conexión
+
+Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tres días del plan con ejercicios, series, repeticiones o segundos por lado y descansos. Calendario muestra la distribución semanal, incluida la escalada suave del lunes. Al iniciar un día se guarda la sesión en este dispositivo. Puedes cerrar la PWA y utilizar «Continuar entrenamiento» en Inicio al volver.
+
+La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar. El registro de series y el cierre del entrenamiento corresponden a F1.4. Las operaciones locales quedan pendientes hasta incorporar el transporte de F1.5.
