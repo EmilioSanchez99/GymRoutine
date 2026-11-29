@@ -2,10 +2,11 @@ import { Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonButton, IonModal } from '@ionic/angular';
 import { sections } from './sections';
+import { ProfilePanel } from './auth/profile-panel';
 
 @Component({
   selector: 'app-section-page',
-  imports: [IonButton, IonModal, RouterLink],
+  imports: [IonButton, IonModal, RouterLink, ProfilePanel],
   template: `
     <h1>{{ section().title }}</h1>
     @switch (section().path) {
@@ -20,6 +21,7 @@ import { sections } from './sections';
       @case ('calendario') { <p class="panel">Aquí aparecerán tus actividades planificadas y realizadas.</p> }
       @case ('progreso') { <p class="panel">Tu evolución aparecerá cuando registres entrenamientos.</p> }
       @case ('perfil') {
+        <app-profile-panel />
         <ion-button (click)="aboutOpen.set(true)">Acerca de GymRoutine</ion-button>
         <ion-modal [isOpen]="aboutOpen()" (didDismiss)="aboutOpen.set(false)" aria-labelledby="about-title">
           <ng-template>

@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const [account] = JSON.parse(readFileSync('.local/test-accounts.json', 'utf8'));
 
 test('navega, abre y cierra el modal y recupera el shell sin conexión', async ({ page, context }) => {
   await page.goto('/');
+  await expect(page).toHaveURL(/\/acceso$/);
+  await page.getByLabel('Correo electrónico').fill(account.email);
+  await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
+  await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inicio');
   for (const title of ['Entrenamientos', 'Calendario', 'Progreso', 'Perfil']) {
     await page.getByRole('navigation').getByRole('link', { name: title, exact: true }).click();
