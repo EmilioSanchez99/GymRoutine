@@ -1,0 +1,150 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { RoutineStore } from './routine-store';
+export const weekdays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+export function localDay(date: Date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
+@Component({
+  selector: 'app-month-plan',
+  template: ` <section class="panel">
+    <div class="month-nav">
+      <button (click)="move(-1)" aria-label="Mes anterior">‹</button><strong>{{ monthName() }}</strong
+      ><button (click)="move(1)" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="month-grid">
+      @for (day of weekdays; track day) {
+        <small>{{ day.slice(0, 1) }}</small>
+      }
+      @for (date of dates(); track date.getTime(); let i = $index) {
+        <button
+          [style.grid-column-start]="i === 0 ? ((date.getDay() + 6) % 7) + 1 : null"
+          [attr.aria-pressed]="key(date) === key(selected())"
+          [attr.aria-label]="
+            date.toLocaleDateString('es-ES') +
+            ' · ' +
+            markers(date) +
+            ' · ' +
+            count(date) +
+            ' sesiones registradas'
+          "
+          (click)="selected.set(date)"
+        >
+          {{ date.getDate() }}
+          <small class="activity" aria-hidden="true">
+            @if (markers(date).includes('G')) {
+              <i></i>
+            }
+            @if (markers(date).includes('E')) {
+              <i class="climb"></i>
+            }
+          </small>
+          @if (count(date)) {
+            <span aria-hidden="true">•</span>
+          }
+        </button>
+      }
+    </div>
+    <small
+      ><span class="legend-dot"></span> Gimnasio　 <span class="legend-dot climb"></span> Escalada　 •
+      Registrado</small
+    >
+    <details>
+      <summary>Actividad de la fecha seleccionada</summary>
+      <h3>
+        {{ selected().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }}
+      </h3>
+      <p>Plan semanal actual · {{ activities() || 'Sin actividades previstas' }}</p>
+      @for (session of sessions(); track session.id) {
+        <p>{{ session.dayName }} · {{ labels[session.status] }}</p>
+      } @empty {
+        <p>Sin sesiones registradas.</p>
+      }
+    </details>
+  </section>`,
+  styles: `
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block: 1rem;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+    }
+    .activity {
+      display: block;
+      color: var(--ion-color-primary);
+      font-size: 0.7rem;
+    }
+    .month-grid button {
+      padding: 0;
+      min-width: 0;
+    }
+    .month-grid [aria-pressed='true'] {
+      outline: 2px solid var(--ion-color-primary);
+    }
+  `,
+})
+export class MonthPlan {
+  protected readonly store = inject(RoutineStore);
+  protected readonly weekdays = weekdays;
+  protected readonly key = localDay;
+  protected readonly selected = signal(new Date());
+  protected readonly monthName = computed(() =>
+    this.selected().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
+  );
+  protected readonly dates = computed(() => {
+    const d = this.selected(),
+      y = d.getFullYear(),
+      m = d.getMonth();
+    return Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => new Date(y, m, i + 1));
+  });
+  protected readonly labels = {
+    active: 'Activa',
+    completed: 'Completada',
+    cancelled: 'Cancelada',
+    incomplete: 'Incompleta',
+  };
+  protected readonly allSessions = computed(() => {
+    const v = this.store.view();
+    return v?.active ? [v.active, ...v.history] : (v?.history ?? []);
+  });
+  protected readonly sessions = computed(() =>
+    this.allSessions().filter((s) => s.localDate === localDay(this.selected())),
+  );
+  protected readonly activities = computed(() => {
+    const v = this.store.view();
+    return v?.week
+      .filter((s) => s.weekday === (this.selected().getDay() || 7))
+      .map((s) =>
+        s.activity === 'gym'
+          ? v.days.find((d) => d.id === s.day_id)?.name
+          : s.activity === 'rest'
+            ? 'Descanso'
+            : 'Escalada ' + s.detail,
+      )
+      .join(' · ');
+  });
+  protected markers(date: Date) {
+    return (
+      this.store
+        .view()
+        ?.week.filter((s) => s.weekday === (date.getDay() || 7))
+        .map((s) => ({ gym: 'G', climbing: 'E', rest: 'D' })[s.activity as 'gym' | 'climbing' | 'rest'])
+        .join(' ') ?? ''
+    );
+  }
+  protected count(date: Date) {
+    return this.allSessions().filter((s) => s.localDate === localDay(date)).length;
+  }
+  protected move(delta: number) {
+    const d = this.selected();
+    this.selected.set(new Date(d.getFullYear(), d.getMonth() + delta, 1));
+  }
+}

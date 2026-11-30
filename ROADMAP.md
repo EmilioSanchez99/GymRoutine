@@ -34,9 +34,11 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
   - [x] Seleccionar día manual, continuar sesión, pesos decimales, reps, segundos, lado y referencia anterior explícita.
   - [x] Añadir/editar/desmarcar/eliminar series y descargas, cerrar sesión de entrenamiento y abrir detalle histórico.
   - Verificado en Windows con lint, tipos, build de producción, 10 pruebas unitarias, dos pruebas de integración y ocho pruebas en Chromium. Una recarga sin red conservó el Drop-Set de 845 kg. La actualización desde la base F1.3 preservó la sesión y su operación pendiente. Al provocar un fallo de almacenamiento, el reintento guardó exactamente una serie y una operación nueva.
-- [ ] F1.5 Entregar primer circuito de sincronización.
-  - [ ] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
-  - [ ] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
+- [x] F1.5 Entregar primer circuito de sincronización.
+  - [x] Push idempotente, pull paginado, versiones, recibos y estados de red. Retener conflictos detectados.
+  - [x] Probar modo avión, cierre, caducidad y reenvío tras perder el acuse.
+
+Evidencia F1.5: nueve pruebas Chromium, diez unitarias, dos suites de integración, lint, tipos y build. Una segunda instalación recuperó un único entrenamiento cerrado con plancha bilateral, mancuernas y descarga. Se verificaron pérdida de acuse, respuesta de token caducado y preservación de ediciones incompatibles.
 
 **Salida verificable:** instalación limpia y build verde. Cuatro perfiles locales aislados, 7+7+9 posiciones correctas. Una sesión con decimal, unilateral, plancha y Drop-Set sobrevive al cierre offline y aparece una sola vez en otra instalación tras reconectar. Un intento de insertar un hijo ajeno falla. §40.3–15, 22–23 en los flujos del MVP.
 
@@ -44,14 +46,16 @@ Dependencia: F0 y encargo de implementación. Prioridad P0. §§3, 6–14, 16–
 
 Dependencia: F1. Prioridad P1. §§5–6, 8, 10–15, 18–19, 22, 28, 32.
 
-- [ ] F2.1 Completar Inicio, calendarios semanal/mensual, secuencia y edición de rutinas existentes.
-  - [ ] Reasignar días, cambiar orden planificado y series, consultar plan y realizado en fecha local.
-- [ ] F2.2 Biblioteca técnica y fotografías.
-  - [ ] Extraer y optimizar 23 asociaciones, registrar procedencia o placeholder. Fichas con músculos, técnica, errores, historial y alternativas documentadas.
-- [ ] F2.3 Registro avanzado y descanso.
-  - [ ] Superserie, Rest-Pause, AMRAP, calentamiento, aproximación y fallo combinable.
-  - [ ] Temporizador persistido, pausa y ajustes, preferencias de sonido/vibración y alternativa visual.
+- [x] F2.1 Completar Inicio, calendarios semanal/mensual, secuencia y edición de rutinas existentes.
+  - [x] Reasignar días, cambiar orden planificado y series, consultar plan y realizado en fecha local.
+- [x] F2.2 Biblioteca técnica y fotografías.
+  - [x] Extraer y optimizar 23 asociaciones, registrar procedencia o placeholder. Fichas con músculos, técnica, errores, historial y alternativas documentadas.
+- [x] F2.3 Registro avanzado y descanso.
+  - [x] Superserie, Rest-Pause, AMRAP, calentamiento, aproximación y fallo combinable.
+  - [x] Temporizador persistido, pausa y ajustes, preferencias de sonido/vibración y alternativa visual.
 - [ ] F2.4 Completar temas claro/oscuro/sistema, safe areas y accesibilidad táctil.
+
+La implementación de F2.4 está disponible. Chromium verificó temas, activación por teclado, árbol accesible y registro con zoom al 200 %. Queda pendiente una pasada auditiva con lector de pantalla real. El bloqueo de un móvil físico y sus señales se revisarán también en F5.2.
 
 **Salida verificable:** mover gimnasio a otro día conserva histórico y planes de los compañeros. Lunes muestra dos actividades. Las 23 fichas abren desde la sesión sin perder la entrada. Bloquear/reabrir recalcula el descanso, iniciado al acabar el Drop-Set. Con lector de pantalla, zoom y ambos temas se puede completar una serie. §40.17–18, 21.
 
@@ -59,14 +63,33 @@ Dependencia: F1. Prioridad P1. §§5–6, 8, 10–15, 18–19, 22, 28, 32.
 
 Dependencia: F1 y convenciones/técnicas de F2. Prioridad P1. §§18, 20–21.
 
-- [ ] F3.1 Implementar funciones puras y oráculos por modalidad.
-  - [ ] Volumen comparable, reps, series efectivas, mejores series, récords y 1RM estimado donde proceda.
-- [ ] F3.2 Crear vistas globales y por ejercicio.
-  - [ ] Frecuencia, duración, distribución muscular, comparaciones, gráficas diferidas, filtros y estados vacíos.
-- [ ] F3.3 Progresión doble con RIR cuando exista.
-  - [ ] Considerar todas las series objetivo, descargas excluidas y escalones reales de carga. Explicar sugerencia y caída persistente.
+- [x] F3.1 Implementar funciones puras y oráculos por modalidad.
+  - [x] Volumen comparable, reps, series efectivas, mejores series, récords y 1RM estimado donde proceda.
+- [x] F3.2 Crear vistas globales y por ejercicio.
+  - [x] Frecuencia, duración, distribución muscular, comparaciones, gráficas diferidas, filtros y estados vacíos.
+- [x] F3.3 Progresión doble con RIR cuando exista.
+  - [x] Considerar todas las series objetivo, descargas excluidas y escalones reales de carga. Explicar sugerencia y caída persistente.
 
 **Salida verificable:** el ejemplo de §13 produce 34 reps y 1.350 kg. Las series de calentamiento no aumentan series efectivas. Los filtros semanal/mensual coinciden con sesiones registradas. El algoritmo explica mantener o subir carga y conserva el plan hasta elección explícita. §40.16.
+
+Verificación de F3 en Windows: 19 pruebas unitarias, 3 de integración y 11 de extremo a extremo en Chromium. El recorrido de histórico, recarga offline, segunda instalación y cambio de cuenta también pasó en WebKit. La versión local para el iPhone conserva el origen HTTPS de F2.
+
+## F3.5 · Rediseño integral UI/UX
+
+Dependencia F3. Prioridad P1. Las referencias aprobadas están en [docs/design](docs/design/UI-SPECIFICATION.md).
+
+- [x] F3.5.1 Aplicar tokens compartidos, tipografía, superficies, barra inferior y temas claro/oscuro.
+- [x] F3.5.2 Rediseñar Inicio y Entrenamientos. Abrir una rutina, consultar sus ejercicios y activar la edición por separado.
+- [x] F3.5.3 Rediseñar la biblioteca con búsqueda y fotografías, el calendario mensual, el plan semanal y el acceso al histórico.
+- [x] F3.5.4 Adaptar filtros, indicadores y gráficas de Progreso, ajustes de Perfil y controles de sesión activa.
+- [x] F3.5.5 Verificar las ocho vistas a 402 × 874, ambos temas y los anchos de 360 y 430 px en Chromium y WebKit. Comparar con los mockups y registrar los resultados de regresión.
+- [ ] Verificar en un iPhone físico el teclado durante el registro de series, las áreas seguras y la navegación de la PWA instalada (prueba compartida con F5.2).
+
+**Aceptación.** Las ocho vistas tienen evidencia visual, los controles conservan sus acciones y los tests de registro, histórico, acceso, modo offline, sincronización y estadísticas pasan. La [galería](docs/design/final/README.md) identifica las diferencias de contenido respecto al prototipo.
+
+Verificación en Windows: lint, tipos, build de producción, 19 pruebas unitarias y 3 de integración superadas. Chromium pasó los 12 recorridos. En WebKit pasaron 11 en la ejecución conjunta y la migración F1.3 pasó al repetirla con una cuenta exclusiva, también verificada en Chromium. Se comprobaron las dimensiones de los 64 PNG de la galería.
+
+La revisión específica de Progreso incorpora actividad con métrica seleccionable, mapa muscular, récords y detalle individual por variante. [Comparativa y escenarios de prueba](docs/design/reviews/progress/README.md).
 
 ## F4 · Escalada, recuperación y medidas
 

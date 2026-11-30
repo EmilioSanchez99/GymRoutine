@@ -25,3 +25,9 @@ Mapear roles a variables Ionic y probar cada combinación usada. Borde decorativ
 ## Verificación visual
 
 Probar móvil de 320 CSS px, móvil habitual, tableta y escritorio a 200 % de zoom. En pantallas anchas, centrar el formulario y colocar contexto al lado. Contraste de texto normal ≥4,5:1, texto grande y componentes activos ≥3:1. Tabulación, foco visible tras navegación y diálogo, lector de pantalla, nombres accesibles y avisos de estado sin anunciar cada segundo. Respetar movimiento reducido, orientación y tamaño de letra. Comprobar con teclado real que la acción de guardar sigue alcanzable.
+
+En F2 la preferencia de apariencia se aplica también al acceso y se conserva en el navegador. El tema Sistema sigue los cambios de la preferencia del sistema operativo. El calendario mensual incluye abreviaturas con leyenda y el día seleccionado expone aria-pressed. El temporizador expone la cuenta con role=timer y anuncia el cambio de estado por separado para evitar leer cada segundo.
+
+## Referencia F3.5
+
+El [prototipo](design/prototype.html) fija proporciones y jerarquía. Los [tokens](design/design-tokens.json) se aplican desde `src/redesign.scss`, cargado después de la base Ionic. La hoja compartida agrupa navegación, tarjetas, métricas, ajustes y registro de series. Consulta el [índice de capturas](design/final/README.md) para revisar las ocho pantallas con datos de QA.

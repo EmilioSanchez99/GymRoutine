@@ -47,7 +47,7 @@ export interface StartOperation {
   payload: { session: SessionSnapshot; exercises: ExerciseSnapshot[] };
 }
 
-interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
+export interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> {
   kind: Edit['kind'];
   dependsOn: string;
   payload: { sessionId: string; set?: SetDetail; removedId?: string; session?: SessionSnapshot };
@@ -64,7 +64,7 @@ export class AccountDatabase extends Dexie {
   outbox!: Table<StartOperation | EditOperation, string>;
   sets!: Table<SetRecord, string>;
   drops!: Table<DropRecord, string>;
-  meta!: Table<{ key: string }, string>;
+  meta!: Table<{ key: string; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
 
   constructor(readonly owner: string) {
     super('gymroutine-' + owner, { autoOpen: false });
@@ -124,7 +124,7 @@ export class AccountDatabase extends Dexie {
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
         .filter(s => s.completedAt && finished.has(s.sessionId))
         .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
-      return { days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+      return { timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
     });
   }
 
@@ -132,6 +132,17 @@ export class AccountDatabase extends Dexie {
     const rows = await this.sets.where('sessionId').equals(sessionId).sortBy('position');
     const drops = await this.drops.where('setId').anyOf(rows.map(r => r.id)).sortBy('position');
     return rows.map(row => ({ ...row, drops: drops.filter(drop => drop.setId === row.id) }));
+  }
+
+  async exerciseHistory(exerciseId:string) {
+    return this.transaction('r',[this.sets,this.sessions],async()=>{
+      const rows=await this.sets.where('exerciseId').equals(exerciseId).toArray();
+      const sessions=await this.sessions.bulkGet(rows.map(r=>r.sessionId));
+      return rows.flatMap((r,i)=>{
+        const s=sessions[i];
+        return s?.userId===this.owner && s.status!=='active' && r.completedAt ? [{id:r.id,date:s.localDate,grams:r.grams,amount:r.amount}] : [];
+      }).sort((a,b)=>b.date.localeCompare(a.date));
+    });
   }
 
   async detail(id: string) {
@@ -143,7 +154,7 @@ export class AccountDatabase extends Dexie {
   }
 
   async record(sessionId: string, edit: Edit) {
-    await this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox], async () => {
+    await this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox,this.meta], async () => {
       const session = await this.sessions.get(sessionId);
       if (!session || session.userId !== this.owner || session.status !== 'active')
         throw new RegisterError('Esta sesión ya no está activa.');
@@ -161,6 +172,7 @@ export class AccountDatabase extends Dexie {
           if (!entries.every(entry => targetReached(entry, sets)))
             throw new RegisterError('Quedan series objetivo. Puedes guardar la sesión como incompleta.');
         }
+        await this.meta.delete('rest-clock');
         session.status = edit.status;
         session.finishedAt = now;
         session.durationSeconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(session.startedAt)) / 1000));
@@ -191,6 +203,10 @@ export class AccountDatabase extends Dexie {
           const entry = await this.snapshots.get(row.snapshotId);
           if (!entry || entry.sessionId !== sessionId) throw new RegisterError('Ejercicio no disponible.');
           if (edit.kind === 'edit_set') Object.assign(row, edit.patch);
+          if (row.partner) {
+            const partner=await this.snapshots.get(row.partner);
+            if (!partner || partner.sessionId!==sessionId || partner.id===row.snapshotId) throw new RegisterError('Selecciona otro ejercicio de esta sesión.');
+          }
           const drops = await this.drops.where('setId').equals(row.id).sortBy('position');
           if (edit.kind === 'add_drop') {
             const drop = { id: crypto.randomUUID(), setId: row.id, position: (drops.at(-1)?.position ?? 0) + 1, grams: null, amount: null, failure: false, completedAt: null };
@@ -217,6 +233,8 @@ export class AccountDatabase extends Dexie {
             for (const drop of drops) drop.completedAt ??= now;
             await this.drops.bulkPut(drops);
           }
+          if (edit.kind==='toggle_set' && edit.completed) await this.meta.put({key:'rest-clock',timer:{
+            session:sessionId,setId:row.id,initial:entry.min_rest,seconds:entry.min_rest,until:Date.now()+entry.min_rest*1000}});
           await this.sets.put(row);
         }
       }

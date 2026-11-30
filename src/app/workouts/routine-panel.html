@@ -1,0 +1,307 @@
+@if (store.error(); as message) {
+<section class="panel" role="alert">
+  <p>{{ message }}</p>
+  @if (store.canRetry()) { <button type="button" (click)="store.retry()">Reintentar</button> }
+</section>
+} @if (store.view(); as view) {
+<ng-template #card let-entry>
+  @if(store.photos()[entry.exercise_id];as photo){<img
+    class="exercise-photo"
+    [src]="photo"
+    [alt]="'Demostración de '+entry.exercise.name"
+    loading="lazy"
+  />} @else {
+  <p>Fotografía pendiente de descarga.</p>
+  }
+  <p><b>Músculos</b> · {{entry.exercise.muscles}}</p>
+  <p>{{entry.exercise.technique}}</p>
+  <p><b>Errores frecuentes</b> · {{entry.exercise.common_errors}}</p>
+  @if(entry.exercise.source_page===6 && entry.exercise.source_position===1){
+  <p>Variantes de la guía · Máquina o barra.</p>
+  } @if(entry.exercise.source_page===11 && entry.exercise.source_position===9){
+  <p>Alternativas de la guía · Elevaciones de rodillas o crunch inverso.</p>
+  }
+  <details #history (toggle)="history.open && loadHistory(entry.exercise_id)">
+    <summary>Historial del ejercicio</summary>
+    @for(r of histories()[entry.exercise_id];track r.id){
+    <p>
+      {{r.date}} · {{r.grams===null?'Sin lastre':r.grams/1000+' kg'}} × {{r.amount}}
+      {{entry.min_seconds?'s':'reps'}}
+    </p>
+    } @empty {
+    <p>Sin series confirmadas en sesiones cerradas.</p>
+    }
+  </details>
+  <a class="action" routerLink="/progreso" [queryParams]="{ejercicio:entry.exercise_id}"
+    >Progreso del ejercicio</a
+  >
+  <small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>
+</ng-template>
+<ng-template #routine let-day
+  ><div class="routine-tile">
+    <a class="tile" routerLink="/entrenamientos" [queryParams]="{dia:day.position}"
+      ><span class="number">0{{day.position}}</span
+      ><span><b>{{day.name}}</b><small>{{day.entries.length}} ejercicios</small></span
+      ><ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" /></a
+    >@if(mode()==='entrenamientos'){<button
+      class="quick-start"
+      [attr.aria-label]="'Iniciar día '+day.position"
+      (click)="store.start(day.id)"
+    >
+      <ion-icon name="play-outline" aria-hidden="true" /></button
+    >}
+  </div></ng-template
+>
+<ng-template #exerciseCard let-entry
+  ><details class="exercise-card">
+    <summary class="tile">
+      @if(store.photos()[entry.exercise_id];as photo){<img
+        class="thumb exercise-photo"
+        [src]="photo"
+        alt=""
+      />}<span><b>{{entry.exercise.name}}</b><small>{{format(entry)}}</small></span
+      ><ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" />
+    </summary>
+    <div class="card-body">
+      <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{$implicit:entry}" />
+    </div></details
+></ng-template>
+@if (mode() === 'calendario') {
+<app-month-plan />
+<section class="weekly">
+  <h2>Esta semana</h2>
+  <dl>
+    @for (label of weekdays; track label; let index = $index) {
+    <dt>{{ label }}</dt>
+    @for (slot of view.week; track slot.id) { @if (slot.weekday === index + 1) {
+    <dd>
+      <span class="week-icon" [class.climbing]="slot.activity==='climbing'"
+        ><ion-icon
+          [name]="slot.activity==='gym'?'barbell-outline':slot.activity==='rest'?'moon-outline':'trending-up-outline'" /></span
+      >{{ slot.activity === 'gym' ? dayName(slot.day_id) : slot.activity === 'rest' ? 'Descanso' : 'Escalada ·
+      ' + slot.detail }}
+    </dd>
+    } } }
+  </dl>
+  <details>
+    <summary>Editar distribución semanal</summary>
+    @for(slot of view.week;track slot.id){
+    <label
+      >{{ slot.activity === 'gym' ? dayName(slot.day_id) : slot.activity === 'rest' ? 'Descanso' : 'Escalada
+      '+slot.detail }}
+      <select #weekday (change)="store.plan({kind:'weekday',id:slot.id,value:+weekday.value})">
+        @for(label of weekdays;track label;let i=$index){
+        <option [value]="i+1" [selected]="slot.weekday===i+1">{{ label }}</option>
+        }
+      </select>
+    </label>
+    }
+  </details>
+</section>
+<app-session-history />
+} @else if (mode() === 'inicio') {
+<section>
+  <div class="between">
+    <h2>Esta semana</h2>
+    <a routerLink="/calendario">Ver calendario</a>
+  </div>
+  <div class="week-strip">
+    @for(d of weekDates(); track d.key;let i=$index){
+    <a
+      routerLink="/calendario"
+      [class.today]="d.key===currentDate()"
+      [attr.aria-label]="weekdays[i]+' '+d.number"
+    >
+      <small>{{ weekdays[i].slice(0,3) }}</small
+      ><b
+        >{{d.number}}<span class="dots"
+          >@for(slot of view.week;track slot.id){@if(slot.weekday===i+1 && slot.activity!=='rest'){<i
+            [class.climb]="slot.activity==='climbing'"
+          ></i
+          >}}</span
+        ></b
+      > </a
+    >}
+  </div>
+</section>
+<section class="panel stack">
+  <div class="between">
+    <small class="eyebrow">Progreso semanal</small
+    ><ion-icon class="accent" name="flag-outline" aria-hidden="true" />
+  </div>
+  <div class="metric-line">
+    <strong>{{weeklyDone()}}/{{weeklyGoal()}}</strong><small>entrenamientos<br />de gimnasio</small
+    ><b>{{weeklyPercent()}}%</b>
+  </div>
+  <progress aria-label="Progreso semanal" [value]="weeklyDone()" [max]="weeklyGoal() || 1"></progress>
+</section>
+@if(view.active || nextDay();as next){
+<section>
+  <h2>{{view.active?'Entrenamiento en curso':'Próximo entrenamiento'}}</h2>
+  <div class="panel hero">
+    <ion-icon class="hero-art" name="barbell-outline" aria-hidden="true" /><small class="eyebrow"
+      >{{view.active?'Sesión activa':'Siguiente en la secuencia'}}</small
+    >
+    <h2>{{view.active?.dayName || nextDay()?.name}}</h2>
+    <small>{{view.active ? view.exercises.length : nextDay()?.entries?.length}} ejercicios</small>
+    @if(view.active){<a class="cta" routerLink="/entrenamientos">Continuar entrenamiento</a>} @else{<button
+      class="cta"
+      (click)="begin(nextDay()!.id)"
+    >
+      <ion-icon name="play-outline" aria-hidden="true" /> Iniciar entrenamiento</button
+    >}
+  </div>
+</section>
+}
+<section>
+  <div class="between">
+    <h2>Tus rutinas</h2>
+    <a routerLink="/entrenamientos">Ver entrenamientos</a>
+  </div>
+  @for(day of view.days;track day.id){<ng-container
+    [ngTemplateOutlet]="routine"
+    [ngTemplateOutletContext]="{$implicit:day}"
+  />}
+</section>
+@if(view.history[0];as last){
+<p>Última sesión · {{last.dayName}} · {{last.localDate}}</p>
+} } @else if (view.active; as active) {
+<section class="active-session">
+  <div class="session-actions">
+    @if (closing() === active.id) {
+    <label
+      >Estado de cierre
+      <select #status>
+        <option value="completed" [selected]="completed() === view.exercises.length">Completada</option>
+        <option value="incomplete" [selected]="completed() !== view.exercises.length">Incompleta</option>
+        <option value="cancelled">Cancelada</option>
+      </select>
+    </label>
+    <button type="button" (click)="finish(active.id,status.value)">Confirmar cierre</button>
+    <button type="button" (click)="closing.set('')">Seguir entrenando</button>
+    } @else { <button type="button" (click)="closing.set(active.id)">Finalizar entrenamiento</button> }
+  </div>
+  <header>
+    <small class="eyebrow">Entrenamiento en curso</small>
+    <h1>{{active.dayName}}</h1>
+  </header>
+  <p>Sesión activa · {{ view.pending ? 'Pendiente de sincronizar' : store.syncState() }}</p>
+  <p>{{ clock() }} · {{ completed() }} de {{ view.exercises.length }} ejercicios completados</p>
+  <app-rest-panel /><app-session-record [session]="active.id" />
+  <progress
+    aria-label="Ejercicios completados"
+    [value]="completed()"
+    [max]="view.exercises.length"
+  ></progress>
+  <ol>
+    @for (entry of view.exercises; track entry.id) {
+    <li class="panel">
+      <details>
+        <summary>
+          @if(store.photos()[entry.exercise_id];as photo){<img class="thumb" alt="" [src]="photo" />}<strong
+            >{{ entry.exercise.name }}</strong
+          ><small>{{ format(entry) }}</small>
+        </summary>
+        <details>
+          <summary>Ficha técnica · {{ entry.exercise.name }}</summary>
+          <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit:entry }" />
+        </details>
+        @if (lastSets(entry.exercise_id,view.previous); as earlier) { @if (earlier.length) {
+        <details>
+          <summary>Último entrenamiento</summary>
+          @for (ref of earlier; track ref.id) {
+          <p>
+            Serie {{ ref.position }} · {{ labels[ref.convention] }} {{ ref.equipment }} {{ ref.side }} · {{
+            ref.grams === null ? 'Sin lastre' : ref.grams / 1000 + ' kg' }} × {{ ref.amount }} {{
+            entry.min_seconds ? 's' : 'reps' }}
+          </p>
+          }
+        </details>
+        } } @for (row of view.sets; track row.id) { @if (row.snapshotId === entry.id) {
+        <app-set-editor [row]="row" [entry]="entry" [index]="row.position" [previous]="view.previous" />
+        } }
+        <button type="button" (click)="store.record(active.id,{kind:'add_set',snapshotId:entry.id})">
+          Añadir serie
+        </button>
+      </details>
+    </li>
+    }
+  </ol>
+</section>
+} @else { @if(libraryOpen()){
+<a routerLink="/entrenamientos">‹　Entrenamientos</a>
+<header>
+  <small class="eyebrow">Catálogo</small>
+  <h1>Ejercicios</h1>
+  <p>Consulta la técnica y la planificación.</p>
+</header>
+<label class="search"
+  ><span aria-hidden="true"><ion-icon name="search-outline" /></span
+  ><input
+    #search
+    type="search"
+    aria-label="Buscar ejercicio"
+    placeholder="Buscar ejercicio"
+    [value]="query()"
+    (input)="query.set(search.value)"
+/></label>
+<div class="stack">
+  @for(entry of libraryEntries();track entry.exercise_id){<ng-container
+    [ngTemplateOutlet]="exerciseCard"
+    [ngTemplateOutletContext]="{$implicit:entry}"
+  />}@empty{
+  <p>Ningún ejercicio coincide.</p>
+  }
+</div>
+}@else if(detailDay();as day){
+<a routerLink="/entrenamientos">‹　Entrenamientos</a>
+<header>
+  <small class="eyebrow">Día 0{{day.position}}</small>
+  <h1>{{day.name}}</h1>
+  <p>{{day.entries.length}} ejercicios</p>
+</header>
+<div class="actions">
+  <button class="cta" (click)="store.start(day.id)">
+    <ion-icon name="play-outline" aria-hidden="true" /> Iniciar sesión</button
+  ><button (click)="editDay.set(editDay()===day.id ? null : day.id)" [attr.aria-pressed]="editDay()===day.id">
+    {{editDay()===day.id?'Listo':'Editar'}}
+  </button>
+</div>
+<section>
+  <h2>Ejercicios</h2>
+  <div class="stack">
+    @for(entry of day.entries;track entry.id){
+    <ng-container [ngTemplateOutlet]="exerciseCard" [ngTemplateOutletContext]="{$implicit:entry}" />
+    @if(editDay()===day.id){
+    <div class="panel edit-fields">
+      <label
+        >Series planificadas<input #sets type="number" min="1" max="32767" [value]="entry.min_sets" /></label
+      ><button (click)="store.plan({kind:'sets',id:entry.id,value:sets.valueAsNumber})">
+        Guardar series
+      </button>
+      @if(!$first){<button (click)="store.plan({kind:'swap',id:entry.id,other:day.entries[$index-1].id})">
+        Subir ejercicio</button
+      >}
+    </div>
+    } }
+  </div>
+</section>
+}@else{
+<section>
+  <h2>Tus rutinas</h2>
+  @for(day of view.days;track day.id){<ng-container
+    [ngTemplateOutlet]="routine"
+    [ngTemplateOutletContext]="{$implicit:day}"
+  />}
+</section>
+<section>
+  <h2>Biblioteca de ejercicios</h2>
+  <a class="tile" routerLink="/entrenamientos" [queryParams]="{vista:'biblioteca'}"
+    ><span class="number" aria-hidden="true"><ion-icon name="search-outline" /></span
+    ><span><b>Explorar ejercicios</b><small>Fotografías, técnica y músculos</small></span
+    ><ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"
+  /></a>
+</section>
+} } } @else if (!store.error()) {
+<p role="status">Preparando tu rutina…</p>
+}

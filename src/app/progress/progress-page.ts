@@ -1,0 +1,422 @@
+import { SessionDetail } from '../workouts/session-detail';
+import { number, formatLabel } from './format';
+import { localDay } from '../workouts/month-plan';
+import { IonIcon } from '@ionic/angular';
+import { trophyOutline, barbellOutline, layersOutline, trendingUpOutline, timeOutline } from 'ionicons/icons';
+import { RoutineStore } from '../workouts/routine-store';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ProgressStore } from './progress-store';
+import { ProgressChart } from './progress-chart';
+import {
+  closed,
+  effective,
+  estimatedMax,
+  groupBy,
+  measures,
+  periods,
+  progressionForSide,
+  records,
+  variant,
+  variantLabel,
+} from './statistics';
+import { muscleGroups } from './muscles';
+
+@Component({
+  selector: 'app-progress',
+  imports: [ProgressChart, IonIcon, SessionDetail],
+  templateUrl: './progress-page.html',
+  styleUrl: './progress-page.scss',
+})
+export class ProgressPage {
+  protected readonly metricIcons = {
+    sessions: barbellOutline,
+    sets: layersOutline,
+    volume: trendingUpOutline,
+    duration: timeOutline,
+  };
+  private routine = inject(RoutineStore);
+  protected routineError = this.routine.error;
+  protected store = inject(ProgressStore);
+  protected data = this.store.data;
+  private router = inject(Router);
+  private params = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected id = computed(() => this.params()?.get('ejercicio') ?? '');
+  protected days = signal(30);
+  protected ranges = [
+    [7, 'Semana'],
+    [30, 'Mes'],
+    [90, '3 meses'],
+    [180, '6 meses'],
+    [365, 'Año'],
+    [0, 'Todo'],
+  ] as const;
+  protected selection = signal('');
+  protected step = signal(NaN);
+  protected variantText(sample: Parameters<typeof variantLabel>[0]) {
+    return formatLabel(variantLabel(sample).slice(sample.entry.exercise.name.length + 3));
+  }
+  protected round = (v: number) => Math.round(v * 100) / 100;
+  protected choose(id: string) {
+    this.mode.set(0);
+    this.selection.set('');
+    this.step.set(NaN);
+    void this.router.navigate([], { queryParams: { ejercicio: id || null } });
+  }
+  protected all = computed(
+    () =>
+      this.data()
+        ?.samples.filter(
+          (s) => closed(s.session) && effective(s) && (!this.id() || s.entry.exercise_id === this.id()),
+        )
+        .sort((a, b) => a.session.startedAt.localeCompare(b.session.startedAt)) ?? [],
+  );
+  protected variants = computed(() => [...groupBy(this.all(), variant)]);
+  protected key = computed(() =>
+    this.variants().some(([k]) => k === this.selection()) ? this.selection() : this.variants()[0]?.[0],
+  );
+  protected base = computed(() =>
+    this.id() ? this.all().filter((s) => variant(s) === this.key()) : this.all(),
+  );
+  protected interval = computed(() => periods(this.days(), new Date()));
+  protected rows = computed(() =>
+    this.base().filter(
+      (s) => s.session.localDate >= this.interval().start && s.session.localDate <= this.interval().end,
+    ),
+  );
+  private eligible = computed(() => {
+    const ids = new Set(this.base().map((s) => s.session.id));
+    return this.data()?.sessions.filter((s) => closed(s) && (!this.id() || ids.has(s.id))) ?? [];
+  });
+  protected sessions = computed(() =>
+    this.eligible().filter((s) => s.localDate >= this.interval().start && s.localDate <= this.interval().end),
+  );
+  protected delta = computed(
+    () =>
+      this.sessions().length -
+      this.eligible().filter(
+        (s) => s.localDate >= this.interval().previous && s.localDate < this.interval().start,
+      ).length,
+  );
+  protected name = computed(
+    () => this.data()?.catalog.find((e) => e.id === this.id())?.name ?? 'Tu entrenamiento',
+  );
+  protected reps = computed(() =>
+    this.rows().reduce((n, s) => n + (s.entry.min_seconds === null ? measures(s).amount : 0), 0),
+  );
+  protected minutes = computed(() =>
+    this.round(this.sessions().reduce((n, s) => n + (s.durationSeconds ?? 0), 0) / 60),
+  );
+  protected volumes = computed(() =>
+    [
+      ...groupBy(
+        this.rows().filter((s) => measures(s).kg !== null),
+        variant,
+      ),
+    ].map(
+      ([, g]) => [variantLabel(g[0]), this.round(g.reduce((n, s) => n + (measures(s).kg ?? 0), 0))] as const,
+    ),
+  );
+  protected volumeLabels = computed(() => this.volumes().map((v) => v[0]));
+  protected volumeValues = computed(() => this.volumes().map((v) => v[1]));
+  private buckets(month: boolean) {
+    const grouped = groupBy(this.sessions(), (s) => {
+      if (month) return s.localDate.slice(0, 7);
+      const d = new Date(s.localDate + 'T12:00:00');
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0'),
+      ].join('-');
+    });
+    const labels = [...grouped.keys()].sort();
+    return { labels, values: labels.map((k) => grouped.get(k)!.length) };
+  }
+  protected weeks = computed(() => this.buckets(false));
+  protected months = computed(() => this.buckets(true));
+  protected performance = computed(() => {
+    const groups = groupBy(this.rows(), (s) => s.session.localDate);
+    return { labels: [...groups.keys()], values: [...groups.values()].map((g) => g.length) };
+  });
+  protected best = computed(
+    () =>
+      this.rows()
+        .map((s) => {
+          const m = measures(s);
+          return {
+            s,
+            value: m.kg ?? m.amount,
+            unit: m.kg !== null ? 'kg' : s.entry.min_seconds !== null ? 's' : 'reps',
+          };
+        })
+        .filter((r) => r.unit === 'kg' || this.volumes().length === 0)
+        .sort((a, b) => b.value - a.value)[0],
+  );
+  protected trends = computed(() => {
+    const groups = [...groupBy(this.rows(), (s) => s.session.id).values()];
+    return ['Carga máxima', 'Trabajo total', 'Volumen por sesión'].map((title, i) => {
+      const points = groups.flatMap((g) => {
+        const valid = g.filter((s) =>
+          i === 0 ? s.row.grams !== null : i === 2 ? measures(s).kg !== null : true,
+        );
+        return valid.length
+          ? [
+              {
+                date: g[0].session.localDate,
+                value: this.round(
+                  i === 0
+                    ? Math.max(...valid.map((s) => s.row.grams! / 1000))
+                    : valid.reduce((n, s) => n + (i === 1 ? measures(s).amount : (measures(s).kg ?? 0)), 0),
+                ),
+              },
+            ]
+          : [];
+      });
+      return {
+        title,
+        unit: i === 1 ? (groups[0]?.[0].entry.min_seconds ? 's' : 'reps') : 'kg',
+        type: i === 2 ? ('bar' as const) : ('line' as const),
+        labels: points.map((p) => p.date),
+        values: points.map((p) => p.value),
+      };
+    });
+  });
+  protected muscles = computed(() => {
+    const m = new Map<string, { name: string; main: number; secondary: number; sessions: Set<string> }>();
+    for (const e of this.data()?.catalog ?? [])
+      for (const name of muscleGroups(e.id))
+        m.set(name, { name, main: 0, secondary: 0, sessions: new Set() });
+    for (const s of this.rows())
+      muscleGroups(s.entry.exercise_id).forEach((name, i) => {
+        const g = m.get(name)!;
+        if (i) g.secondary++;
+        else g.main++;
+        g.sessions.add(s.session.id);
+      });
+    return [...m.values()].sort((a, b) => b.main - a.main);
+  });
+  protected muscleName = (m: { name: string }) => m.name;
+  protected mainSets = (m: { main: number }) => m.main;
+  protected performanceDelta = computed(() => {
+    const groups = [...groupBy(this.rows(), (s) => s.session.id).values()];
+    if (groups.length < 2) return '';
+    const amounts = groups.slice(-2).map((g) => g.reduce((n, s) => n + measures(s).amount, 0));
+    const diff = amounts[1] - amounts[0];
+    return (
+      'Última sesión frente a la anterior: ' +
+      (diff >= 0 ? '+' : '') +
+      diff +
+      (groups[0][0].entry.min_seconds ? ' s' : ' reps')
+    );
+  });
+  protected advice = computed(() => {
+    const selected = this.base();
+    const latest = selected.at(-1);
+    const target = this.data()?.plan.find((e) => e.id === latest?.entry.plannedEntryId);
+    if (!target || !latest) return '';
+    return progressionForSide(selected, this.all(), target, this.step());
+  });
+  protected full = signal<Awaited<ReturnType<RoutineStore['detail']>> | undefined>(undefined);
+  protected selectedSession = signal('');
+  protected readError = signal(false);
+  protected async openSession(id: string) {
+    this.selectedSession.set(id);
+    this.full.set(undefined);
+    this.readError.set(false);
+    try {
+      const detail = await this.routine.detail(id);
+      if (this.selectedSession() === id) this.full.set(detail);
+    } catch {
+      if (this.selectedSession() === id) this.readError.set(true);
+    }
+  }
+  protected number = number;
+  protected formatLabel = formatLabel;
+  protected groups = muscleGroups;
+  protected trophy = trophyOutline;
+  protected mode = signal(0);
+  protected detailsOpen = signal(false);
+  protected photo = computed(() => this.routine.photos()[this.id()]);
+  protected history = computed(() => [...groupBy(this.rows(), (s) => s.session.id).values()].reverse());
+  protected hits = computed(() =>
+    records(this.base())
+      .hits.filter(
+        (r) =>
+          r.sample.session.localDate >= this.interval().start &&
+          r.sample.session.localDate <= this.interval().end,
+      )
+      .sort((a, b) => b.sample.session.startedAt.localeCompare(a.sample.session.startedAt)),
+  );
+  protected activeMuscles = computed(() => this.muscles().filter((m) => m.main + m.secondary > 0));
+  protected zones = [
+    ['Pectoral', 34, 36, 7, 5],
+    ['Hombros', 25, 30, 5, 5],
+    ['Cuádriceps', 34, 86, 5, 13],
+    ['Abdominales', 38, 52, 3, 9],
+    ['Oblicuos', 32, 55, 2, 7],
+    ['Bíceps', 23, 42, 3, 6],
+    ['Braquial', 20, 49, 2, 4],
+    ['Flexores de cadera', 35, 68, 4, 4],
+    ['Tríceps', 23, 44, 3, 7, 1],
+    ['Dorsal', 33, 47, 5, 8, 1],
+    ['Trapecio', 38, 30, 4, 5, 1],
+    ['Romboides', 37, 38, 3, 5, 1],
+    ['Glúteos', 35, 69, 6, 7, 1],
+    ['Isquiotibiales', 34, 88, 4, 12, 1],
+    ['Gemelos', 36, 112, 3, 7, 1],
+    ['Sóleo', 36, 123, 2, 5, 1],
+    ['Erectores espinales', 39, 55, 2, 8, 1],
+    ['Manguito rotador', 30, 34, 3, 3, 1],
+  ].map(([name, x, y, w, h, back]) => ({ name: String(name), x: Number(x), y, w, h, back: !!back }));
+  protected zoneClass(name: string) {
+    const m = this.activeMuscles().find((m) => m.name === name);
+    return m?.main ? 'main' : m ? 'secondary' : '';
+  }
+  protected modes = computed(() =>
+    this.id()
+      ? ['Peso', this.rows()[0]?.entry.min_seconds ? 'Segundos' : 'Reps', 'Volumen', '1RM']
+      : ['Sesiones', 'Series', 'Volumen', 'Tiempo'],
+  );
+  protected detailCharts = computed(() => [
+    { title: 'Frecuencia semanal', unit: 'sesiones', ...this.weeks() },
+    { title: 'Entrenamientos por mes', unit: 'sesiones', ...this.months() },
+    { title: 'Series efectivas por fecha', unit: 'series', ...this.performance() },
+    {
+      title: 'Volumen por ejercicio y equipo',
+      unit: 'kg',
+      labels: this.volumeLabels(),
+      values: this.volumeValues(),
+    },
+    {
+      title: 'Series por músculo principal',
+      unit: 'series',
+      labels: this.muscles().map(this.muscleName),
+      values: this.muscles().map(this.mainSets),
+    },
+    ...(this.id() ? this.trends() : []),
+  ]);
+  protected current = computed(() => {
+    const i = this.mode();
+    if (this.id()) {
+      if (i < 3) return this.trends()[i];
+      const points = this.history()
+        .slice()
+        .reverse()
+        .flatMap((g) => {
+          const values = g.map(estimatedMax).filter((v) => v !== null);
+          return values.length ? [{ date: g[0].session.localDate, value: Math.max(...values) }] : [];
+        });
+      return {
+        title: '1RM estimado',
+        unit: 'kg',
+        labels: points.map((p) => p.date),
+        values: points.map((p) => p.value),
+      };
+    }
+    const buckets = new Map<string, number>();
+    const rows = groupBy(this.rows(), (s) => s.session.id);
+    for (const s of this.sessions()) {
+      let key = s.localDate;
+      if (this.days() === 30) {
+        const d = new Date(key + 'T12:00:00');
+        d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+        key = localDay(d);
+      } else if (this.days() !== 7) key = key.slice(0, 7);
+      const sample = rows.get(s.id) ?? [];
+      const loads = sample.map((v) => measures(v).kg).filter((v) => v !== null);
+      const value =
+        i === 0
+          ? 1
+          : i === 1
+            ? sample.length
+            : i === 2
+              ? loads.length && this.volumes().length === 1
+                ? loads.reduce((a, b) => a + b, 0)
+                : null
+              : s.durationSeconds == null
+                ? null
+                : s.durationSeconds / 60;
+      if (value !== null) buckets.set(key, (buckets.get(key) ?? 0) + value);
+    }
+    const labels = [...buckets.keys()].sort();
+    return {
+      title: this.modes()[i],
+      unit: ['sesiones', 'series', 'kg', 'min'][i],
+      labels,
+      values: labels.map((k) => buckets.get(k)!),
+    };
+  });
+  protected summary = computed(() => {
+    const icons = this.metricIcons,
+      volume = this.volumes(),
+      best = this.best(),
+      loads = this.rows().flatMap((s) => (s.row.grams === null ? [] : [s.row.grams / 1000])),
+      max = this.rows()
+        .map(estimatedMax)
+        .filter((v) => v !== null);
+    const v = {
+      title: 'Volumen externo',
+      value: volume.length === 1 ? number(volume[0][1]) : '—',
+      unit: 'kg',
+      note: volume.length > 1 ? 'Detalle por equipo' : 'Carga acumulada',
+      icon: icons.volume,
+    };
+    return this.id()
+      ? [
+          {
+            title: 'Mejor carga',
+            value: loads.length ? number(Math.max(...loads)) : '—',
+            unit: 'kg',
+            note: 'Variante seleccionada',
+            icon: icons.sessions,
+          },
+          {
+            title: 'Mejor serie',
+            value: best ? number(best.value) : '—',
+            unit: best?.unit ?? '',
+            note: best
+              ? (best.s.row.grams === null ? '' : number(best.s.row.grams / 1000) + ' kg × ') +
+                number(best.s.row.amount ?? 0) +
+                (best.s.entry.min_seconds ? ' s' : ' reps')
+              : 'Sin registros',
+            icon: icons.sets,
+          },
+          v,
+          {
+            title: '1RM estimado',
+            value: max.length ? number(Math.max(...max)) : '—',
+            unit: 'kg',
+            note: max.length ? 'Estimación' : 'Sin estimación',
+            icon: icons.volume,
+          },
+        ]
+      : [
+          {
+            title: 'Entrenamientos',
+            value: number(this.sessions().length),
+            unit: '',
+            note: this.days()
+              ? (this.delta() >= 0 ? '+' : '') + this.delta() + ' frente al anterior'
+              : 'Todo el historial',
+            icon: icons.sessions,
+          },
+          {
+            title: 'Series efectivas',
+            value: number(this.rows().length),
+            unit: '',
+            note: 'Series confirmadas',
+            icon: icons.sets,
+          },
+          v,
+          {
+            title: 'Tiempo entrenado',
+            value: number(Math.round(this.minutes())),
+            unit: 'min',
+            note: 'Tiempo total',
+            icon: icons.duration,
+          },
+        ];
+  });
+}

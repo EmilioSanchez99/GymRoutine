@@ -1,0 +1,5 @@
+{
+  "dark": {"background":"#101215","surface":"#191C21","surfaceElevated":"#252A30","border":"#30353D","primary":"#B9F65D","text":"#F5F5F5","textSecondary":"#A1A1AA","warning":"#E8B778","danger":"#EF8888"},
+  "light": {"background":"#F4F5F2","surface":"#FFFFFF","surfaceElevated":"#E9EDE5","border":"#D8DED3","primary":"#386717","text":"#151915","textSecondary":"#565E54","warning":"#885B12","danger":"#A52C35"},
+  "spacingPx":[4,8,12,16,20,24,32],"radiusPx":{"input":10,"button":13,"card":18},"typographyPx":{"pageTitle":30,"sectionTitle":17,"cardTitle":15,"body":14,"secondary":12,"eyebrow":10,"metric":32},"touchTargetMinPx":44,"pageGutterPx":20,"referenceViewportCssPx":{"width":402,"height":874}
+}

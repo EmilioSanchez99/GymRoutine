@@ -39,6 +39,18 @@ Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tre
 
 En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introduce la carga en kg y las repeticiones o segundos. Indica el lado si corresponde. Puedes añadir descargas, marcar el fallo y completar o desmarcar cada serie. «Usar valores anteriores» copia una referencia comparable y deja la serie pendiente de confirmación.
 
-«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan en este navegador y quedan pendientes de sincronización entre dispositivos hasta F1.5.
+«Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan primero en este navegador. Al recuperar conexión se sincronizan con la cuenta. En Perfil puedes consultar las operaciones pendientes y pulsar «Sincronizar ahora». Para actualizar una instalación local anterior, ejecuta `npx --no-install supabase migration up --local` antes de iniciar el nuevo frontend.
 
 La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.
+
+### Probar la fase 2
+
+1. En Calendario, despliega «Editar distribución semanal» y cambia el día del gimnasio. En el calendario mensual selecciona una fecha para ver su planificación y sus registros.
+2. En Entrenamientos, abre el día que quieres editar. Cambia sus series o sube un ejercicio en la lista. En la biblioteca puedes buscar por nombre y consultar la ficha antes de empezar.
+3. Inicia un entrenamiento y abre la ficha mientras registras una serie. Las técnicas de intensidad permiten combinar AMRAP, pareja de superserie y tramos de Rest-Pause con el tipo de serie y el fallo.
+4. Completa la serie para iniciar el descanso. Pausa, añade 15 segundos y vuelve a abrir la aplicación. En Perfil puedes elegir el tema y las señales de descanso para este dispositivo.
+5. Para ensayar sin red, entra primero con conexión y espera a que Perfil indique «Sincronizado». Los cambios del plan se envían al recuperar conexión. El plan semanal muestra la distribución actual; cada sesión cerrada conserva la rutina utilizada.
+
+### Probar Progreso
+
+Abre Progreso con tu cuenta y elige un periodo. Para ver tu histórico desde un entrenamiento, abre la ficha técnica y toca «Progreso del ejercicio». También puedes acceder desde Calendario al abrir el detalle de una sesión. Selecciona equipo y lado para comparar sesiones equivalentes. Toca un punto de una gráfica o despliega «Consultar datos» para leer sus valores. Tras preparar el dispositivo con conexión puedes repetir la consulta en modo avión. Las reglas de inclusión, récords y progresión están en [Estadísticas](docs/statistics.md).

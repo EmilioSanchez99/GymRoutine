@@ -1,0 +1,219 @@
+:host {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+section,
+.panel {
+  min-width: 0;
+}
+h2 {
+  margin-bottom: 12px;
+}
+.periods button[aria-pressed='true'] {
+  color: var(--ion-color-primary);
+}
+.pick,
+header,
+.exercise,
+.record {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pick span,
+header button {
+  margin-left: auto;
+}
+.pick {
+  padding: 12px 16px;
+  text-align: left;
+}
+dialog {
+  background: var(--surface);
+  color: var(--ion-text-color);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 16px;
+  width: min(92vw, 420px);
+  max-height: 75dvh;
+}
+dialog::backdrop {
+  background: #0009;
+}
+dialog button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-block: 4px;
+}
+dialog header button {
+  width: auto;
+}
+dialog header {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cards article,
+.record {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 16px;
+}
+.cards article,
+.record div,
+.line {
+  display: grid;
+  gap: 4px;
+}
+.cards article > span {
+  font-size: 12px;
+  color: var(--muted);
+  padding-right: 18px;
+}
+.cards ion-icon {
+  position: absolute;
+  right: 12px;
+  top: 16px;
+  color: var(--ion-color-primary);
+}
+strong {
+  font-size: 26px;
+  line-height: 1.25;
+}
+strong small {
+  font-size: 14px;
+}
+.cards strong {
+  margin-block: 7px;
+}
+.record {
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.record ion-icon {
+  color: var(--warning);
+  background: var(--raised);
+  border-radius: 10px;
+  padding: 10px;
+}
+.activity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+}
+.activity app-progress-chart {
+  width: 100%;
+}
+.activity .periods {
+  justify-content: stretch;
+}
+.cards article,
+.record {
+  margin: 0;
+}
+.record + .record,
+.record + details.panel {
+  margin-block-start: 12px;
+}
+.exercise img {
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.exercise h2 {
+  margin: 2px 0;
+}
+.line,
+.muscle {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.muscle {
+  display: grid;
+  gap: 4px;
+}
+.muscle meter {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--ion-color-primary);
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  font-weight: 600;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '⌄';
+  color: var(--muted);
+}
+details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.maps {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+.maps figure {
+  text-align: center;
+}
+.maps svg {
+  height: 120px;
+  fill: var(--raised);
+}
+.maps ellipse {
+  fill: var(--border);
+}
+.maps .main {
+  fill: var(--ion-color-primary);
+}
+.maps .secondary {
+  fill: var(--warning);
+}
+figcaption {
+  font-size: 12px;
+  color: var(--muted);
+}
+select {
+  width: 100%;
+}
+label {
+  display: grid;
+  gap: 6px;
+}
+.panel > p {
+  margin-block: 8px;
+}
+.panel article {
+  margin-block: 12px;
+  padding: 12px;
+  background: var(--raised);
+}
+
+.variants { display:flex; flex-wrap:wrap; gap:8px; min-width:0; border:0; padding:0; margin:0; }
+.variants legend { margin-bottom:6px; color:var(--muted); }
+.variants label { display:flex; align-items:center; gap:6px; min-height:44px; border-radius:12px; background:var(--surface); padding:8px 12px; }
+.variants input[type=radio] { width:16px; min-height:16px; accent-color:var(--ion-color-primary); }
+.map-key { display:flex; justify-content:center; gap:16px; margin-block:8px; font-size:12px; }.map-key span::before { content:""; display:inline-block; width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--ion-color-primary) }.map-key span+span::before {background:var(--warning)}
+
+:host > details.panel > app-progress-chart {
+  display: block;
+  margin-block-start: 12px;
+}

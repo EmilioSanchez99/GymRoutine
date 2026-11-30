@@ -14,13 +14,14 @@ export interface SetRecord extends Work {
   id: string; sessionId: string; snapshotId: string; exerciseId: string; position: number;
   convention: Convention; equipment: string; dumbbells: number;
   side: '' | 'izquierdo' | 'derecho';
+  amrap?: boolean; partner?: string; pauses?: {seconds:number;amount:number}[];
   category: 'normal' | 'calentamiento' | 'aproximación';
   rir: number | null; rpe: number | null;
   completedAt: string | null;
 }
 export interface DropRecord extends Work { id: string; setId: string; position: number; completedAt: string | null }
 export interface SetDetail extends SetRecord { drops: DropRecord[] }
-export type SetPatch = Partial<Pick<SetRecord, keyof Work | 'convention' | 'equipment' | 'dumbbells' | 'side' | 'category' | 'rir' | 'rpe'>>;
+export type SetPatch = Partial<Pick<SetRecord, keyof Work | 'convention' | 'equipment' | 'dumbbells' | 'side' | 'category' | 'rir' | 'rpe' | 'amrap' | 'partner' | 'pauses'>>;
 export type EndStatus = 'completed' | 'incomplete' | 'cancelled';
 export const statusLabels = { active: 'Activa', completed: 'Completada', incomplete: 'Incompleta', cancelled: 'Cancelada' };
 
@@ -28,19 +29,17 @@ export class RegisterError extends Error {}
 
 export function parseWeight(text: string): number | null {
   if (!text.trim()) return null;
-  if (!/^\d+(?:[.,]\d{0,3})?$/.test(text.trim())) throw new RegisterError('Introduce el peso en kg con hasta tres decimales.');
+  if (!/^[+-]?\d+(?:[.,]\d{0,3})?$/.test(text.trim())) throw new RegisterError('Introduce el peso en kg con hasta tres decimales.');
   const grams = Math.round(Number(text.trim().replace(',', '.')) * 1000);
   if (!Number.isSafeInteger(grams)) throw new RegisterError('Peso fuera de rango.');
   return grams;
 }
 
-export function assertWork(work: Work, complete: boolean, needsWeight: boolean) {
-  if (work.grams !== null && (!Number.isSafeInteger(work.grams) || work.grams < 0))
-    throw new RegisterError('El peso debe ser un valor positivo o cero.');
-  if (work.amount !== null && (!Number.isSafeInteger(work.amount) || work.amount < 1))
-    throw new RegisterError('Introduce una cantidad entera mayor que cero.');
-  if (complete && (work.amount === null || (needsWeight && work.grams === null)))
-    throw new RegisterError('Faltan el peso o las repeticiones/segundos de la serie.');
+function assertWork(work: Work) {
+  if (work.grams !== null && !Number.isSafeInteger(work.grams))
+    throw new RegisterError('Introduce un peso válido en kg.');
+  if (work.amount !== null && !Number.isFinite(work.amount))
+    throw new RegisterError('Introduce una cantidad numérica.');
 }
 export function validateSet(row: SetDetail, entry: { per_side: string; exercise: { weight_convention: string } }, complete: boolean) {
   if (row.convention && !(row.convention in conventionLabels)) throw new RegisterError('Equipo no válido.');
@@ -50,18 +49,13 @@ export function validateSet(row: SetDetail, entry: { per_side: string; exercise:
   if (row.dumbbells !== 1 && row.dumbbells !== 2) throw new RegisterError('Selecciona una o dos mancuernas.');
   if (row.rir !== null && (!Number.isInteger(row.rir) || row.rir < 0 || row.rir > 10)) throw new RegisterError('El RIR debe estar entre 0 y 10.');
   if (row.rpe !== null && (!Number.isFinite(row.rpe) || row.rpe < 1 || row.rpe > 10)) throw new RegisterError('El RPE debe estar entre 1 y 10.');
-  assertWork(row, complete, row.convention !== 'bodyweight' || row.drops.length > 0);
-  let previous = row.grams;
-  for (const drop of row.drops) {
-    assertWork(drop, complete, true);
-    if (complete && previous !== null && drop.grams !== null && drop.grams >= previous)
-      throw new RegisterError('Cada descarga debe ser más ligera que el tramo anterior.');
-    previous = drop.grams;
-  }
+  assertWork(row);
+  if (row.pauses?.some(p=>!Number.isSafeInteger(p.seconds)||p.seconds<1||!Number.isSafeInteger(p.amount)||p.amount<1)) throw new RegisterError('Cada tramo requiere pausa y trabajo positivos.');
+  for (const drop of row.drops) assertWork(drop);
 }
 
 export function totals(row: SetDetail, timed: boolean) {
-  const segments = [row, ...row.drops];
+  const segments = [row, ...row.drops,...(row.pauses ?? []).map(p=>({grams:row.grams,amount:p.amount}))];
   const amount = segments.reduce((n, part) => n + (part.amount ?? 0), 0);
   const factor = row.convention === 'per_dumbbell' ? row.dumbbells : 1;
   const kg = timed || !row.convention || segments.some(part => part.grams === null || part.amount === null) ? null :

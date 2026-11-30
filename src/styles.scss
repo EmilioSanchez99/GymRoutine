@@ -59,3 +59,21 @@ app-set-editor, app-session-history, app-work-inputs {
   }
   button { color: var(--ion-color-primary); cursor: pointer; }
 }
+
+@mixin light-theme {
+  color-scheme:light;
+  --surface:#fff; --border:#b4c1b1; --muted:#495746;
+  --ion-background-color:#f4f7f1; --ion-text-color:#182218;
+  --ion-color-primary:#356318; --ion-color-primary-contrast:#fff;
+  --ion-color-primary-rgb:53,99,24; --ion-color-primary-contrast-rgb:255,255,255;
+  --ion-color-primary-shade:#29500e; --ion-color-primary-tint:#416e23;
+}
+:root[data-theme=light]{@include light-theme;}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){@include light-theme;}}
+main,nav,.masthead{padding-inline-start:max(var(--gap),env(safe-area-inset-left));padding-inline-end:max(var(--gap),env(safe-area-inset-right));}
+.exercise-photo{display:block;max-width:100%;width:18rem;height:auto;border-radius:.5rem;margin-block:.75rem;}
+button,select,input:not([type=checkbox]),summary {min-height:44px;}
+.rest-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+app-routine-panel label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block:.5rem;}
+app-routine-panel input,app-routine-panel select{max-width:100%;}
+app-month-plan button,app-rest-panel button{min-height:44px;color:var(--ion-text-color);background:var(--surface);border:1px solid var(--border);border-radius:.5rem;}
