@@ -1,3 +1,4 @@
+import { saveTraining, type TrainingData } from '../training/training-data';
 import { adjustClock, type ClockAction } from './rest-clock';
 import { editPlan, type PlanChange } from './planning';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
@@ -127,6 +128,21 @@ export class RoutineStore {
     });
   }
 
+  readonly moduleEnabled=computed(()=>this.view()?.training?.some(r=>r.data.kind==='module'&&r.data.enabled)??false);
+  accountForTraining(){const db=this.db;return db&&db.owner===this.owner()?db:undefined;}
+  async cacheUnit(owner:string,unit:string){
+    const db=this.accountForTraining();if(db?.owner===owner)await db.meta.put({key:'training-unit',weightUnit:unit});
+  }
+  async writeTraining(data:TrainingData,id:string,version:number,deleted=false,draftKey?:string){
+    const db=this.db;
+    if(!db||db.owner!==this.owner())throw Error('Cuenta no disponible.');
+    await saveTraining(db,data,id,version,deleted,draftKey);
+    if(this.db===db)this.syncNow();
+  }
+  async toggleModule(enabled:boolean){
+    const id=this.owner();if(!id)return;
+    await this.writeTraining({kind:'module',enabled},id,this.view()?.training.find(r=>r.id===id)?.version??0);
+  }
   retry() {
     const failure = this.failure();
     if (!failure?.retry || failure.owner !== this.owner()) return;

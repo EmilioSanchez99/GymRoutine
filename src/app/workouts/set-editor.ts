@@ -43,7 +43,7 @@ import { RecordValue, WorkInputs } from './work-inputs';
         </p>
       }
       <details><summary>Esfuerzo percibido</summary><div class="fields">
-        <label>RIR opcional<input #rir type="number" min="0" max="10" step="1" [recordValue]="row().rir" (input)="rir.validity.valid && patch({rir:rir.value === '' ? null : rir.valueAsNumber})"></label>
+        <small>RIR 0 indica que no quedaban repeticiones en reserva. El RPE expresa el esfuerzo de esta serie.</small><label>RIR opcional<input #rir type="number" min="0" max="10" step="1" [recordValue]="row().rir" (input)="rir.validity.valid && patch({rir:rir.value === '' ? null : rir.valueAsNumber})"></label>
         <label>RPE opcional<input #rpe type="number" min="1" max="10" step="0.5" [recordValue]="row().rpe" (input)="rpe.validity.valid && patch({rpe:rpe.value === '' ? null : rpe.valueAsNumber})"></label>
       </div>
       </details><details><summary>Técnicas de intensidad</summary>

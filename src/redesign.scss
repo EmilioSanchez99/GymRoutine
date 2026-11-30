@@ -1,5 +1,6 @@
 /* F3.5 · Tokens del prototipo aprobado */
 :root {
+  --climb: #f3bb69; --climb-button: #edb460;
   --raised: #252a30;
   --surface: #191c21;
   --border: #30353d;
@@ -23,10 +24,12 @@
   --danger: #a52c35;
 }
 :root[data-theme='light'] {
+  --climb: #815111;
   @include day-mode;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
+    --climb: #815111;
     @include day-mode;
   }
 }

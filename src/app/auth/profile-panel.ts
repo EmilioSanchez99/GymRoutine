@@ -1,3 +1,4 @@
+import { TrainingLinks } from '../training/training-links';
 import { IonIcon } from '@ionic/angular';
 import { DevicePreferences } from '../device-preferences';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
@@ -7,7 +8,7 @@ import { Auth } from './auth';
 
 @Component({
   selector: 'app-profile-panel',
-  imports: [FormsModule, IonIcon],
+  imports: [TrainingLinks,FormsModule, IonIcon],
   styles: `
     :host { row-gap: 24px; }
     .tile { min-height:88px; }
@@ -28,6 +29,9 @@ import { Auth } from './auth';
         <ion-icon name="pencil-outline" />
       </button>
     </div>
+    <section><h2>Módulos de entrenamiento</h2><div class="settings"><label><ion-icon name="trending-up-outline"/>Escalada y recuperación<input type="checkbox" role="switch" [checked]="routines.moduleEnabled()" [disabled]="!routines.view() || switching()" (change)="toggleTraining($event)"></label></div>
+    @if(moduleError()){<p role="alert">{{moduleError()}}</p>}</section>
+    @if(routines.moduleEnabled()){<app-training-links place="perfil"/>}
     <details class="panel sync">
       <summary>
         <span class="number"><ion-icon name="cloud-done-outline" /></span
@@ -54,11 +58,14 @@ import { Auth } from './auth';
             <option value="dark" [selected]="prefs.theme() === 'dark'">Oscuro</option>
           </select></label
         >
-        <button (click)="toggleEditor()" [attr.aria-expanded]="edit()">
-          <ion-icon aria-hidden="true" name="options-outline" />Unidad de peso
-          <small>{{ unit === 'kg' ? 'Kilogramos' : 'Libras' }}　›</small>
-        </button>
+        <label><ion-icon aria-hidden="true" name="options-outline" />Unidad de peso
+          <select #weightUnit name="unit" [value]="unit" [disabled]="!version() || busy()"
+            (change)="saveUnit(weightUnit)">
+            <option value="kg">Kilogramos</option><option value="lb">Libras</option>
+          </select>
+        </label>
       </div>
+      <small role="status">{{unitMessage()}}</small>
     </section>
     <section>
       <h2>Notificaciones</h2>
@@ -97,12 +104,6 @@ import { Auth } from './auth';
       <form class="panel account-form" (ngSubmit)="save()">
         <label>Nombre<input #firstField name="name" maxlength="80" [(ngModel)]="name" /></label>
         <label>Objetivos<textarea name="goals" maxlength="1000" [(ngModel)]="goals"></textarea></label>
-        <label
-          >Unidad de peso<select name="unit" [(ngModel)]="unit">
-            <option value="kg">Kilogramos</option>
-            <option value="lb">Libras</option>
-          </select></label
-        >
         <button [disabled]="!version() || busy()">Guardar perfil</button>
         <p role="status">{{ message() }}</p>
       </form>
@@ -110,6 +111,11 @@ import { Auth } from './auth';
   `,
 })
 export class ProfilePanel {
+  protected switching=signal(false);protected moduleError=signal('');
+  protected async toggleTraining(event:Event){
+    const field=event.target as HTMLInputElement;this.switching.set(true);this.moduleError.set('');
+    try{await this.routines.toggleModule(field.checked)}catch{field.checked=this.routines.moduleEnabled();this.moduleError.set('No se pudo guardar la preferencia. Vuelve a intentarlo.')}finally{this.switching.set(false)}
+  }
   protected readonly routines = inject(RoutineStore);
   protected formatDate(stamp: string) {
     return new Date(stamp).toLocaleString('es-ES');
@@ -130,6 +136,8 @@ export class ProfilePanel {
   readonly version = signal(0);
   readonly busy = signal(false);
   readonly message = signal('');
+  readonly unitMessage=signal('');
+  private savedDetails={name:'',goals:''};
   name = '';
   goals = '';
   unit = 'kg';
@@ -140,6 +148,7 @@ export class ProfilePanel {
       this.version.set(0);
       this.name = this.goals = '';
       this.unit = 'kg';
+      this.unitMessage.set('');
       this.message.set('');
       if (id) void this.load(id);
     });
@@ -155,16 +164,27 @@ export class ProfilePanel {
       if (error) throw error;
       if (id !== this.auth.user()?.id) return;
       const prefs = Array.isArray(data.user_preferences) ? data.user_preferences[0] : data.user_preferences;
+      this.savedDetails={name:data.display_name,goals:data.goals};
       this.name = data.display_name;
       this.goals = data.goals;
       this.unit = prefs.weight_unit;
+      await this.routines.cacheUnit(id,this.unit);
       this.version.set(data.version);
     } catch {
       if (id === this.auth.user()?.id)
         this.message.set('No se pudo cargar el perfil. Comprueba la conexión y vuelve a Perfil.');
     }
   }
-  async save() {
+  async saveUnit(select: HTMLSelectElement) {
+    const selected = select.value;
+    if (selected !== this.unit) await this.persist(selected, true);
+    select.value = this.unit;
+  }
+  save() { return this.persist(this.unit, false); }
+  private async persist(unit: string, unitOnly: boolean) {
+    const details = unitOnly ? this.savedDetails : {name:this.name, goals:this.goals};
+    const feedback = unitOnly ? this.unitMessage : this.message;
+    feedback.set('');
     const user = this.auth.user();
     if (!user || !this.version() || this.busy()) return;
     this.busy.set(true);
@@ -173,16 +193,19 @@ export class ProfilePanel {
       if (user.id !== this.auth.user()?.id) return;
       const { error } = await client.rpc('save_account', {
         expected_version: this.version(),
-        new_name: this.name,
-        new_goals: this.goals,
-        new_unit: this.unit,
+        new_name: details.name,
+        new_goals: details.goals,
+        new_unit: unit,
       });
       if (user.id !== this.auth.user()?.id) return;
       if (error) throw error;
+      this.savedDetails=details;
+      this.unit=unit;
+      await this.routines.cacheUnit(user.id,unit);
       this.version.update((v) => v + 1);
-      this.message.set('Perfil guardado.');
+      feedback.set(unitOnly ? 'Unidad de peso guardada.' : 'Perfil guardado.');
     } catch {
-      this.message.set(
+      feedback.set(
         'No se pudo guardar. Comprueba la conexión o vuelve a abrir Perfil para cargar la versión actual.',
       );
     } finally {

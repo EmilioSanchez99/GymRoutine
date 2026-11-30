@@ -28,3 +28,25 @@ F3 amplía la prueba de registro por teclado de e2e/phase-two.spec.ts. Desde el 
 ## Regresión visual F3.5
 
 El recorrido `e2e/design.spec.ts` crea una sesión mediante los controles de la aplicación, confirma una serie, cierra la sesión y abre las ocho pantallas. Se comprueban el color del tema y el ancho del contenido tras cada cambio de viewport. La prueba de pérdida del acuse envía la petición real y simula el fallo al devolver la respuesta al cliente. Los recorridos de arranque, recarga y sincronización offline utilizan el service worker de producción. La prueba de recuperación de contraseña usa una cuenta efímera exclusiva. Los comandos para regenerar los PNG y las referencias de comparación están en la [galería](design/final/README.md).
+
+## F4
+
+La suite de dominio comprueba duración, límites de escalas, cero y ausencia de datos, fechas válidas, cambio de semana, IMC y agregación de actividad con una fecha compartida. Las pruebas SQL crean usuarios efímeros y verifican propietario, recibos, conflicto, borrado y validación del servidor. El recorrido de migración abre bases Dexie v1 y v2 con sesión activa y operación pendiente, comprueba la identidad de la operación y fuerza un error de cuota para comprobar la atomicidad.
+
+El recorrido `e2e/training.spec.ts` registra y corrige desde la interfaz en la PWA de producción. Comprueba borrador tras recarga, modo avión, otra instalación, unidades, activación reversible, avisos y eliminación confirmada. Para reproducir con el backend local preparado:
+
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run test:accounts
+npm run test:routines
+npm run build
+$env:GYMROUTINE_F4_REVIEW='docs/design/reviews/f4'
+npm run test:e2e -- --workers=1 --timeout=90000
+npm run test:e2e -- training.spec --browser=webkit --workers=1
+```
+
+Las dos invocaciones crean sus propios usuarios. La captura se realiza a 402 × 874 y la prueba comprueba el ancho de contenido a 360, 375, 390, 402, 430 y 1024 px. WebKit de escritorio cubre el motor de renderizado. La instalación física en iOS requiere el dispositivo. [Comparación visual](design/reviews/f4/README.md).
+
+**Verificación local del 30 de noviembre de 2026.** Lint, tipado y build de producción correctos. Pasaron 31 pruebas unitarias, 4 pruebas de integración de cuentas y base de datos, 15 recorridos Chromium y el recorrido F4 en WebKit. Se repitieron las 5 pruebas de registro tras añadir comprobaciones de RIR cero y RPE tras recarga. La galería contiene 64 capturas de la aplicación y 14 del prototipo. Firefox no estaba instalado en este entorno.

@@ -1,3 +1,4 @@
+import { syncTraining } from '../training/training-data';
 import { syncPlan } from './planning';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '../auth/database.types';
@@ -75,5 +76,5 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
   await pull();
   try { await syncPlan(db,client,signal); }
   catch(error){ if(typeof error==='object' && error && 'code' in error && error.code==='40001')return false; throw error; }
-  return pending.size === 0;
+  return await syncTraining(db,client,signal) && pending.size === 0;
 }

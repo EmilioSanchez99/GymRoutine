@@ -1,3 +1,8 @@
+import { ActivatedRoute,RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { inject } from '@angular/core';
+import { TrainingPage } from './training/training-page';
+import { RoutineStore } from './workouts/routine-store';
 import { ProgressPage } from './progress/progress-page';
 import { Component, input, signal } from '@angular/core';
 import { RoutinePanel } from './workouts/routine-panel';
@@ -7,8 +12,15 @@ import { ProfilePanel } from './auth/profile-panel';
 
 @Component({
   selector: 'app-section-page',
-  imports: [IonButton, IonModal, RoutinePanel, ProfilePanel, ProgressPage],
+  imports: [TrainingPage, RouterLink, IonButton, IonModal, RoutinePanel, ProfilePanel, ProgressPage],
   template: `
+    @if(params()?.get('modulo');as module){
+      @if(store.view()){
+        @if(store.moduleEnabled() && pages.includes(module)){
+          @for(key of [module+'-'+params()?.get('registro')+'-'+params()?.get('fecha')];track key){<app-training-page [page]="module"/>}
+        }@else{<p class="panel">Módulo no disponible. Puedes activarlo en Perfil.</p><a routerLink="/perfil">Ir a Perfil</a>}
+      }@else{<p role="status">Preparando tus datos…</p>}
+    }@else{
     <header class="page-heading">
       <small class="eyebrow">{{ section().path === 'inicio' ? date : eyebrows[section().path] }}</small>
       <h1>
@@ -59,9 +71,13 @@ import { ProfilePanel } from './auth/profile-panel';
         </ion-modal>
       }
     }
+    }
   `,
 })
 export class SectionPage {
+  protected readonly store=inject(RoutineStore);
+  protected readonly params=toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly pages=['escalada','registro','detalle','recuperacion','cuerpo','medicion'];
   protected readonly date = new Date().toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',

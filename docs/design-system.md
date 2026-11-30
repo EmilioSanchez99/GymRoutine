@@ -31,3 +31,7 @@ En F2 la preferencia de apariencia se aplica también al acceso y se conserva en
 ## Referencia F3.5
 
 El [prototipo](design/prototype.html) fija proporciones y jerarquía. Los [tokens](design/design-tokens.json) se aplican desde `src/redesign.scss`, cargado después de la base Ionic. La hoja compartida agrupa navegación, tarjetas, métricas, ajustes y registro de series. Consulta el [índice de capturas](design/final/README.md) para revisar las ocho pantallas con datos de QA.
+
+## Escalada y recuperación
+
+El ámbar identifica escalada en tarjetas, series temporales y acción de registro. En el tema claro se utiliza una variante oscura para texto. El calendario muestra puntos de color con leyenda y anuncia las actividades por su nombre a los lectores de pantalla. La valoración subjetiva es optativa y admite retirar un valor. Los gráficos incluyen una alternativa textual. El prototipo de F4 y la galería de comparación están en `docs/design/`.

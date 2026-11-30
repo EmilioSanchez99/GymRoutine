@@ -20,3 +20,31 @@ Mantener ejemplo de variables sin valores reales. Separar URL y clave publicable
 Valores consultados el 29-11-2026. En Supabase Free: 500 MB de base por proyecto, 1 GB de Storage, 5 GB de transferencia y 500.000 invocaciones Edge incluidas en el periodo aplicable. Puede haber pausa por inactividad. Conservar solo recursos necesarios, medir crecimiento de feed/recibos y volver a comprobar límites y recuperación antes del alta. La réplica remota permite cambiar de teléfono. Un borrado sincronizado también se propaga, por lo que una recuperación a una fecha anterior requiere una copia independiente. [Cuotas](https://supabase.com/docs/guides/platform/billing-on-supabase) · [Preparación de producción](https://supabase.com/docs/guides/deployment/going-into-prod)
 
 Pages Free documenta 500 builds mensuales, uno simultáneo y timeout de 20 minutos. Comprobar también límites de archivos, tráfico aplicable y minutos/artefactos de Actions de la cuenta privada. Preferir runners Linux y artefactos de corta retención. Si se agota una cuota, detener la operación afectada y mantener trabajo local. La contratación de dominios, add-ons o ampliaciones requiere decisión del propietario. [Límites de Pages](https://developers.cloudflare.com/pages/platform/limits/) · [Facturación de Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
+
+## Probar F4 en el iPhone con el servidor Wi-Fi existente
+
+El servidor local lee `.local/wifi/site` al arrancar. El build para escritorio usa una URL de Supabase de bucle local. Para probar F4 en el móvil se necesita una copia del build preparada con la configuración HTTPS que ya utiliza el teléfono.
+
+Desde la raíz del repositorio, con Docker Desktop activo, preparar una carpeta nueva:
+
+```powershell
+npm run backend:start
+npx --no-install supabase migration up --local
+npm run build
+$wifi = (Resolve-Path -LiteralPath '.local/wifi').Path
+$candidato = Join-Path $wifi ('build-f4-' + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $candidato | Out-Null
+Get-ChildItem -LiteralPath 'dist/gymroutine/browser' | Copy-Item -Destination $candidato -Recurse
+Copy-Item -LiteralPath (Join-Path $wifi 'site/local-config.json') -Destination $candidato -Force
+npx --no-install ngsw-config (Resolve-Path -LiteralPath $candidato -Relative) ngsw-config.json /
+```
+
+Solo cuando se quiera servir esta versión en la red doméstica, detener el proceso anterior de `serve.mjs` en su consola con Ctrl+C. Tras comprobar que el generador terminó correctamente y que la carpeta candidata contiene `index.html`, `ngsw.json` y `local-config.json`, intercambiar las carpetas conservando la anterior:
+
+```powershell
+Rename-Item -LiteralPath (Join-Path $wifi 'site') -NewName ('site-anterior-' + [guid]::NewGuid())
+Rename-Item -LiteralPath $candidato -NewName 'site'
+node .local/wifi/serve.mjs
+```
+
+Conectar el iPhone a la misma Wi-Fi y abrir en Safari **https://192.168.1.131:8443/inicio** con el certificado local ya confiado. Abrir una vez con conexión, cerrar y volver a abrir la PWA para recoger la actualización del service worker. En Perfil, activar «Escalada y recuperación». Registrar una sesión en modo avión, recuperar la conexión y comprobar en Perfil «Sincronizado · 0 pendientes». Los datos permanecen asociados al mismo origen HTTPS. Si se desea instalar, usar Compartir → Añadir a la pantalla de inicio.
