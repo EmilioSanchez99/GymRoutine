@@ -4,6 +4,7 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
+            training_changes: { Row:{owner:string;seq:number;record:Json}; Insert:never;Update:never;Relationships:[] };
             exercise_photos: { Row:{exercise_id:string;webp:string}; Insert:never;Update:never;Relationships:[] };
             plan_edits: { Row: {owner:string; seq:number; id:string; change:Json}; Insert:never; Update:never; Relationships:[] };
             workout_feed: {
@@ -329,6 +330,7 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            write_training:{Args:{operation:string;record:Json};Returns:number};
             edit_plan: { Args: {operation:string; change:Json}; Returns:number };
             plan_snapshot: { Args: Record<string,never>; Returns:Json };
             push_workout: { Args: { op: Json }; Returns: number };

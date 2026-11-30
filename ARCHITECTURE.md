@@ -44,3 +44,7 @@ Al inicio, árbol limpio en develop, commit e954050 compartido por main, develop
 Tras la preparación del equipo se verificaron Node 24.22.3 y npm/npx 12.2.3 en el PATH de usuario, WSL 3.0.5, motor Docker Linux 29.9.3 y Compose 5.7.1. Para ejecutar el shell basta Node con npm.
 
 [Datos e índices](docs/database.md) · [Ciclo offline](docs/offline-first.md) · [Protocolo de sincronización](docs/synchronization.md) · [Seguridad](docs/security.md) · [Interfaz](docs/design-system.md) · [Decisiones](docs/decisions/0001-base.md)
+
+## Módulo opcional de escalada y recuperación
+
+`src/app/training` agrupa el modelo discriminado, las validaciones, el índice reactivo y las vistas de escalada, recuperación y composición corporal. La integración usa el almacén por cuenta y el coordinador de sincronización de entrenamientos. Un diario diferenciado conserva la compatibilidad con clientes anteriores que solo entienden operaciones del gimnasio. Las pantallas secundarias se abren mediante parámetros de las rutas existentes, compatibles con el servidor HTTPS local. La semana de F4 empieza el lunes. Las estadísticas de gimnasio conservan su cálculo de F3.5.

@@ -35,3 +35,7 @@ La versión 2 de la base Dexie de cada cuenta añade las tablas de series y desc
 Las cargas se guardan como gramos enteros y se presentan en kg. Cada serie conserva la convención del equipo, el lado y las repeticiones o segundos. El volumen externo suma carga por repeticiones en cada tramo y tiene en cuenta el número de mancuernas. Los ejercicios por tiempo muestran segundos. El historial utiliza el snapshot del entrenamiento y la zona horaria guardada al iniciarlo.
 
 El temporizador de F2 pertenece al dispositivo y a la sesión. Al completar la serie entera se escribe su vencimiento en la misma transacción local que la serie y la operación de sincronización. En pausa guarda segundos restantes. Al reabrir se compara el reloj actual con el vencimiento absoluto. Una sesión descargada de otro dispositivo no dispara un descanso nuevo. Si el navegador suspende la PWA, el aviso visual se actualiza al volver a la pantalla.
+
+## Registro complementario
+
+Cada formulario usa un borrador privado en IndexedDB por cuenta, tipo y registro o fecha de apertura. Tras una recarga se restaura si corresponde a la misma versión. El indicador del formulario confirma cuándo el navegador ha guardado la edición. Guardar confirma la fila, encola su envío y retira el borrador en la misma transacción. El historial y los indicadores leen la base de la cuenta, también en modo avión. Desactivar el módulo guarda una preferencia y conserva las filas y borradores.

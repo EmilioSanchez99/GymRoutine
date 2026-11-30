@@ -35,3 +35,7 @@ El RPC push_workout usa el JWT y serializa las escrituras por propietario. El UU
 El coordinador utiliza Web Locks por cuenta. Se activa con foco, reconexión, revisión periódica y reintento desde Perfil. Al cerrar sesión cancela la transferencia. Una operación incompatible mantiene la propuesta local en la cola y la remota en metadatos de conflicto. La elección y combinación de versiones se desarrollarán en F5.1.
 
 Las ediciones de planificación de F2 usan una cola propia por cuenta y recibos por UUID. Se compara el valor anterior del día, del número de series o de las dos posiciones intercambiadas. Un conflicto conserva la edición en el dispositivo y señala el estado en Perfil. La recuperación del plan remoto se hace con una lectura consistente de filas y secuencia en plan_snapshot. El histórico de entrenamientos continúa usando su feed independiente.
+
+## F4
+
+El mismo coordinador y bloqueo por cuenta ejecutan el envío de las operaciones de F4 y la lectura paginada de su diario. El RPC deriva el propietario del JWT, valida el contenido, serializa la escritura y comprueba versión y recibo. Un reintento tras perder la respuesta devuelve la secuencia original. Cada página se aplica junto a su cursor, sin reemplazar filas con cambios pendientes. Una versión incompatible conserva la propuesta y muestra «Conflicto pendiente». La resolución interactiva multidispositivo corresponde a F5.1. La baja de una sesión viaja como versión con marca de borrado. Los borradores permanecen en el dispositivo.

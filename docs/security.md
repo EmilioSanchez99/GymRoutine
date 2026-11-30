@@ -25,3 +25,7 @@ Abrir la base de la identidad autenticada y vincular sus leases y suscripciones 
 La separación por cuenta evita exposición a través de la aplicación. IndexedDB sigue siendo accesible para alguien con control del mismo perfil del navegador o mediante XSS. Para un terminal compartido utilizar perfiles de sistema/navegador separados si se necesita esa barrera. La revocación remota se hace efectiva cuando el dispositivo vuelve a comunicarse.
 
 Guardar solo los datos necesarios. Mantener tokens en el mecanismo de sesión del SDK, fuera de outbox, URLs persistidas y logs. Las claves administrativas y SMTP pertenecen al entorno servidor. Las futuras funciones con IA requerirían consentimiento específico, flag apagado por defecto, límites y secreto servidor. Excluir respuestas privadas de Cache Storage global. Revisar permisos de imágenes antes de incluirlas en assets públicos. [RLS de Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+## Datos de F4
+
+La política de lectura de `training_changes` limita las filas al propietario autenticado. Las escrituras pasan por `write_training`, con ruta de búsqueda fija, comprobación del propietario, campos permitidos, modalidad, rangos y versiones. Los clientes autenticados carecen de permisos de escritura directa y los anónimos carecen de acceso. Las capturas de revisión utilizan cuentas efímeras. La desactivación del módulo es una preferencia de interfaz. La protección entre cuentas se aplica independientemente de esa preferencia.

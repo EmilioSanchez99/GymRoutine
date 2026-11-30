@@ -95,14 +95,19 @@ La revisión específica de Progreso incorpora actividad con métrica selecciona
 
 Dependencia: F2–F3. Prioridad P1. §§23–25, 28.
 
-- [ ] F4.1 Registrar escalada y esfuerzo.
-  - [ ] Modalidad, intensidad, fecha/hora, duración, RPE, sensaciones y molestias. Integrar en historial, semana y calendario.
-- [ ] F4.2 Registrar RIR/RPE y recuperación percibida.
-  - [ ] Relacionar fatiga y frecuencia con avisos explicables y opcionales.
-- [ ] F4.3 Completar perfil y medidas longitudinales.
-  - [ ] Peso, altura, grasa manual, IMC calculado, preferencias de unidades y evolución.
+- [x] F4.1 Registrar escalada y esfuerzo.
+  - [x] Activación por cuenta, migración incremental y sincronización entre instalaciones.
+  - [x] Registrar fecha, hora, modalidad, duración, intensidad y sensaciones opcionales. Corregir y eliminar con confirmación.
+  - [x] Integrar semana real, historial, filtros y actividad por fecha. Conservar la planificación del gimnasio.
+- [x] F4.2 Registrar RIR/RPE y recuperación percibida.
+  - [x] Conservar valoraciones por serie, borradores y descanso. Registrar sensaciones fechadas con zonas y observaciones.
+  - [x] Mostrar un aviso contextual con fecha y zonas si coinciden con el entrenamiento activo. Las sensaciones son autodeclaradas.
+- [x] F4.3 Completar perfil y medidas longitudinales.
+  - [x] Registrar y corregir peso, altura y grasa manual. Calcular IMC por medición y respetar kg/lb.
+  - [x] Mantener los tres modos de Progreso, los seis periodos y la consulta detallada del gimnasio.
+  - [x] Verificar producción, migración con actividad pendiente, aislamiento, operación offline y restauración en otra instalación. Comparar interfaz móvil en ambos temas con el prototipo.
 
-**Salida verificable:** una sesión de escalada intensa y otra de gimnasio coexisten en una fecha. Cambiar kg/lb conserva registros. Dos mediciones fechadas generan dos IMC con su talla respectiva. Otra cuenta no accede a estas filas. Las recomendaciones se identifican como orientativas. §40.19–20.
+**Salida verificada.** El recorrido guarda gimnasio y escalada en la misma fecha, edita una medición, recupera el peso en libras en otra instalación, confirma el borrado de escalada y comprueba que el interruptor conserva el historial. Las pruebas de dominio verifican el IMC con alturas distintas y la deduplicación de días. PostgreSQL rechaza el acceso cruzado y las escrituras incompatibles. [Pruebas](docs/testing.md) · [Revisión visual](docs/design/reviews/f4/README.md).
 
 ## F5 · Convergencia, PWA y preparación de entrega
 

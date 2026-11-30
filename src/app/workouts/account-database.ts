@@ -1,3 +1,4 @@
+import type {TrainingRow, Mutation} from '../training/training-data';
 import Dexie, { type Table } from 'dexie';
 import type { Tables } from '../auth/database.types';
 import { RegisterError, targetReached, validateSet, type Convention, type DropRecord, type Edit, type EndStatus, type SetDetail, type SetRecord } from './set-record';
@@ -54,6 +55,7 @@ export interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> 
 }
 
 export class AccountDatabase extends Dexie {
+  training!: Table<TrainingRow,string>;
   routines!: Table<Tables<'routines'>, string>;
   days!: Table<Day, string>;
   entries!: Table<Prescription, string>;
@@ -64,7 +66,7 @@ export class AccountDatabase extends Dexie {
   outbox!: Table<StartOperation | EditOperation, string>;
   sets!: Table<SetRecord, string>;
   drops!: Table<DropRecord, string>;
-  meta!: Table<{ key: string; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
+  meta!: Table<{ key: string; trainingConflict?:TrainingRow; draft?:Record<string,unknown>; weightUnit?:string; trainingQueue?:Mutation[]; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
 
   constructor(readonly owner: string) {
     super('gymroutine-' + owner, { autoOpen: false });
@@ -76,6 +78,7 @@ export class AccountDatabase extends Dexie {
     this.version(2).stores({
       sets: 'id,sessionId,snapshotId,exerciseId', drops: 'id,setId',
     });
+    this.version(3).stores({training:'id,owner,updated'});
   }
 
   async install(bundle: RoutineBundle) {
@@ -124,7 +127,7 @@ export class AccountDatabase extends Dexie {
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
         .filter(s => s.completedAt && finished.has(s.sessionId))
         .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
-      return { timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+      return { weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
     });
   }
 

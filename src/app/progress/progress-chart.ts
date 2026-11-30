@@ -75,6 +75,7 @@ export class ProgressChart {
   readonly unit = input.required<string>();
   readonly labels = input.required<string[]>();
   readonly values = input.required<number[]>();
+  readonly zeroBaseline=input(true);
   readonly type = input<'line' | 'bar'>('bar');
   private canvas = viewChild<ElementRef<HTMLCanvasElement>>('plot');
   constructor() {
@@ -83,6 +84,7 @@ export class ProgressChart {
         labels = this.labels(),
         values = this.values(),
         type = this.type(),
+        zeroBaseline=this.zeroBaseline(),
         unit = this.unit();
       if (!el) return;
       let chart: Chart<'line' | 'bar'>;
@@ -133,7 +135,7 @@ export class ProgressChart {
               },
               y: {
                 grid: { color: css.getPropertyValue('--border').trim() },
-                beginAtZero: true,
+                beginAtZero: zeroBaseline,
                 ticks: { color: text, precision: 0, maxTicksLimit: 4 },
               },
             },
