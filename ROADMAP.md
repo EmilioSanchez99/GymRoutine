@@ -124,11 +124,14 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 - [x] F5.3 Preparar la operación y la promoción.
   - [x] Documentar cuatro altas privadas, recuperación, traslado entre orígenes, preservación de UUID, respaldo previo y vuelta al build anterior.
   - [x] Configurar CI con permisos de lectura, pruebas locales de Auth/RLS, migración aislada, builds y regresión en ambos motores.
+  - [x] Activación privada por invitación: correo local real, elección de contraseña, tres rutinas por invitado, aislamiento de perfiles y rechazo de enlaces caducados y reutilizados. Evidencia en `e2e/invitation.spec.ts` y la [galería](docs/design/final/README.md).
   - [x] Revisar los 25 criterios de §40 y las cuotas publicadas de Pages, Supabase, correo y Actions.
 
 **Verificación local.** Pasaron 31 pruebas unitarias, 5 de integración con Supabase, el ensayo aislado de migración y 23 recorridos E2E en cada motor. El ensayo de actualización y rollback usa dos builds HTTPS con datos pendientes. La galería contiene 20 capturas.
 
-**Antes de publicar**, el propietario debe confirmar el saldo real de los servicios, validar el remitente SMTP y revisar la ejecución de CI en GitHub.
+**Integración en develop.** La PR #12 se integró en `368a4f2`. GitHub Actions completó correctamente la [verificación de la PR](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700800703) y la [verificación del push](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700783034) para `6f4aab6`.
+
+**Antes de publicar**, confirmar el saldo gratuito disponible, validar el remitente SMTP con una recuperación real y acordar con el propietario si la instalación productiva empieza vacía o conserva historial. Registrar las comprobaciones físicas de accesibilidad y temporizador pendientes en [testing](docs/testing.md).
 
 [Evidencia y matriz §40](docs/testing.md) · [Estados de actualización](docs/design/reviews/f5/README.md) · [Operación y rollback](docs/deployment.md)
 
