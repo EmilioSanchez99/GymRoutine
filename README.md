@@ -54,3 +54,7 @@ La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, 
 ### Probar Progreso
 
 Abre Progreso con tu cuenta y elige un periodo. Para ver tu histórico desde un entrenamiento, abre la ficha técnica y toca «Progreso del ejercicio». También puedes acceder desde Calendario al abrir el detalle de una sesión. Selecciona equipo y lado para comparar sesiones equivalentes. Toca un punto de una gráfica o despliega «Consultar datos» para leer sus valores. Tras preparar el dispositivo con conexión puedes repetir la consulta en modo avión. Las reglas de inclusión, récords y progresión están en [Estadísticas](docs/statistics.md).
+
+## Actualizaciones y uso en el teléfono
+
+En Perfil puedes consultar la versión instalada, sus novedades y buscar actualizaciones. Si hay una sesión activa, continúa registrando y actualiza al terminar. Desde el icono instalado puedes reabrir los datos preparados sin conexión. Al volver a tener red, comprueba los pendientes en Perfil. [Guía de instalación y prueba en iPhone y Android](docs/testing.md#ensayo-físico-de-aceptación-pendiente) · [Preparación de versiones](docs/deployment.md) · [Historial de cambios](CHANGELOG.md)

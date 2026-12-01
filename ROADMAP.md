@@ -113,14 +113,24 @@ Dependencia: F2–F3. Prioridad P1. §§23–25, 28.
 
 Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado. §§17, 31–37, 40.
 
-- [ ] F5.1 Completar resolución de conflictos y recuperación multidispositivo en todas las entidades.
-  - [ ] Probar doble edición, borrado frente a alta hija, eco, duplicados y dos sesiones activas.
-  - [ ] Restaurar un dispositivo desde el servidor y ensayar migraciones N→N+1 con outbox y sesiones activas.
-- [ ] F5.2 Verificar instalación y actualización segura.
-  - [ ] Chrome Android y Safari iPhone físicos, modo standalone, teclado, bloqueo y relanzamiento offline.
-  - [ ] Auditoría de accesibilidad, rendimiento, cuotas, CSP, cachés y exposición de secretos.
-- [ ] F5.3 Documentar instalación PWA, operación, usuarios, recuperación y vuelta al build anterior.
-  - [ ] CI reproducible, rollback ensayado, correo y costes comprobados. Mantener promoción a producción como acción autorizada separada.
+- [x] F5.1 Resolver conflictos y recuperar instalaciones.
+  - [x] Elegir sesión activa, conservar las dos versiones de gimnasio y resolver planificación, perfil y datos de F4.
+  - [x] Contrastar en un tercer contexto el contenido de la copia con descarga y la eliminación en la sesión original. Verificar replay, acuse perdido y propietario.
+  - [x] Probar Dexie v1/v2 con actividad y outbox y migrar PostgreSQL aislado con una sesión abierta y una operación del cliente antiguo.
+- [x] F5.2 Verificar instalación y actualización segura.
+  - [x] Versionado desde package.json y CHANGELOG, detección automática y manual, novedades, aplazamiento, fallo y confirmación de arranque.
+  - [x] Ensayar dos builds HTTPS y rollback con pendientes. Revisar cupo, caché pública, CSP, artefactos, dependencias, tamaño inicial, dos temas y controles móviles.
+  - [x] Validación física de F5.2 en iPhone y Android confirmada por el propietario el 1 de diciembre de 2026. La confirmación no detalla los resultados de cada comprobación de accesibilidad.
+- [x] F5.3 Preparar la operación y la promoción.
+  - [x] Documentar cuatro altas privadas, recuperación, traslado entre orígenes, preservación de UUID, respaldo previo y vuelta al build anterior.
+  - [x] Configurar CI con permisos de lectura, pruebas locales de Auth/RLS, migración aislada, builds y regresión en ambos motores.
+  - [x] Revisar los 25 criterios de §40 y las cuotas publicadas de Pages, Supabase, correo y Actions.
+
+**Verificación local.** Pasaron 31 pruebas unitarias, 5 de integración con Supabase, el ensayo aislado de migración y 23 recorridos E2E en cada motor. El ensayo de actualización y rollback usa dos builds HTTPS con datos pendientes. La galería contiene 20 capturas.
+
+**Antes de publicar**, el propietario debe confirmar el saldo real de los servicios, validar el remitente SMTP y revisar la ejecución de CI en GitHub.
+
+[Evidencia y matriz §40](docs/testing.md) · [Estados de actualización](docs/design/reviews/f5/README.md) · [Operación y rollback](docs/deployment.md)
 
 **Salida verificable:** dos dispositivos convergen con la misma cantidad y contenido de series tras resolver conflictos. Se restaura el historial confirmado en un dispositivo vacío. Una actualización durante una sesión se aplaza. Pruebas físicas en ambos sistemas, RLS y regresión completa documentadas. Revisar los 25 criterios de §40, incluidos 1–2, 22–25. El despliegue requiere autorización expresa.
 

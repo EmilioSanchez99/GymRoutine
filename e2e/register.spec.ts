@@ -160,7 +160,7 @@ for(const schema of [1,2])test(`actualiza Dexie v${schema} con sesión y cola pe
     db.close();
     return {name,tables,schema};
   },schema);
-  const upgraded = await browser.newContext({baseURL:'http://127.0.0.1:4173', serviceWorkers:'block'});
+  const upgraded = await browser.newContext({baseURL:new URL(page.url()).origin, serviceWorkers:'block'});
   try {
     await upgraded.route('**/rest/v1/workout_feed?*', route => route.abort());
     const next = await upgraded.newPage();

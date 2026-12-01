@@ -160,7 +160,7 @@ test("módulo opcional, registro offline, sincronización y pantallas F4", async
   await expect(
     page.getByRole("status").filter({ hasText: "Sincronizado · 0 pendientes" }),
   ).toBeVisible({ timeout: 45000 });
-  const other = await browser.newContext({ baseURL: "http://127.0.0.1:4173" });
+  const other = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const p = await other.newPage();
     await login(p);

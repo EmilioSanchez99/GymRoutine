@@ -30,3 +30,5 @@ Remove-Item Env:GYMROUTINE_SCREENSHOTS
 ```
 
 WebKit en Windows permite revisar la maquetación. La comprobación de teclado iOS, área segura y modo instalado en hardware figura en el roadmap.
+
+Las capturas de la gestión de versiones de Perfil se encuentran en la [galería F5](../reviews/f5/README.md).

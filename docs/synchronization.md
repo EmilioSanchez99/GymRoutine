@@ -32,10 +32,23 @@ Mostrar «Guardado en el dispositivo», «Pendiente de sincronizar», «Sincroni
 
 El RPC push_workout usa el JWT y serializa las escrituras por propietario. El UUID de la operación anterior actúa como versión de la sesión. El feed conserva el recibo y las mutaciones de cada agregado. El cliente lee páginas de 40 hasta la secuencia capturada y confirma en Dexie cada operación junto con su cursor. Una respuesta perdida se recupera leyendo el mismo recibo.
 
-El coordinador utiliza Web Locks por cuenta. Se activa con foco, reconexión, revisión periódica y reintento desde Perfil. Al cerrar sesión cancela la transferencia. Una operación incompatible mantiene la propuesta local en la cola y la remota en metadatos de conflicto. La elección y combinación de versiones se desarrollarán en F5.1.
+El coordinador utiliza Web Locks por cuenta. Se activa con foco, reconexión, revisión periódica y reintento desde Perfil. Al cerrar sesión cancela la transferencia. Una operación incompatible mantiene la propuesta local en la cola y la remota en metadatos de conflicto. Perfil ofrece las opciones descritas a continuación.
 
 Las ediciones de planificación de F2 usan una cola propia por cuenta y recibos por UUID. Se compara el valor anterior del día, del número de series o de las dos posiciones intercambiadas. Un conflicto conserva la edición en el dispositivo y señala el estado en Perfil. La recuperación del plan remoto se hace con una lectura consistente de filas y secuencia en plan_snapshot. El histórico de entrenamientos continúa usando su feed independiente.
 
 ## F4
 
-El mismo coordinador y bloqueo por cuenta ejecutan el envío de las operaciones de F4 y la lectura paginada de su diario. El RPC deriva el propietario del JWT, valida el contenido, serializa la escritura y comprueba versión y recibo. Un reintento tras perder la respuesta devuelve la secuencia original. Cada página se aplica junto a su cursor, sin reemplazar filas con cambios pendientes. Una versión incompatible conserva la propuesta y muestra «Conflicto pendiente». La resolución interactiva multidispositivo corresponde a F5.1. La baja de una sesión viaja como versión con marca de borrado. Los borradores permanecen en el dispositivo.
+El mismo coordinador y bloqueo por cuenta ejecutan el envío de las operaciones de F4 y la lectura paginada de su diario. El RPC deriva el propietario del JWT, valida el contenido, serializa la escritura y comprueba versión y recibo. Un reintento tras perder la respuesta devuelve la secuencia original. Cada página se aplica junto a su cursor, sin reemplazar filas con cambios pendientes. Una versión incompatible conserva la propuesta y muestra «Conflicto pendiente». La resolución interactiva se realiza en Perfil. La baja de una sesión viaja como versión con marca de borrado. Los borradores permanecen en el dispositivo.
+
+## Elección de versiones en Perfil
+
+| Conflicto | Efecto de la elección |
+| --- | --- |
+| Dos dispositivos inician gimnasio sin conexión | Cada sesión conserva su UUID y su propia cadena de operaciones. Entrenamientos ofrece un selector para continuar o finalizar cada una. |
+| Ediciones de series distintas en una sesión abierta | Cuando las dos operaciones parten de la misma base y ninguna cierra la sesión, se enlaza la primera operación local a la nueva cabecera remota y se aplican ambas. |
+| Misma serie, eliminación con descargas locales o cierre concurrente | Se conserva el borrador local hasta una elección explícita. «Conservar ambas sesiones» copia sesiones, snapshots, series y descargas con nuevos identificadores y reproduce el diario remoto sobre la sesión original. La eliminación sigue vigente en su serie original. Aceptar el servidor descarta únicamente la propuesta local en conflicto. |
+| Horario, series objetivo u orden de ejercicios | El servidor comprueba los valores esperados. Perfil permite aceptar el plan remoto o presentar una nueva operación con la versión observada. Un nuevo cambio concurrente vuelve a requerir revisión. |
+| Escalada, recuperación, medidas y activación del módulo | Se comparan versiones del registro. La propuesta se conserva separada del cambio remoto hasta la elección. La baja viaja en el diario. |
+| Nombre, objetivos y unidad | El RPC de cuenta usa una versión común. Si cambia, Perfil muestra las dos propuestas. Los campos que la persona no editó toman el valor remoto. Guardar este formulario requiere conexión. Tema, sonido y vibración son ajustes de cada instalación. |
+
+Para restaurar un dispositivo, entrar en la misma cuenta con conexión, esperar la preparación y abrir Perfil. En caso de conflicto, resolver en la instalación que aún conserva la propuesta. Verificar número de sesiones, fechas, ejercicios y descargas por contenido. Una cola pendiente en un teléfono solo está respaldada en ese teléfono hasta recibir confirmación.

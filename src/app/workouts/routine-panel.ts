@@ -2,7 +2,7 @@ import { TrainingLinks } from "../training/training-links";
 import { IonIcon } from '@ionic/angular';
 import { SessionRecord } from '../progress/session-record';
 import { RestPanel } from './rest-panel';
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { MonthPlan, weekdays, localDay } from './month-plan';
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -34,7 +34,7 @@ export function prescription(entry: PlannedExercise): string {
 
 @Component({
   selector: 'app-routine-panel',
-  imports: [TrainingLinks,
+  imports: [DatePipe,TrainingLinks,
     IonIcon,
     NgTemplateOutlet,
     RouterLink,
