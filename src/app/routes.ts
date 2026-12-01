@@ -3,6 +3,10 @@ import { sections } from './sections';
 import { requireAccount } from './auth/auth';
 
 export const routes: Routes = [
+  {
+    path: 'activar', title: 'Activar mi cuenta · GymRoutine',
+    loadComponent: () => import('./auth/invitation-page').then(module => module.InvitationPage),
+  },
   ...['acceso', 'recuperar'].map(path => ({
     path, title: path === 'acceso' ? 'Acceso · GymRoutine' : 'Recuperar acceso · GymRoutine',
     loadComponent: () => import('./auth/access-page').then(module => module.AccessPage),

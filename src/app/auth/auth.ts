@@ -119,12 +119,23 @@ export class Auth {
   }
 
   async resetPassword(email: string, token: string, password: string) {
+    await this.setVerifiedPassword({ email, token, type: 'recovery' }, password);
+  }
+
+  async acceptInvitation(tokenHash: string, password: string) {
+    await this.setVerifiedPassword({ token_hash: tokenHash, type: 'invite' }, password);
+  }
+
+  private async setVerifiedPassword(
+    verification: { email: string; token: string; type: 'recovery' } | { token_hash: string; type: 'invite' },
+    password: string,
+  ) {
     await this.client();
     const config = this.config!;
     const recovery = createClient(config.url, config.key, {
       auth: { storageKey: 'gymroutine-recovery', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const verified = await recovery.auth.verifyOtp({ email, token, type: 'recovery' });
+    const verified = await recovery.auth.verifyOtp(verification);
     if (verified.error) throw verified.error;
     try {
       const updated = await recovery.auth.updateUser({ password });
