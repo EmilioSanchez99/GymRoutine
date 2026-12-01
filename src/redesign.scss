@@ -806,3 +806,13 @@ app-session-history button em.ok {
     font-size: max(16px, 1rem);
   }
 }
+
+#boot-recovery:not([hidden]) {
+  position: fixed;
+  z-index: 10000;
+  inset: auto max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  max-width: 430px;
+  margin-inline: auto;
+  padding: 18px;
+  background: var(--surface, #191c21);
+}

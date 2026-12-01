@@ -169,6 +169,13 @@
 @if(view.history[0];as last){
 <p>Última sesión · {{last.dayName}} · {{last.localDate}}</p>
 } } @else if (view.active; as active) {
+@if(view.activeSessions.length>1){
+  <section class="panel"><h2>Sesiones en curso</h2><p>Elige cuál continuar. Puedes finalizar la otra como incompleta conservando sus series.</p>
+    @for(session of view.activeSessions;track session.id){
+      <button (click)="store.selectSession(session.id)" [attr.aria-pressed]="active.id===session.id">{{ session.dayName }} · {{ session.startedAt | date:'short' }}</button>
+    }
+  </section>
+}
 <section class="active-session">
   <div class="session-actions">
     @if (closing() === active.id) {

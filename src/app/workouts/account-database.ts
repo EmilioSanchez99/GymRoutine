@@ -66,7 +66,7 @@ export class AccountDatabase extends Dexie {
   outbox!: Table<StartOperation | EditOperation, string>;
   sets!: Table<SetRecord, string>;
   drops!: Table<DropRecord, string>;
-  meta!: Table<{ key: string; trainingConflict?:TrainingRow; draft?:Record<string,unknown>; weightUnit?:string; trainingQueue?:Mutation[]; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
+  meta!: Table<{ key: string; planConflict?:import('./planning').PlanConflict; selectedSession?:string; trainingConflict?:TrainingRow; draft?:Record<string,unknown>; weightUnit?:string; trainingQueue?:Mutation[]; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
 
   constructor(readonly owner: string) {
     super('gymroutine-' + owner, { autoOpen: false });
@@ -118,7 +118,9 @@ export class AccountDatabase extends Dexie {
       for (const day of await this.days.orderBy('position').toArray()) {
         days.push({ ...day, entries: await this.exerciseList(day.id) });
       }
-      const active = await this.sessions.where('status').equals('active').first();
+      const activeSessions = await this.sessions.where('status').equals('active').sortBy('startedAt');
+      const selected = (await this.meta.get('selected-session'))?.selectedSession;
+      const active = activeSessions.find(s=>s.id===selected) ?? activeSessions[0];
       const exercises = active ? await this.snapshots.where('sessionId').equals(active.id).sortBy('position') : [];
       const sets = active ? await this.detailSets(active.id) : [];
       const history = (await this.sessions.where('status').anyOf('completed','incomplete','cancelled').toArray())
@@ -127,7 +129,19 @@ export class AccountDatabase extends Dexie {
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
         .filter(s => s.completedAt && finished.has(s.sessionId))
         .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
-      return { weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+      const conflicts = [];
+      for (const item of await this.meta.where('key').startsWith('training-conflict:').toArray()) {
+        const remote=item.trainingConflict;
+        if(!remote || remote.owner!==this.owner)continue;
+        const local=await this.training.get(remote.id);
+        if(local)conflicts.push({remote,local});
+      }
+      const workoutConflicts=[];
+      for(const key of await this.meta.where('key').startsWith('blocked-').primaryKeys()){
+        const session=await this.sessions.get(key.slice(8));
+        if(session?.lastOperationId)workoutConflicts.push({session,head:session.lastOperationId});
+      }
+      return {workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
     });
   }
 
@@ -175,7 +189,7 @@ export class AccountDatabase extends Dexie {
           if (!entries.every(entry => targetReached(entry, sets)))
             throw new RegisterError('Quedan series objetivo. Puedes guardar la sesión como incompleta.');
         }
-        await this.meta.delete('rest-clock');
+        if ((await this.meta.get('rest-clock'))?.timer?.session === sessionId) await this.meta.delete('rest-clock');
         session.status = edit.status;
         session.finishedAt = now;
         session.durationSeconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(session.startedAt)) / 1000));

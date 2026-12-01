@@ -1,3 +1,4 @@
+import {UpdatePanel} from './update-panel';
 import { ActivatedRoute,RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { inject } from '@angular/core';
@@ -12,7 +13,7 @@ import { ProfilePanel } from './auth/profile-panel';
 
 @Component({
   selector: 'app-section-page',
-  imports: [TrainingPage, RouterLink, IonButton, IonModal, RoutinePanel, ProfilePanel, ProgressPage],
+  imports: [UpdatePanel,TrainingPage, RouterLink, IonButton, IonModal, RoutinePanel, ProfilePanel, ProgressPage],
   template: `
     @if(params()?.get('modulo');as module){
       @if(store.view()){
@@ -21,6 +22,7 @@ import { ProfilePanel } from './auth/profile-panel';
         }@else{<p class="panel">Módulo no disponible. Puedes activarlo en Perfil.</p><a routerLink="/perfil">Ir a Perfil</a>}
       }@else{<p role="status">Preparando tus datos…</p>}
     }@else{
+    @if(section().path!=='perfil'){<app-updates/>}
     <header class="page-heading">
       <small class="eyebrow">{{ section().path === 'inicio' ? date : eyebrows[section().path] }}</small>
       <h1>

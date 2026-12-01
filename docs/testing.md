@@ -50,3 +50,83 @@ npm run test:e2e -- training.spec --browser=webkit --workers=1
 Las dos invocaciones crean sus propios usuarios. La captura se realiza a 402 × 874 y la prueba comprueba el ancho de contenido a 360, 375, 390, 402, 430 y 1024 px. WebKit de escritorio cubre el motor de renderizado. La instalación física en iOS requiere el dispositivo. [Comparación visual](design/reviews/f4/README.md).
 
 **Verificación local del 30 de noviembre de 2026.** Lint, tipado y build de producción correctos. Pasaron 31 pruebas unitarias, 4 pruebas de integración de cuentas y base de datos, 15 recorridos Chromium y el recorrido F4 en WebKit. Se repitieron las 5 pruebas de registro tras añadir comprobaciones de RIR cero y RPE tras recarga. La galería contiene 64 capturas de la aplicación y 14 del prototipo. Firefox no estaba instalado en este entorno.
+
+## Ensayo físico de aceptación (pendiente)
+
+Usar dos cuentas de QA sin datos personales y un origen HTTPS de ensayo con certificado confiado. Mantener el mismo origen entre las dos versiones. Registrar modelo, sistema operativo, navegador, versión de partida, versión de llegada y resultado de cada paso.
+
+1. En iPhone, abrir el sitio en Safari, iniciar sesión y usar Compartir → Añadir a la pantalla de inicio. En Android, abrirlo en Chrome y seleccionar Instalar aplicación. Abrir el icono y comprobar navegación standalone, áreas seguras superior e inferior y orientación horizontal.
+2. Abrir una rutina, esperar a que sus fotos estén disponibles y empezar una sesión. Introducir un peso decimal, repeticiones y una descarga. Cerrar el teclado. Comprobar que el valor persiste y que siguen visibles el control de confirmación y la navegación inferior.
+3. Activar modo avión, bloquear el teléfono con un descanso activo y volver tras vencerlo. Contrastar la hora y el estado del descanso. Registrar por separado sonido, vibración y notificación observados con permisos concedidos y denegados. El sistema puede suspender JavaScript al bloquearse.
+4. Cerrar y abrir desde el icono aún sin conexión. Verificar sesión, series y descargas por contenido. Recuperar red y comprobar cero pendientes. Verificar en una segunda instalación del mismo usuario. Entrar con la segunda cuenta y comprobar aislamiento.
+5. Con una sesión y ediciones pendientes en el teléfono, servir el build N+1 aprobado en el origen de ensayo. Recuperar foco. Comprobar el aviso aplazado y que guardar otra serie conserva el cronómetro. Finalizar como incompleta, posponer la actualización y comprobar su disponibilidad en Perfil. Actualizar mediante acción explícita. Verificar versión realmente arrancada, aviso único de éxito y valores de las series y preferencias. Repetir con otra ventana abierta y documentar su versión antes y después.
+6. Activar VoiceOver o TalkBack. Recorrer aviso, novedades, botones, selector de unidad y diálogo de conflictos. Comprobar orden, nombre, estado anunciado y retorno del foco. Repetir con texto ampliado y con ambos temas.
+
+Una prueba física solo pasa cuando se documenta el resultado observado en el dispositivo. Una incidencia se registra con estado de conexión y pasos, excluyendo tokens, correos y datos personales.
+
+## Matriz de aceptación de F5 frente al §40
+
+| Nº | Comprobación | Evidencia y condición de cierre |
+| --- | --- | --- |
+| 1 | Instalación Android/iPhone | Manifest, iconos y SW en builds HTTPS. Completar la lista física anterior en los dos sistemas. |
+| 2 | Distribución sin tienda | Instalación desde el origen HTTPS y lanzamiento standalone previstos por el manifest. |
+| 3 | Cuatro cuentas | test:accounts usa cuatro identidades efímeras independientes de Auth. Las cuatro altas productivas quedan para la promoción autorizada. |
+| 4 | Privacidad | Tests de cuentas, rutinas y training validan RLS y propietario. accounts.spec verifica cierre entre pestañas. |
+| 5 | Tres rutinas | routines.test compara días, orden y copia privada. |
+| 6 | 23 entradas | routines.test compara cada prescripción con el oráculo del PDF. phase-two.spec abre las fichas. |
+| 7 | Pesos y repeticiones | register.spec comprueba entradas y restaura 42,5 kg × 7 desde el servidor. |
+| 8 | Isométricos | register.spec registra segundos y comprueba la recuperación. |
+| 9 | Unilaterales | register.spec verifica cantidades por lado. |
+| 10 | Drop-Sets | register.spec comprueba segmentos y lectura del histórico. convergence.spec prueba eliminación del padre frente a alta de descarga. |
+| 11 | Guardado automático | offline-routine y register comprueban persistencia y rollback de escritura fallida. |
+| 12 | Recuperación de sesión | offline-routine, register y convergence cubren recarga, migración y dos sesiones activas. |
+| 13 | Gimnasio sin conexión | shell y phase-two cubren shell, rutina, fotos y edición offline. |
+| 14 | Sincronización | register y convergence cubren acuse perdido, identidad, conflicto y reconciliación por contenido. |
+| 15 | Historial | register y training recuperan sesiones cerradas en una instalación limpia. |
+| 16 | Estadísticas | Pruebas de dominio y progress-review contrastan métricas con el histórico de QA. |
+| 17 | Temporizador | phase-two verifica recuperación tras reabrir. Comprobar bloqueo, sonido y vibración en hardware. |
+| 18 | Calendario | phase-two y training comprueban planificación y actividad por fecha. |
+| 19 | Escalada | training y convergence verifican alta, edición incompatible, resolución y baja. |
+| 20 | Fatiga y medidas | training y sus pruebas de dominio cubren recuperación, unidades e IMC. |
+| 21 | Interfaz accesible | design, progress-review y pwa-update cubren tamaños, temas y navegación. VoiceOver/TalkBack y áreas seguras físicas pendientes. |
+| 22 | Regresión crítica | CI y suites locales de dominio, PostgreSQL, Chromium y WebKit. |
+| 23 | Secretos | verify-release comprueba el contenido distribuido y los hashes del SW. Revisar además el entorno efectivo antes de publicar. |
+| 24 | Documentación | Arquitectura, sincronización, seguridad, instalación, operación, recuperación y rollback en el repositorio. |
+| 25 | Sin IA de pago | El flujo de QA utiliza el backend local y los recursos estáticos, incluidos arranque y registro en modo avión. |
+
+### Reproducir la batería local
+
+Con Docker y el backend local preparados, ejecutar desde la raíz:
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run test:accounts
+npm run test:routines
+node scripts/test-schema-upgrade.mjs
+npm run build
+npm run test:e2e -- --workers=1 --timeout=90000
+npm run test:e2e -- --browser=webkit --workers=1 --timeout=90000
+npm audit --omit=dev
+```
+
+El ensayo PostgreSQL crea un clúster efímero aislado sin red. Usa una identidad sintética y aplica las migraciones anteriores, abre un entrenamiento, prepara la siguiente operación y aplica la última migración. Compara el historial original y reenvía dos veces la operación. Las comprobaciones de Auth y RLS usan por separado Supabase local con cuentas efímeras. El ensayo HTTPS crea un certificado de un día para loopback. Las pruebas conservan la configuración Wi-Fi existente.
+
+### Resultados locales de cierre de F5
+
+| Verificación | Resultado |
+| --- | --- |
+| Lint, tipado estricto y compilación Angular de producción | Correctos. Carga inicial 816,39 kB, transferencia estimada por Angular 203,87 kB. |
+| Unitarias | 31 de 31 superadas. |
+| Supabase local | 1 prueba de cuentas y 4 de rutinas, recibos, autorización y datos de F4 superadas. |
+| Migración PostgreSQL aislada | Historial de la sesión activa intacto. La operación anterior a la migración se aplicó una sola vez tras reenviarla. |
+| E2E Chromium | 23 de 23 superadas en 1,8 minutos. |
+| E2E WebKit | 23 de 23 superadas en 7,1 minutos. |
+| Dependencias y salida pública | npm audit devolvió cero avisos para el lockfile. Verificación de hashes y patrones de secretos superada. El control rechazó un archivo de cuentas introducido en una carpeta de ensayo. |
+| Preparación de Pages | Build aislado con un dominio de ensayo reservado. Se verificaron configuración pública, origen CSP y metadatos de actualización. |
+| Auditoría visual | Cinco estados a 402 × 874 en ambos temas y motores. El ensayo comprueba ancho de la tarjeta y altura táctil de sus controles. [Galería](design/reviews/f5/README.md) |
+
+Las baterías de navegador incluyen la regresión de F1 a F4. El ensayo HTTPS mantiene una segunda ventana abierta, interrumpe el envío de operaciones y compara el contenido local después de actualizar y volver atrás. El fallo deliberado del manifiesto se presenta al usuario y permite reintentar. Las pruebas físicas y la validación del correo externo figuran por separado en esta guía y en despliegue.
+
+El 1 de diciembre de 2026 el propietario confirmó que probó F5.2 en iPhone y Android y que funciona correctamente. La confirmación no desglosa pruebas individuales de VoiceOver, TalkBack, teclado o áreas seguras.

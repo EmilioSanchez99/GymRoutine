@@ -164,6 +164,14 @@ export async function syncTraining(
       })
       .abortSignal(signal);
     if (error?.code === "40001") {
+      const {data:head}=await client.from('training_changes').select('record').eq('owner',db.owner)
+        .eq('entity',mutation.row.id).order('version',{ascending:false}).limit(1).abortSignal(signal).single().throwOnError();
+      const remote=head.record as unknown as TrainingRow;
+      if(remote.owner!==db.owner || remote.id!==mutation.row.id)throw Error('Registro incompatible');
+      await db.transaction('rw',db.meta,async()=>{
+        const current=(await db.meta.get('training-queue'))?.trainingQueue??[];
+        if(current.some(m=>m.id===mutation.id))await db.meta.put({key:'training-conflict:'+remote.id,trainingConflict:remote});
+      });
       clean = false;
       blocked.add(mutation.row.id);
       continue;
@@ -200,7 +208,7 @@ export async function syncTraining(
           ((await db.training.get(row.id))?.version ?? 0) <= row.version
         )
           await db.training.put(row);
-        if(blocked.has(row.id))await db.meta.put({key:'training-conflict:'+row.id,trainingConflict:row});
+
         cursor = item.seq;
       }
       await db.meta.put({ key: "training-cursor", cursor });
@@ -208,4 +216,26 @@ export async function syncTraining(
     if (data.length < 50) break;
   }
   return clean;
+}
+
+export async function resolveTraining(db: AccountDatabase, id: string, localVersion: number, remoteVersion: number, keepLocal: boolean) {
+  await db.transaction('rw', [db.meta, db.training], async () => {
+    const key = 'training-conflict:' + id;
+    const remote = (await db.meta.get(key))?.trainingConflict;
+    if (!remote) return;
+    const local = await db.training.get(id);
+    if (!local || local.version !== localVersion || remote.version !== remoteVersion || remote.owner !== db.owner || local.owner !== db.owner)
+      throw Error('El registro ha cambiado. Revisa las versiones de nuevo.');
+    const queue = (await db.meta.get('training-queue'))?.trainingQueue ?? [];
+    const remaining = queue.filter(m => m.row.id !== id);
+    await db.training.put(remote);
+    if (keepLocal && !(local.deleted && remote.deleted)) {
+      const row = {...local, id: remote.deleted ? crypto.randomUUID() : id,
+        version: remote.deleted ? 1 : remote.version + 1, updated: new Date().toISOString()};
+      remaining.push({id: crypto.randomUUID(), row});
+      await db.training.put(row);
+    }
+    await db.meta.put({key:'training-queue',trainingQueue:remaining});
+    await db.meta.delete(key);
+  });
 }

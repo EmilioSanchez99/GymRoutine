@@ -4,7 +4,7 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
-            training_changes: { Row:{owner:string;seq:number;record:Json}; Insert:never;Update:never;Relationships:[] };
+            training_changes: { Row:{owner:string;seq:number;entity:string;version:number;operation:string;record:Json}; Insert:never;Update:never;Relationships:[] };
             exercise_photos: { Row:{exercise_id:string;webp:string}; Insert:never;Update:never;Relationships:[] };
             plan_edits: { Row: {owner:string; seq:number; id:string; change:Json}; Insert:never; Update:never; Relationships:[] };
             workout_feed: {

@@ -29,3 +29,9 @@ Guardar solo los datos necesarios. Mantener tokens en el mecanismo de sesión de
 ## Datos de F4
 
 La política de lectura de `training_changes` limita las filas al propietario autenticado. Las escrituras pasan por `write_training`, con ruta de búsqueda fija, comprobación del propietario, campos permitidos, modalidad, rangos y versiones. Los clientes autenticados carecen de permisos de escritura directa y los anónimos carecen de acceso. Las capturas de revisión utilizan cuentas efímeras. La desactivación del módulo es una preferencia de interfaz. La protección entre cuentas se aplica independientemente de esa preferencia.
+
+## Verificación del artefacto de entrega
+
+El build compara cada recurso con su hash de ngsw.json, busca claves privadas PEM, credenciales SMTP, claves secretas de Supabase y JWT administrativos, y comprueba la ausencia de grupos de caché de datos. El control identifica formatos conocidos. El responsable de la promoción también revisa la configuración pública y los archivos incluidos. Los secretos de servicio permanecen fuera del build.
+
+El archivo _headers generado para Pages limita scripts al origen y al hash del inicializador CSS emitido por Angular. La directiva connect-src se deriva del origen del backend configurado. Se permiten estilos inline para Angular/Ionic. Se bloquean objetos y marcos externos, se desactiva el envío del referente y se revalidan los recursos. Ante un cambio de backend, regenerar el artefacto completo antes de publicarlo.

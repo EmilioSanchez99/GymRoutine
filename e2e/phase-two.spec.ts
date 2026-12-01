@@ -50,6 +50,7 @@ test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',a
   await form.getByLabel('Pausa (s)',{exact:true}).fill('10');
   await form.getByLabel('Trabajo tras pausa (reps)').fill('3');
   await form.getByRole('button',{name:'Añadir tramo Rest-Pause'}).click();
+  await expect(form.getByText('Rest-Pause · 10 s de pausa · 3 reps',{exact:false})).toBeVisible();
   await form.getByRole('button',{name:'Añadir descarga'}).click();
   await form.locator('fieldset').getByLabel('Peso (kg)').fill('15');
   await form.locator('fieldset').getByLabel('Repeticiones').fill('6');
@@ -136,17 +137,19 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   try {
     const phone=await fresh.newPage();
     const login=async(credentials:typeof account)=>{
-      await phone.goto('/acceso');
       await phone.getByLabel('Correo electrónico').fill(credentials.email);
       await phone.getByLabel('Contraseña',{exact:true}).fill(credentials.password);
       await phone.getByRole('button',{name:'Entrar'}).click();
       await phone.getByRole('link',{name:'Progreso',exact:true}).click();
     };
+    await phone.goto('/acceso');
     await login(account);
     await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg');
     await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('1');
     await phone.getByRole('link',{name:'Perfil',exact:true}).click();
     await phone.getByRole('button',{name:'Cerrar sesión'}).click();
+    await expect(phone).toHaveURL(/\/acceso$/);
+    await expect(phone.getByRole('navigation',{name:'Navegación principal'})).toHaveCount(0);
     await login(JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[6]);
     await expect(phone.getByText('Todavía no hay entrenamientos registrados para esta selección.')).toBeVisible();
     await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('0');
