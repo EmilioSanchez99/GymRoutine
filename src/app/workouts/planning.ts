@@ -41,7 +41,22 @@ export async function syncPlan(db: AccountDatabase, client:SupabaseClient<Databa
   }
   const queue = (await db.meta.get('plan-queue'))?.queue ?? [];
   for (const item of queue) {
-    await client.rpc('edit_plan',{operation:item.id,change:{...item.change,expected:item.expected}}).abortSignal(signal).throwOnError();
+    const {error}=await client.rpc('edit_plan',{operation:item.id,change:{...item.change,expected:item.expected}}).abortSignal(signal);
+    if(error?.code==='40001'){
+      const {data}=await client.rpc('plan_snapshot',{}).abortSignal(signal).throwOnError();
+      const snapshot=data as unknown as Pick<RoutineBundle,'week'|'entries'>;
+      const change=item.change;
+      const slot=snapshot.week.find(s=>s.id===change.id && s.user_id===db.owner);
+      const entry=snapshot.entries.find(e=>e.id===change.id && e.user_id===db.owner);
+      const other=change.kind==='swap'?snapshot.entries.find(e=>e.id===change.other && e.user_id===db.owner):undefined;
+      const actual=change.kind==='weekday'&&slot?[slot.weekday]:change.kind==='sets'&&entry?[entry.min_sets,entry.max_sets]:entry&&other?[entry.position,other.position]:null;
+      if(!actual)throw new Error('La referencia del plan ya no está disponible.');
+      await db.transaction('rw',db.meta,async()=>{
+        if((await db.meta.get('plan-queue'))?.queue?.some(op=>op.id===item.id))
+          await db.meta.put({key:'plan-conflict',planConflict:{item,actual}});
+      });
+    }
+    if(error)throw error;
     await db.transaction('rw',db.meta,async () => {
       const remaining = (await db.meta.get('plan-queue'))?.queue ?? [];
       await db.meta.put({key:'plan-queue',queue:remaining.filter(x=>x.id!==item.id)});
@@ -57,5 +72,19 @@ export async function syncPlan(db: AccountDatabase, client:SupabaseClient<Databa
     await db.entries.bulkPut(snapshot.entries);
     await db.week.bulkPut(snapshot.week);
     await db.meta.put({key:'plan-cursor',cursor:snapshot.cursor});
+  });
+}
+
+export interface PlanConflict {item:PendingPlan;actual:number[]}
+export async function resolvePlan(db:AccountDatabase,seen:PlanConflict,keep:boolean){
+  await db.transaction('rw',db.meta,async()=>{
+    const current=(await db.meta.get('plan-conflict'))?.planConflict;
+    if(!current)return;
+    if(current.item.id!==seen.item.id || current.actual.join()!==seen.actual.join())throw Error('El plan ha cambiado.');
+    const queue=(await db.meta.get('plan-queue'))?.queue??[];
+    const replacement={...current.item,id:crypto.randomUUID(),expected:current.actual};
+    await db.meta.put({key:'plan-queue',queue:queue.flatMap(op=>op.id!==current.item.id?[op]:keep?[replacement]:[])});
+    await db.meta.put({key:'plan-cursor',cursor:-1});
+    await db.meta.delete('plan-conflict');
   });
 }

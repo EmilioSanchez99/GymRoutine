@@ -30,3 +30,7 @@ Remove-Item Env:GYMROUTINE_SCREENSHOTS
 ```
 
 WebKit en Windows permite revisar la maquetación. La comprobación de teclado iOS, área segura y modo instalado en hardware figura en el roadmap.
+
+Las capturas de la gestión de versiones de Perfil se encuentran en la [galería F5](../reviews/f5/README.md).
+
+Activación por invitación a 402 × 874: [Chromium oscuro](chromium-dark-402/invitacion.png), [Chromium claro](chromium-light-402/invitacion.png), [WebKit oscuro](webkit-dark-402/invitacion.png) y [WebKit claro](webkit-light-402/invitacion.png). El recorrido `e2e/invitation.spec.ts` también verifica 360 y 430 px en ambos temas.

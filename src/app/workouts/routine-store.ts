@@ -1,3 +1,5 @@
+import {resolveWorkout} from './workout-resolution';
+import { saveTraining, type TrainingData } from '../training/training-data';
 import { adjustClock, type ClockAction } from './rest-clock';
 import { editPlan, type PlanChange } from './planning';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
@@ -17,7 +19,11 @@ export class RoutineStore {
   private readonly result = signal<{ owner: string; view: View } | null>(null);
   private readonly failure = signal<{ owner: string; message: string; retry?: () => void } | null>(null);
   readonly canRetry = computed(() => !!this.error() && !!this.failure()?.retry);
-  readonly syncState = signal('Guardado en el dispositivo');
+  private readonly transportState = signal('Guardado en el dispositivo');
+  readonly syncState = computed(() => {
+    const state = this.transportState();
+    return state === 'Sincronizado' && this.view()?.pending ? 'Pendiente de sincronizar' : state;
+  });
   syncNow: () => void = () => undefined;
   readonly photos=signal<Record<string,string>>({});
   private db?: AccountDatabase;
@@ -50,12 +56,12 @@ export class RoutineStore {
       };
       const run = async () => {
         if (busy || !valid()) return;
-        if (!navigator.onLine) { this.syncState.set('Sin conexión'); return; }
+        if (!navigator.onLine) { this.transportState.set('Sin conexión'); return; }
         busy = true;
         try {
           await navigator.locks.request('gymroutine-sync-'+owner,{ifAvailable:true},async lock => {
             if (!lock || !valid()) return;
-            this.syncState.set('Sincronizando');
+            this.transportState.set('Sincronizando');
             const client = await this.auth.client();
             const {data} = await client.auth.getSession();
             if (data.session?.user.id !== owner) throw new Error('Sesión caducada');
@@ -73,18 +79,18 @@ export class RoutineStore {
                 throw retryError;
               }
             }
-            if (valid()) this.syncState.set(ok ? 'Sincronizado' : 'Conflicto pendiente');
+            if (valid()) this.transportState.set(ok ? 'Sincronizado' : 'Conflicto pendiente');
           });
           wait = 1000;
         } catch (error) {
-          if (valid()) this.syncState.set(error instanceof Error && error.message === 'Sesión caducada' ? 'Inicia sesión para sincronizar' : 'Error de sincronización');
+          if (valid()) this.transportState.set(error instanceof Error && error.message === 'Sesión caducada' ? 'Inicia sesión para sincronizar' : 'Error de sincronización');
           wait = Math.min(wait * 2, 60000);
         } finally {
           busy = false;
           schedule(wait > 1000 ? wait + Math.random()*500 : 15000);
         }
       };
-      this.syncState.set('Guardado en el dispositivo');
+      this.transportState.set('Guardado en el dispositivo');
       this.syncNow = () => schedule(0);
       const wake = () => schedule(0);
       onCleanup(() => {
@@ -127,6 +133,40 @@ export class RoutineStore {
     });
   }
 
+  readonly moduleEnabled=computed(()=>this.view()?.training?.some(r=>r.data.kind==='module'&&r.data.enabled)??false);
+  accountForTraining(){const db=this.db;return db&&db.owner===this.owner()?db:undefined;}
+  async cacheUnit(owner:string,unit:string){
+    const db=this.accountForTraining();if(db?.owner===owner)await db.meta.put({key:'training-unit',weightUnit:unit});
+  }
+  async writeTraining(data:TrainingData,id:string,version:number,deleted=false,draftKey?:string){
+    const db=this.db;
+    if(!db||db.owner!==this.owner())throw Error('Cuenta no disponible.');
+    await saveTraining(db,data,id,version,deleted,draftKey);
+    if(this.db===db)this.syncNow();
+  }
+  async toggleModule(enabled:boolean){
+    const id=this.owner();if(!id)return;
+    await this.writeTraining({kind:'module',enabled},id,this.view()?.training.find(r=>r.id===id)?.version??0);
+  }
+  async resolveWorkoutConflict(id:string,head:string,copy:boolean){
+    const db=this.db;
+    if(!db || db.owner!==this.owner())throw Error('Cuenta no disponible.');
+    await navigator.locks.request('gymroutine-sync-'+db.owner,async()=>{
+      if(this.db!==db || db.owner!==this.owner())throw Error('Cuenta no disponible.');
+      await resolveWorkout(db,await this.auth.client(),id,head,copy);
+    });
+    this.syncNow();
+  }
+  async selectSession(id:string){
+    const db=this.db;
+    if(!db || db.owner!==this.owner())return;
+    try{
+      await db.transaction('rw',[db.sessions,db.meta],async()=>{
+        const session=await db.sessions.get(id);
+        if(session?.userId===db.owner && session.status==='active')await db.meta.put({key:'selected-session',selectedSession:id});
+      });
+    }catch{if(this.db===db)this.failure.set({owner:db.owner,message:'No se pudo seleccionar la sesión.'});}
+  }
   retry() {
     const failure = this.failure();
     if (!failure?.retry || failure.owner !== this.owner()) return;

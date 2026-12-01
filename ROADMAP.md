@@ -95,27 +95,45 @@ La revisión específica de Progreso incorpora actividad con métrica selecciona
 
 Dependencia: F2–F3. Prioridad P1. §§23–25, 28.
 
-- [ ] F4.1 Registrar escalada y esfuerzo.
-  - [ ] Modalidad, intensidad, fecha/hora, duración, RPE, sensaciones y molestias. Integrar en historial, semana y calendario.
-- [ ] F4.2 Registrar RIR/RPE y recuperación percibida.
-  - [ ] Relacionar fatiga y frecuencia con avisos explicables y opcionales.
-- [ ] F4.3 Completar perfil y medidas longitudinales.
-  - [ ] Peso, altura, grasa manual, IMC calculado, preferencias de unidades y evolución.
+- [x] F4.1 Registrar escalada y esfuerzo.
+  - [x] Activación por cuenta, migración incremental y sincronización entre instalaciones.
+  - [x] Registrar fecha, hora, modalidad, duración, intensidad y sensaciones opcionales. Corregir y eliminar con confirmación.
+  - [x] Integrar semana real, historial, filtros y actividad por fecha. Conservar la planificación del gimnasio.
+- [x] F4.2 Registrar RIR/RPE y recuperación percibida.
+  - [x] Conservar valoraciones por serie, borradores y descanso. Registrar sensaciones fechadas con zonas y observaciones.
+  - [x] Mostrar un aviso contextual con fecha y zonas si coinciden con el entrenamiento activo. Las sensaciones son autodeclaradas.
+- [x] F4.3 Completar perfil y medidas longitudinales.
+  - [x] Registrar y corregir peso, altura y grasa manual. Calcular IMC por medición y respetar kg/lb.
+  - [x] Mantener los tres modos de Progreso, los seis periodos y la consulta detallada del gimnasio.
+  - [x] Verificar producción, migración con actividad pendiente, aislamiento, operación offline y restauración en otra instalación. Comparar interfaz móvil en ambos temas con el prototipo.
 
-**Salida verificable:** una sesión de escalada intensa y otra de gimnasio coexisten en una fecha. Cambiar kg/lb conserva registros. Dos mediciones fechadas generan dos IMC con su talla respectiva. Otra cuenta no accede a estas filas. Las recomendaciones se identifican como orientativas. §40.19–20.
+**Salida verificada.** El recorrido guarda gimnasio y escalada en la misma fecha, edita una medición, recupera el peso en libras en otra instalación, confirma el borrado de escalada y comprueba que el interruptor conserva el historial. Las pruebas de dominio verifican el IMC con alturas distintas y la deduplicación de días. PostgreSQL rechaza el acceso cruzado y las escrituras incompatibles. [Pruebas](docs/testing.md) · [Revisión visual](docs/design/reviews/f4/README.md).
 
 ## F5 · Convergencia, PWA y preparación de entrega
 
 Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado. §§17, 31–37, 40.
 
-- [ ] F5.1 Completar resolución de conflictos y recuperación multidispositivo en todas las entidades.
-  - [ ] Probar doble edición, borrado frente a alta hija, eco, duplicados y dos sesiones activas.
-  - [ ] Restaurar un dispositivo desde el servidor y ensayar migraciones N→N+1 con outbox y sesiones activas.
-- [ ] F5.2 Verificar instalación y actualización segura.
-  - [ ] Chrome Android y Safari iPhone físicos, modo standalone, teclado, bloqueo y relanzamiento offline.
-  - [ ] Auditoría de accesibilidad, rendimiento, cuotas, CSP, cachés y exposición de secretos.
-- [ ] F5.3 Documentar instalación PWA, operación, usuarios, recuperación y vuelta al build anterior.
-  - [ ] CI reproducible, rollback ensayado, correo y costes comprobados. Mantener promoción a producción como acción autorizada separada.
+- [x] F5.1 Resolver conflictos y recuperar instalaciones.
+  - [x] Elegir sesión activa, conservar las dos versiones de gimnasio y resolver planificación, perfil y datos de F4.
+  - [x] Contrastar en un tercer contexto el contenido de la copia con descarga y la eliminación en la sesión original. Verificar replay, acuse perdido y propietario.
+  - [x] Probar Dexie v1/v2 con actividad y outbox y migrar PostgreSQL aislado con una sesión abierta y una operación del cliente antiguo.
+- [x] F5.2 Verificar instalación y actualización segura.
+  - [x] Versionado desde package.json y CHANGELOG, detección automática y manual, novedades, aplazamiento, fallo y confirmación de arranque.
+  - [x] Ensayar dos builds HTTPS y rollback con pendientes. Revisar cupo, caché pública, CSP, artefactos, dependencias, tamaño inicial, dos temas y controles móviles.
+  - [x] Validación física de F5.2 en iPhone y Android confirmada por el propietario el 1 de diciembre de 2026. La confirmación no detalla los resultados de cada comprobación de accesibilidad.
+- [x] F5.3 Preparar la operación y la promoción.
+  - [x] Documentar cuatro altas privadas, recuperación, traslado entre orígenes, preservación de UUID, respaldo previo y vuelta al build anterior.
+  - [x] Configurar CI con permisos de lectura, pruebas locales de Auth/RLS, migración aislada, builds y regresión en ambos motores.
+  - [x] Activación privada por invitación: correo local real, elección de contraseña, tres rutinas por invitado, aislamiento de perfiles y rechazo de enlaces caducados y reutilizados. Evidencia en `e2e/invitation.spec.ts` y la [galería](docs/design/final/README.md).
+  - [x] Revisar los 25 criterios de §40 y las cuotas publicadas de Pages, Supabase, correo y Actions.
+
+**Verificación local.** Pasaron 31 pruebas unitarias, 5 de integración con Supabase, el ensayo aislado de migración y 23 recorridos E2E en cada motor. El ensayo de actualización y rollback usa dos builds HTTPS con datos pendientes. La galería contiene 20 capturas.
+
+**Integración en develop.** La PR #12 se integró en `368a4f2`. GitHub Actions completó correctamente la [verificación de la PR](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700800703) y la [verificación del push](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700783034) para `6f4aab6`.
+
+**Antes de publicar**, confirmar el saldo gratuito disponible, validar el remitente SMTP con una recuperación real y acordar con el propietario si la instalación productiva empieza vacía o conserva historial. Registrar las comprobaciones físicas de accesibilidad y temporizador pendientes en [testing](docs/testing.md).
+
+[Evidencia y matriz §40](docs/testing.md) · [Estados de actualización](docs/design/reviews/f5/README.md) · [Operación y rollback](docs/deployment.md)
 
 **Salida verificable:** dos dispositivos convergen con la misma cantidad y contenido de series tras resolver conflictos. Se restaura el historial confirmado en un dispositivo vacío. Una actualización durante una sesión se aplaza. Pruebas físicas en ambos sistemas, RLS y regresión completa documentadas. Revisar los 25 criterios de §40, incluidos 1–2, 22–25. El despliegue requiere autorización expresa.
 

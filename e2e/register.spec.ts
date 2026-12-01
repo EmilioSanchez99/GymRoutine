@@ -25,6 +25,10 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   let form = exercise.locator('form');
   await form.getByText('Equipo y tipo de serie').click();
   await form.getByLabel('Máquina utilizada').fill('M1');
+  await form.getByText('Esfuerzo percibido',{exact:true}).click();
+  await expect(form.getByLabel('RPE opcional')).toHaveValue('');
+  await form.getByLabel('RIR opcional').fill('0');
+  await form.getByLabel('RPE opcional').fill('9');
   await form.getByLabel('Peso (kg)',{exact:true}).fill('52,5');
   await form.getByLabel('Repeticiones',{exact:true}).fill('10');
   await form.getByRole('button',{name:'Completar serie'}).click();
@@ -42,6 +46,9 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   await page.reload();
   exercise = await openExercise(page,'Extensión de cuádriceps');
   form = exercise.locator('form');
+  await form.getByText('Esfuerzo percibido',{exact:true}).click();
+  await expect(form.getByLabel('RIR opcional')).toHaveValue('0');
+  await expect(form.getByLabel('RPE opcional')).toHaveValue('9');
   await expect(form.getByRole('button',{name:'Desmarcar serie'})).toBeVisible();
   await form.getByRole('button',{name:'Añadir descarga'}).click();
   await form.getByRole('button',{name:'Eliminar descarga 2'}).click();
@@ -124,20 +131,21 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
   } finally { await fresh.close(); }
 });
 
-test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escritura fallida', async ({ page, browser, context }) => {
+for(const schema of [1,2])test(`actualiza Dexie v${schema} con sesión y cola pendientes y revierte una escritura fallida`, async ({ page, browser, context }) => {
   const migrationAccount = JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'))[9];
   await enter(page, migrationAccount);
   await expect(page.getByRole('button',{name:'Iniciar día 1'})).toBeVisible();
   await context.setOffline(true);
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   await expect(page.getByText('Sesión activa · Pendiente de sincronizar')).toBeVisible();
-  const backup = await page.evaluate(async () => {
+  const backup = await page.evaluate(async schema => {
     const name = 'gymroutine-' + localStorage.getItem('gymroutine-last-account');
     const db = await new Promise<IDBDatabase>(resolve => {
       const req = indexedDB.open(name);
       req.onsuccess = () => resolve(req.result);
     });
     const names = ['routines','days','entries','catalog','week','sessions','snapshots','outbox','meta'];
+    if(schema===2)names.push('sets','drops');
     const tx = db.transaction(names);
     const tables = await Promise.all(names.map(async name => {
       const store = tx.objectStore(name);
@@ -150,16 +158,16 @@ test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escri
       return {name,key,indexes,rows};
     }));
     db.close();
-    return {name,tables};
-  });
-  const upgraded = await browser.newContext({baseURL:'http://127.0.0.1:4173', serviceWorkers:'block'});
+    return {name,tables,schema};
+  },schema);
+  const upgraded = await browser.newContext({baseURL:new URL(page.url()).origin, serviceWorkers:'block'});
   try {
     await upgraded.route('**/rest/v1/workout_feed?*', route => route.abort());
     const next = await upgraded.newPage();
     await next.goto('/acceso');
     await next.evaluate(async backup => {
       const db = await new Promise<IDBDatabase>((resolve,reject) => {
-        const req = indexedDB.open(backup.name,10); // Dexie version(1).
+        const req = indexedDB.open(backup.name,backup.schema*10);
         req.onupgradeneeded = () => {
           for (const table of backup.tables) {
             const store = req.result.createObjectStore(table.name,{keyPath:table.key});
@@ -204,7 +212,7 @@ test('actualiza una base F1.3 con sesión y cola pendientes y revierte una escri
       db.close();
       return {version: db.version, ops};
     },backup.name);
-    expect(persisted.version).toBe(20);
+    expect(persisted.version).toBe(30);
     expect(persisted.ops).toHaveLength(2);
     const original = backup.tables.find(t=>t.name==='outbox')!.rows[0] as {id:string};
     expect(persisted.ops.find(op=>op.kind==='start_session')).toEqual(original);

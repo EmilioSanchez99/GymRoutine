@@ -1,3 +1,4 @@
+import { syncTraining } from '../training/training-data';
 import { syncPlan } from './planning';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '../auth/database.types';
@@ -15,17 +16,22 @@ async function receive(db: AccountDatabase, seq: number, op: Operation) {
     const sid = sessionOf(op);
     const local = await db.outbox.get(op.id);
     const session = await db.sessions.get(sid);
+    const queued = await db.outbox.filter(item=>sessionOf(item)===sid).toArray();
+    const blocked = await db.meta.get('blocked-'+sid);
+    const independent = !blocked && op.kind!=='start_session' && op.kind!=='finish_session' && queued.length>0 &&
+      queued.every(item=>item.kind!=='start_session' && item.kind!=='finish_session' && item.entityId!==op.entityId);
+    const first = independent ? queued.find(item=>item.kind!=='start_session' && item.dependsOn===op.dependsOn) : undefined;
     if (local) {
       await db.outbox.delete(op.id);
       if (session && !session.lastOperationId) await db.sessions.update(sid,{lastOperationId:op.id});
-    } else if (await db.outbox.filter(item => sessionOf(item) === sid).count() || await db.meta.get('blocked-'+sid)) {
+    } else if ((queued.length || blocked) && !first) {
       await db.meta.put({key:'blocked-'+sid});
       await db.meta.put({key:'conflict-'+seq,conflict:op});
     } else if (op.kind === 'start_session') {
       await db.sessions.add({...op.payload.session,lastOperationId:op.id});
       await db.snapshots.bulkAdd(op.payload.exercises);
     } else {
-      if (!session || session.lastOperationId !== op.dependsOn) throw new Error('Falta la operación anterior');
+      if (!session || (!first && session.lastOperationId !== op.dependsOn)) throw new Error('Falta la operación anterior');
       const {set,removedId} = op.payload;
       if (set || removedId) {
         await db.drops.where('setId').equals(op.entityId).delete();
@@ -36,7 +42,10 @@ async function receive(db: AccountDatabase, seq: number, op: Operation) {
           await db.sets.put(row);
         } else await db.sets.delete(op.entityId);
       }
-      await db.sessions.put({...session,...op.payload.session,lastOperationId:op.id});
+      if(first && first.kind!=='start_session'){
+        // El servidor ya aceptó otra operación contra esta misma base, por lo que esta cadena local aún no tiene recibo.
+        await db.outbox.put({...first,dependsOn:op.id});
+      }else await db.sessions.put({...session,...op.payload.session,lastOperationId:op.id});
     }
     await db.meta.put({key:'sync',cursor:seq,confirmedAt:new Date().toISOString()});
   });
@@ -73,7 +82,13 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
     if (pending.size === before) break;
   }
   await pull();
-  try { await syncPlan(db,client,signal); }
-  catch(error){ if(typeof error==='object' && error && 'code' in error && error.code==='40001')return false; throw error; }
-  return pending.size === 0;
+  let planConfirmed = true;
+  try {
+    await syncPlan(db, client, signal);
+  } catch (error) {
+    if (typeof error !== 'object' || !error || !('code' in error) || error.code !== '40001') throw error;
+    planConfirmed = false;
+  }
+  const trainingConfirmed = await syncTraining(db, client, signal);
+  return trainingConfirmed && planConfirmed && pending.size === 0;
 }

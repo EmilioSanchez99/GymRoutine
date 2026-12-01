@@ -67,13 +67,13 @@
     </div></details
 ></ng-template>
 @if (mode() === 'calendario') {
-<app-month-plan />
+<app-month-plan #calendar />
 <section class="weekly">
   <h2>Esta semana</h2>
   <dl>
     @for (label of weekdays; track label; let index = $index) {
     <dt>{{ label }}</dt>
-    @for (slot of view.week; track slot.id) { @if (slot.weekday === index + 1) {
+    @for (slot of view.week; track slot.id) { @if (slot.weekday === index + 1 && calendar.visible(slot.activity)) {
     <dd>
       <span class="week-icon" [class.climbing]="slot.activity==='climbing'"
         ><ion-icon
@@ -98,7 +98,8 @@
     }
   </details>
 </section>
-<app-session-history />
+@if(calendar.visible("gym")){<app-session-history />}
+@if(store.moduleEnabled() && calendar.visible("climbing")){<a class="tile" routerLink="/entrenamientos" [queryParams]="{modulo:'escalada'}">Historial de escalada ›</a>}
 } @else if (mode() === 'inicio') {
 <section>
   <div class="between">
@@ -109,7 +110,7 @@
     @for(d of weekDates(); track d.key;let i=$index){
     <a
       routerLink="/calendario"
-      [class.today]="d.key===currentDate()"
+      [queryParams]="{fecha:d.key}" [class.today]="d.key===currentDate()"
       [attr.aria-label]="weekdays[i]+' '+d.number"
     >
       <small>{{ weekdays[i].slice(0,3) }}</small
@@ -118,7 +119,7 @@
           >@for(slot of view.week;track slot.id){@if(slot.weekday===i+1 && slot.activity!=='rest'){<i
             [class.climb]="slot.activity==='climbing'"
           ></i
-          >}}</span
+          >}}@if(store.moduleEnabled()){@if(hasClimb(d.key)){<i class="climb" aria-label="Escalada registrada"></i>}@if(hasGym(d.key)){<i aria-label="Gimnasio registrado"></i>}}</span
         ></b
       > </a
     >}
@@ -134,6 +135,7 @@
     ><b>{{weeklyPercent()}}%</b>
   </div>
   <progress aria-label="Progreso semanal" [value]="weeklyDone()" [max]="weeklyGoal() || 1"></progress>
+  <app-training-links place="weekly"/>
 </section>
 @if(view.active || nextDay();as next){
 <section>
@@ -153,6 +155,7 @@
   </div>
 </section>
 }
+<app-training-links place="inicio"/>
 <section>
   <div class="between">
     <h2>Tus rutinas</h2>
@@ -166,6 +169,13 @@
 @if(view.history[0];as last){
 <p>Última sesión · {{last.dayName}} · {{last.localDate}}</p>
 } } @else if (view.active; as active) {
+@if(view.activeSessions.length>1){
+  <section class="panel"><h2>Sesiones en curso</h2><p>Elige cuál continuar. Puedes finalizar la otra como incompleta conservando sus series.</p>
+    @for(session of view.activeSessions;track session.id){
+      <button (click)="store.selectSession(session.id)" [attr.aria-pressed]="active.id===session.id">{{ session.dayName }} · {{ session.startedAt | date:'short' }}</button>
+    }
+  </section>
+}
 <section class="active-session">
   <div class="session-actions">
     @if (closing() === active.id) {
@@ -187,7 +197,7 @@
   </header>
   <p>Sesión activa · {{ view.pending ? 'Pendiente de sincronizar' : store.syncState() }}</p>
   <p>{{ clock() }} · {{ completed() }} de {{ view.exercises.length }} ejercicios completados</p>
-  <app-rest-panel /><app-session-record [session]="active.id" />
+  <app-training-links place="active"/><app-rest-panel /><app-session-record [session]="active.id" />
   <progress
     aria-label="Ejercicios completados"
     [value]="completed()"
@@ -294,6 +304,7 @@
     [ngTemplateOutletContext]="{$implicit:day}"
   />}
 </section>
+<app-training-links place="entrenamientos"/>
 <section>
   <h2>Biblioteca de ejercicios</h2>
   <a class="tile" routerLink="/entrenamientos" [queryParams]="{vista:'biblioteca'}"

@@ -48,3 +48,9 @@ Cada cuenta edita sus filas de weekly_plan y routine_exercises. La transacción 
 exercise_photos relaciona los 23 ejercicios del catálogo con sus imágenes WebP. Las consultas requieren autenticación. La primera descarga completa guarda la colección en la base de la cuenta. Las imágenes se leen mediante una suscripción independiente de las escrituras de series.
 
 Los campos opcionales amrap, partner y pauses amplían las series existentes. partner identifica un ejercicio del mismo snapshot. Cada tramo de Rest-Pause conserva segundos de pausa y cantidad de trabajo con la carga base. La ausencia de estos campos conserva el significado de las series anteriores.
+
+## Actividades y medidas de F4
+
+Dexie v3 añade `training` a cada base de cuenta. Las versiones anteriores conservan sesiones, series, temporizadores, catálogos y escrituras pendientes. El tipo `module` usa el UUID del propietario y solo almacena la preferencia. Su ausencia equivale a desactivado. Cada sesión de escalada, entrada de recuperación y medición tiene un UUID independiente, fecha efectiva, propietario, versión, fecha de modificación y marca de borrado. Dos entradas en una fecha conservan sus identidades. Las mediciones guardan kg y cm. Los valores subjetivos ausentes y la grasa ausente se guardan como nulos.
+
+La migración `20261130000100_training_changes.sql` crea el diario remoto `training_changes` y el RPC `write_training`. La clave (propietario, secuencia) ordena los cambios. Las restricciones únicas por operación y por entidad/versión impiden duplicar recibos. Las tablas y los feeds de gimnasio conservan su formato.

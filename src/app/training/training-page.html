@@ -1,0 +1,318 @@
+<a
+  [routerLink]="
+    page() === 'escalada' || page() === 'registro' || page() === 'detalle'
+      ? '/entrenamientos'
+      : '/perfil'
+  "
+  >‹ Volver</a
+>
+<header>
+  <small class="eyebrow">{{
+    page() === "cuerpo" || page() === "medicion"
+      ? "Seguimiento personal"
+      : "Escalada y recuperación"
+  }}</small>
+  <h1>{{ page()==='detalle'&&row()?.data?.kind==='climb'?climbMode():titles[page()] }}</h1>
+  @if(subtitles[page()]){<p>{{subtitles[page()]}}</p>}
+</header>
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+@if (page() === "escalada") {
+  <div class="metrics">
+    <article>
+      <small>Esta semana</small
+      ><strong>{{ index.weekly().length }} sesiones</strong>
+    </article>
+    <article>
+      <small>Tiempo escalando</small><strong>{{ index.minutes() }} min</strong>
+    </article>
+  </div>
+  <a
+    class="cta amber"
+    routerLink="/entrenamientos"
+    [queryParams]="{ modulo: 'registro' }"
+    >＋ Registrar escalada</a
+  >
+  <section>
+    <h2>Sesiones</h2>
+    @for (r of index.climbs(); track r.id) {
+      <a
+        class="tile"
+        routerLink="/entrenamientos"
+        [queryParams]="{ modulo: 'detalle', registro: r.id }"
+        ><span class="symbol">△</span
+        ><span
+          ><b>{{ r.data.mode }}</b
+          ><small
+            >{{ dateLabel(r.data.date) }} · {{ r.data.minutes }} min ·
+            {{ r.data.intensity }}</small
+          ></span
+        >›</a
+      >
+    } @empty {
+      <p class="panel">Todavía no has registrado escalada.</p>
+    }
+  </section>
+} @else if (page() === "detalle") {
+  @if (row(); as r) {
+    @if (r.data.kind === "climb") {
+      <div class="metrics">
+        <article>
+          <small>Duración</small><strong>{{ r.data.minutes }} min</strong>
+        </article>
+        <article>
+          <small>RPE de sesión</small><strong>{{ r.data.rpe ?? "—" }}</strong>
+        </article>
+      </div>
+      <section class="panel">
+        <small class="eyebrow"
+          >{{ dateLabel(r.data.date) }} {{ r.data.time }}</small
+        >
+        <div class="between"><h2>Intensidad</h2><span class="intensity-pill">{{ r.data.intensity }}</span></div>
+        @if (r.data.fatigue !== null) {
+          <p>Fatiga percibida · {{ r.data.fatigue }}/10</p>
+        }
+        @if(r.data.zones.length){<p>Molestias · {{r.data.zones.join(" · ")}}</p>} @if(r.data.notes){<p>{{r.data.notes}}</p>}
+      </section>
+      <a
+        class="tile"
+        routerLink="/calendario"
+        [queryParams]="{ fecha: r.data.date }"
+        >Ver calendario ›</a
+      >
+      <a
+        class="tile"
+        routerLink="/entrenamientos"
+        [queryParams]="{ modulo: 'registro', registro: r.id }"
+        >Corregir sesión ›</a
+      >
+      @if (confirm()) {
+        <p>¿Eliminar esta sesión de escalada?</p>
+        <button (click)="save(true)" [disabled]="busy()">
+          Confirmar eliminación</button
+        ><button (click)="confirm.set(false)">Conservar</button>
+      } @else {
+        <button (click)="beginDelete()">Eliminar sesión</button>
+      }
+    }
+  } @else {
+    <p>Sesión no disponible.</p>
+  }
+} @else if (page() === "cuerpo") {
+  @if (index.bodies()[0]; as r) {
+    <article class="panel">
+      <small>Última medición · {{ dateLabel(r.data.date) }}</small
+      ><strong
+        >{{ num(index.displayWeight(r.data.kg)) }} {{ index.unit() }}</strong
+      >
+      <small>Peso corporal</small>
+      <div class="metrics body-values">
+        <div>
+          <small>IMC</small><b>{{ num(bmi(r.data.kg, r.data.cm)) }}</b>
+        </div>
+        <div>
+          <small>Grasa corporal</small
+          ><b>{{
+            r.data.fat === null ? "Sin datos" : num(r.data.fat) + " %"
+          }}</b>
+        </div>
+      </div>
+    </article>
+  }
+  <a class="cta" routerLink="/perfil" [queryParams]="{ modulo: 'medicion' }"
+    >＋ Nueva medición</a
+  >
+  @for (c of charts(); track c.title) {
+    @if (c.values.length) {
+      <app-progress-chart
+        [title]="c.title"
+        [unit]="c.unit"
+        [labels]="c.labels"
+        [values]="c.values"
+        [zeroBaseline]="false" type="line"
+      />
+    }
+  }
+  <section>
+    <h2>Historial</h2>
+    @for (r of index.bodies(); track r.id) {
+      <a
+        class="tile"
+        routerLink="/perfil"
+        [queryParams]="{ modulo: 'medicion', registro: r.id }"
+        >{{ dateLabel(r.data.date) }} ·
+        {{ num(index.displayWeight(r.data.kg)) }} {{ index.unit() }} ›</a
+      >
+    } @empty {
+      <p class="panel">Sin mediciones registradas.</p>
+    }
+  </section>
+} @else {
+  @if (!editable()) {
+    <p role="alert">El registro solicitado no está disponible.</p>
+  } @else if (ready()) {
+    <form
+      (input)="persistDraft()"
+      (change)="persistDraft()"
+      (submit)="$event.preventDefault(); save()"
+      class="training-form"
+    >
+      <div class="form-card">
+        <label
+          >Fecha<input type="date" name="date" required [(ngModel)]="date"
+        /></label>
+        @if (page() === "medicion") {
+          <label
+            >Peso ({{ unit }})<input
+              type="number"
+              step="any"
+              name="weight"
+              required
+              [(ngModel)]="weight" /></label
+          ><label
+            >Altura (cm)<input
+              type="number"
+              step="any"
+              name="height"
+              required
+              [(ngModel)]="height" /></label
+          ><label
+            >Grasa corporal (%) · opcional<input
+              type="number"
+              step="any"
+              min="0"
+              max="100"
+              name="fat"
+              [(ngModel)]="fat"
+          /></label>
+        } @else {
+          @if (page() === "registro") {
+            <details><summary>Hora opcional{{time?' · '+time:''}}</summary><label>Hora<input type="time" name="time" [(ngModel)]="time"></label></details>
+            <fieldset>
+              <legend>Modalidad</legend>
+              @for (m of modes; track m) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="mode === m"
+                  (click)="mode = m; persistDraft()"
+                >
+                  {{ m }}
+                </button>
+              }
+            </fieldset>
+            <label
+              >Duración (minutos)<input
+                type="number"
+                min="1"
+                max="1440"
+                step="1"
+                required
+                name="minutes"
+                [(ngModel)]="minutes"
+            /></label>
+            <fieldset>
+              <legend>Intensidad</legend>
+              @for (l of levels; track l) {
+                <button
+                  type="button"
+                  [attr.aria-pressed]="intensity === l"
+                  (click)="intensity = l; persistDraft()"
+                >
+                  {{ l }}
+                </button>
+              }
+            </fieldset>
+          }
+        }
+      </div>
+      @if (page() !== "medicion") {
+        <div class="form-card">
+          <h2>
+            {{
+              page() === "registro"
+                ? "Esfuerzo y sensaciones"
+                : "¿Cómo te encuentras?"
+            }}
+          </h2>
+          @for (k of scores(); track k) {
+            <fieldset>
+              <legend>{{ scoreNames[k] }}</legend>
+              @if (this[k] === null) {
+                <input type="range" disabled [attr.aria-label]="scoreNames[k]+' sin indicar'" [min]="k==='rpe'?1:0" max="10" [value]="k==='rpe'?1:0">
+                <button
+                  type="button"
+                  (click)="this[k] = k === 'rpe' ? 1 : 0; persistDraft()"
+                >
+                  Indicar {{ scoreNames[k].toLowerCase() }}
+                </button>
+              } @else {
+                <label
+                  >{{ this[k] }}/10<input
+                    type="range"
+                    [attr.aria-label]="scoreNames[k]"
+                    [min]="k === 'rpe' ? 1 : 0"
+                    max="10"
+                    [name]="k"
+                    [(ngModel)]="this[k]" /></label
+                ><button type="button" (click)="this[k] = null; persistDraft()">
+                  Quitar valoración
+                </button>
+              }
+            </fieldset>
+          }
+          <fieldset>
+            <legend>Zonas con molestias o fatiga</legend>
+            @for (z of areas; track z) {
+              <button
+                type="button"
+                [attr.aria-pressed]="zones.includes(z)"
+                (click)="zone(z); persistDraft()"
+              >
+                {{ z }}
+              </button>
+            }
+          </fieldset>
+          <label
+            >Observaciones · opcional<textarea
+              maxlength="2000"
+              name="notes"
+              [(ngModel)]="notes"
+            ></textarea>
+          </label>
+        </div>
+      }
+      <button
+        class="cta"
+        [class.amber]="page() === 'registro'"
+        [disabled]="busy()"
+      >
+        {{
+          page() === "registro"
+            ? "Guardar sesión"
+            : page() === "medicion"
+              ? "Guardar medición"
+              : "Guardar sensaciones"
+        }}
+      </button>
+      <small role="status">{{draftState()}}</small>
+    </form>
+  }
+  @if (page() === "recuperacion") {
+    <section>
+      <h2>Historial de sensaciones</h2>
+      @for (r of index.recoveries(); track r.id) {
+        <article>
+          <b>{{ dateLabel(r.data.date) }}</b>
+          <p>
+            Fatiga {{ r.data.fatigue ?? "—" }} · Recuperación
+            {{ r.data.recovery ?? "—" }}
+          </p>
+          <small>{{ r.data.zones.join(" · ") }} {{ r.data.notes }}</small>
+        </article>
+      } @empty {
+        <p>Sin sensaciones registradas.</p>
+      }
+    </section>
+  }
+}

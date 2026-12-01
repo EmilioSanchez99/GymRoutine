@@ -1,3 +1,4 @@
+import {TrainingProgress} from '../training/training-progress';
 import { SessionDetail } from '../workouts/session-detail';
 import { number, formatLabel } from './format';
 import { localDay } from '../workouts/month-plan';
@@ -25,7 +26,7 @@ import { muscleGroups } from './muscles';
 
 @Component({
   selector: 'app-progress',
-  imports: [ProgressChart, IonIcon, SessionDetail],
+  imports: [TrainingProgress,ProgressChart, IonIcon, SessionDetail],
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.scss',
 })
@@ -37,6 +38,10 @@ export class ProgressPage {
     duration: timeOutline,
   };
   private routine = inject(RoutineStore);
+  protected enabled=this.routine.moduleEnabled;
+  protected scope=signal('Resumen');
+  protected scopes=['Resumen','Gimnasio','Escalada'];
+  protected setScope(value:string){this.scope.set(value);if(value!=='Gimnasio'&&this.id())this.choose('');}
   protected routineError = this.routine.error;
   protected store = inject(ProgressStore);
   protected data = this.store.data;

@@ -1,0 +1,264 @@
+:host,
+.training-form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.training-form {
+  background: var(--surface);
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.training-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-weight: 650;
+  margin-bottom: 6px;
+}
+fieldset button {
+  margin: 2px;
+  border-radius: 14px;
+}
+fieldset button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--climb) 18%, var(--surface));
+  color: var(--climb);
+  border-color: var(--climb);
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+article,
+.metrics article {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface);
+}
+strong {
+  display: block;
+  font-size: 26px;
+}
+.amber {
+  background: var(--climb-button);
+  color: #201509;
+}
+.symbol {
+  color: var(--climb);
+  font-size: 22px;
+}
+.tile {
+  margin-block: 8px;
+}
+.tile small {
+  display: block;
+}
+.panel p {
+  margin-block: 8px;
+}
+input,
+textarea {
+  width: 100%;
+}
+input[type="range"] {
+  accent-color: var(--climb);
+}
+a {
+  color: inherit;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+}
+.bar-row i {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--ion-color-primary);
+  margin-block: 3px;
+}
+.bar-row .climb-bar {
+  background: var(--climb);
+}
+.training-form input,
+.training-form textarea {
+  font-size: 16px;
+}
+.training-form input[type="range"] {
+  min-height: 44px;
+}
+.metrics small {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.training-form {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.form-card {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.form-card h2 {
+  margin: 0;
+}
+.form-card input:not([type="range"]),
+textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 10px 12px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: inherit;
+  background: var(--ion-background-color);
+}
+.form-card textarea {
+  min-height: 80px;
+}
+article {
+  border: 1px solid var(--border);
+}
+.symbol {
+  font-size: 1rem;
+}
+.amber {
+  background: var(--climb-button) !important;
+  color: #23170b !important;
+}
+.training-form fieldset button {
+  min-height: 44px;
+}
+
+:host:empty {
+  display: none;
+}
+.week-total,
+.between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.week-total {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.week-total b,
+.climb-hero .eyebrow,
+.metrics .tile:first-child ion-icon {
+  color: var(--climb);
+}
+.climb-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(
+    125deg,
+    var(--surface) 45%,
+    color-mix(in srgb, var(--climb) 12%, var(--surface))
+  );
+}
+.climb-hero h2 {
+  font-size: 24px;
+  margin: 4px 0;
+}
+.climb-hero .art {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  font-size: 70px;
+  color: var(--climb);
+  opacity: 0.15;
+}
+.secondary {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: var(--raised);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.metrics .tile {
+  gap: 8px;
+  padding: 12px;
+}
+.metrics .tile ion-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+.settings .tile {
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.week-total ion-icon {
+  vertical-align: middle;
+}
+
+.plot {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  height: 100px;
+  margin-top: 16px;
+  background: repeating-linear-gradient(
+    to top,
+    var(--border) 0 1px,
+    transparent 1px 33%
+  );
+}
+.column {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  justify-content: center;
+}
+.column > div {
+  display: flex;
+  align-items: end;
+  gap: 1px;
+  height: 100%;
+}
+.column i {
+  display: block;
+  width: clamp(2px, 2vw, 14px);
+  max-width: 100%;
+  background: var(--ion-color-primary);
+  border-radius: 5px 5px 0 0;
+}
+.column .climb-bar {
+  background: var(--climb);
+}
+.plot {
+  overflow: hidden;
+}
+.metrics strong {
+  font-size: clamp(18px, 5vw, 26px);
+}
+
+.body-values{margin-top:16px}.body-values>div{background:var(--raised);border-radius:12px;padding:12px}.body-values b{font-size:20px}
+
+.intensity-pill{border-radius:99px;padding:4px 10px;color:var(--climb);background:color-mix(in srgb,var(--climb) 12%,var(--surface))}

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "ng serve",
-    "build": "ng build",
+    "build": "node scripts/build.mjs",
     "lint": "eslint src",
     "typecheck": "ngc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "test": "ng test --watch=false",

@@ -1,5 +1,6 @@
 /* F3.5 · Tokens del prototipo aprobado */
 :root {
+  --climb: #f3bb69; --climb-button: #edb460;
   --raised: #252a30;
   --surface: #191c21;
   --border: #30353d;
@@ -23,10 +24,12 @@
   --danger: #a52c35;
 }
 :root[data-theme='light'] {
+  --climb: #815111;
   @include day-mode;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
+    --climb: #815111;
     @include day-mode;
   }
 }
@@ -802,4 +805,14 @@ app-session-history button em.ok {
   ion-app :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
     font-size: max(16px, 1rem);
   }
+}
+
+#boot-recovery:not([hidden]) {
+  position: fixed;
+  z-index: 10000;
+  inset: auto max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  max-width: 430px;
+  margin-inline: auto;
+  padding: 18px;
+  background: var(--surface, #191c21);
 }

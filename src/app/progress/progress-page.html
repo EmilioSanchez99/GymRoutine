@@ -7,6 +7,8 @@
       <button [attr.aria-pressed]="days() === p[0]" (click)="days.set(p[0])">{{ p[1] }}</button>
     }
   </div>
+  @if(enabled()){<div class="periods" aria-label="Actividad">@for(s of scopes;track s){<button [attr.aria-pressed]="(id()?'Gimnasio':scope())===s" (click)="setScope(s)">{{s}}</button>}</div>}
+  @if(enabled()&&!id()&&scope()!=='Gimnasio'){<app-training-progress [days]="days()" [scope]="scope()"/>}@else{
   <button class="pick" (click)="picker.showModal()">
     <ion-icon [icon]="metricIcons.sessions" />{{ id() ? name() : "Todos los ejercicios" }} <span>⌄</span>
   </button>
@@ -226,6 +228,7 @@
       }
     }
   </details>
+  }
 } @else {
   <p role="status">Leyendo el historial local…</p>
 }
