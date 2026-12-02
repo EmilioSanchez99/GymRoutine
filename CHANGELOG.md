@@ -2,6 +2,8 @@
 
 ## 1.0.0
 
+Fecha de lanzamiento: 2026-12-02
+
 - Entrenamientos personalizados: registra series, cargas, repeticiones y técnicas como Drop-Sets y Rest-Pause.
 - Biblioteca de ejercicios: consulta fotografías, técnica y músculos trabajados.
 - Temporizador de descanso: controla las pausas entre series desde la sesión activa.
