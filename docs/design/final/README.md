@@ -15,7 +15,7 @@ Cada imagen muestra una ventana de 402 × 874 píxeles CSS. Los recorridos usan 
 | Perfil | [Mockup](../mockups/profile.png) | [Oscuro](chromium-dark-402/profile.png) · [Claro](chromium-light-402/profile.png) | [Oscuro](webkit-dark-402/profile.png) · [Claro](webkit-light-402/profile.png) | Estado de sincronización del dispositivo y ajustes por grupos. |
 | Entrenamiento activo | [Mockup](../mockups/active.png) | [Oscuro](chromium-dark-402/active.png) · [Claro](chromium-light-402/active.png) | [Oscuro](webkit-dark-402/active.png) · [Claro](webkit-light-402/active.png) | Serie abierta, datos de carga y confirmación accesibles, opciones avanzadas y finalización. |
 
-Las carpetas con sufijos `light-360` y `dark-430` contienen los mismos recorridos a esos anchos. El número de ejercicios, las fotografías, las fechas, las duraciones y los estados dependen del catálogo y la sesión. La barra de estado del sistema y el aviso del prototipo pertenecen a las referencias.
+La galería conserva las capturas a 402 px. Playwright sigue comprobando también 360 y 430 px y puede regenerar esas capturas. El número de ejercicios, las fotografías, las fechas, las duraciones y los estados dependen del catálogo y la sesión. La barra de estado del sistema y el aviso del prototipo pertenecen a las referencias.
 
 ## Reproducir en Windows
 
