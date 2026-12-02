@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { IonIcon } from '@ionic/angular';
 import {
   refreshOutline,
@@ -10,7 +11,7 @@ import { Updates } from './updates';
 
 @Component({
   selector: 'app-updates',
-  imports: [IonIcon, RouterLink],
+  imports: [DatePipe, IonIcon, NgTemplateOutlet, RouterLink],
   template: ` @if (
     profile() ||
     (updates.ready() && updates.showNotice()) ||
@@ -54,11 +55,7 @@ import { Updates } from './updates';
           >
         } @else {
           @if (target.release.notes.length) {
-            <ul>
-              @for (note of target.release.notes; track note) {
-                <li>{{ note }}</li>
-              }
-            </ul>
+            <ng-container *ngTemplateOutlet="releaseNotes; context: { $implicit: target.release.notes }" />
           }
           <p>Tus registros guardados permanecen en este dispositivo.</p>
           @if (profile()) {
@@ -86,13 +83,12 @@ import { Updates } from './updates';
           }}
         </p>
         @if (updates.installed; as build) {
+          @if (build.releaseDate) {
+            <small>Lanzamiento · {{ build.releaseDate | date:'dd/MM/yyyy':'UTC' }}</small>
+          }
           <details>
             <summary>Novedades de la versión</summary>
-            <ul>
-              @for (note of build.notes; track note) {
-                <li>{{ note }}</li>
-              }
-            </ul>
+            <ng-container *ngTemplateOutlet="releaseNotes; context: { $implicit: build.notes }" />
           </details>
         }
         @if (updates.completed()) {
@@ -118,7 +114,28 @@ import { Updates } from './updates';
         <p role="status">{{ updates.message() }}</p>
       }
     </section>
-  }`,
+  }
+  <ng-template #releaseNotes let-notes>
+    <ng-template #items let-selection>
+      <ul class="release-notes">
+        @for (note of selection; track $index) {
+          <li>
+            <ion-icon [icon]="check" aria-hidden="true" />
+            <div><strong>{{ noteTitle(note) }}</strong>
+              @if (noteDescription(note); as description) { <small>{{ description }}</small> }
+            </div>
+          </li>
+        }
+      </ul>
+    </ng-template>
+    <ng-container *ngTemplateOutlet="items; context: { $implicit: notes.slice(0, 3) }" />
+    @if (notes.length > 3) {
+      <details>
+        <summary>Ver todas las novedades</summary>
+        <ng-container *ngTemplateOutlet="items; context: { $implicit: notes.slice(3) }" />
+      </details>
+    }
+  </ng-template>`,
   styles: `
     :host:empty {
       display: none;
@@ -155,9 +172,11 @@ import { Updates } from './updates';
     .update-card p {
       color: var(--muted);
     }
-    .update-card li + li {
-      margin-top: 5px;
-    }
+    .release-notes { list-style: none; padding: 0; }
+    .release-notes li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); }
+    .release-notes ion-icon { flex: none; color: var(--ion-color-primary); margin-top: 2px; }
+    .release-notes strong, .release-notes small { display: block; overflow-wrap: anywhere; }
+    .release-notes small { margin-top: 2px; line-height: 1.4; }
     .update-card a,
     .update-card summary {
       min-height: 44px;
@@ -175,6 +194,14 @@ import { Updates } from './updates';
   `,
 })
 export class UpdatePanel {
+  noteTitle(note: string) {
+    const separator = note.indexOf(': ');
+    return separator < 0 ? note : note.slice(0, separator);
+  }
+  noteDescription(note: string) {
+    const separator = note.indexOf(': ');
+    return separator < 0 ? '' : note.slice(separator + 2);
+  }
   readonly updates = inject(Updates);
   readonly profile = input(false);
   readonly editing = input(false);

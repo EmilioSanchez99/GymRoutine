@@ -137,6 +137,13 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 
 **Salida verificable:** dos dispositivos convergen con la misma cantidad y contenido de series tras resolver conflictos. Se restaura el historial confirmado en un dispositivo vacío. Una actualización durante una sesión se aplaza. Pruebas físicas en ambos sistemas, RLS y regresión completa documentadas. Revisar los 25 criterios de §40, incluidos 1–2, 22–25. El despliegue requiere autorización expresa.
 
+## Lanzamiento 1.0.0
+
+- [x] Preparar la versión y sus notas en la rama de lanzamiento.
+- [ ] Confirmar CI de la revisión final y autorizar su promoción a producción.
+- [ ] Comprobar la actualización real de la PWA instalada y el historial antes y después en iPhone y Android.
+- [ ] Verificar recuperación por correo, sincronización entre instalaciones y arranque offline en producción.
+
 ## F6 · Opcional, fuera de la entrega inicial
 
 Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Prioridad P2. §§26–27, 38.

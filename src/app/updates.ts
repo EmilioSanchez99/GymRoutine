@@ -6,6 +6,7 @@ import { Auth } from './auth/auth';
 interface Release {
   version: string;
   notes: string[];
+  releaseDate?: string;
   bundle?: string;
 }
 declare const GYM_RELEASE: Release;
@@ -64,6 +65,7 @@ export class Updates {
           release: {
             version: meta?.version ?? '',
             bundle: meta?.bundle,
+            releaseDate: meta?.releaseDate,
             notes: Array.isArray(meta?.notes) ? meta.notes : [],
           },
         });
