@@ -119,7 +119,7 @@
           >@for(slot of view.week;track slot.id){@if(slot.weekday===i+1 && slot.activity!=='rest'){<i
             [class.climb]="slot.activity==='climbing'"
           ></i
-          >}}@if(store.moduleEnabled()){@if(hasClimb(d.key)){<i class="climb" aria-label="Escalada registrada"></i>}@if(hasGym(d.key)){<i aria-label="Gimnasio registrado"></i>}}</span
+          >}}@if(store.moduleEnabled() && hasClimb(d.key)){<i class="climb" aria-label="Escalada registrada"></i>}@if(hasGym(d.key)){<i aria-label="Gimnasio registrado"></i>}</span
         ></b
       > </a
     >}

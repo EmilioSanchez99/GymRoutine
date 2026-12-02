@@ -118,7 +118,7 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   await page.locator('app-routine-panel select').first().selectOption('2');
   const session=page.locator('app-session-history button').filter({hasText:/Empuje/i}).first();
   await session.click();
-  await expect(page.getByText(/15 kg × 6 reps/)).toBeVisible();
+  await expect(page.getByRole('row',{name:/15 kg 6 Completada/})).toBeVisible();
   await page.context().setOffline(true);
   await page.locator('app-session-history article a').nth(1).click();
   await expect(page.getByRole('heading',{name:'Prensa de piernas',exact:true})).toBeVisible();

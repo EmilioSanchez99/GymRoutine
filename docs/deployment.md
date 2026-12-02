@@ -1,5 +1,19 @@
 # Preparación de entornos y entrega
 
+## Promoción de GymRoutine 1.0.0
+
+1. Revisar la rama `release/1.0.0` y la evidencia del [ensayo HTTPS](design/reviews/release-1.0.0/README.md). En el día efectivo de publicación, añadir `Fecha de lanzamiento: AAAA-MM-DD` bajo `## 1.0.0` en CHANGELOG.md, compilar y comprobar `ngsw.json → appData`. El build toma la versión de package.json e incorpora las notas y la fecha al cliente y al manifiesto.
+2. Con autorización, registrar los cambios con `git commit -m "chore(release): prepara GymRoutine 1.0.0"`, publicar la rama y abrir una PR a `develop`. Tras su CI, abrir la PR de `develop` a `main` y esperar su CI. Confirmar en Pages el disparador de producción y el aislamiento de previews antes de autorizar el merge a `main`.
+3. En Cloudflare Pages, comprobar que el despliegue de producción corresponde al commit aprobado. Si el disparador está desactivado, lanzar el build de ese commit desde el proyecto. El comando, la carpeta de salida y las variables públicas de Supabase siguen la configuración de producción indicada abajo.
+4. Consultar `/ngsw.json` en la URL pública. Verificar `appData.version`, fecha y notas. En una instalación con 0.1.0, abrir Perfil y buscar actualizaciones. Posponer durante una sesión, finalizarla y actualizar explícitamente. Comprobar 1.0.0 en Perfil, la sesión de autenticación, calendario, historial y sincronización. En el iPhone del propietario, confirmar que sigue visible el entrenamiento del 30/11/2026.
+5. Si falla la prueba de humo, detener la promoción y seguir el procedimiento de rollback de frontend de esta guía. Tras verificar la publicación, crear el tag `v1.0.0` sobre el commit de producción y publicarlo con autorización.
+
+## Producción desde el 2 de diciembre de 2026
+
+El propietario confirmó el primer despliegue en [GymRoutine](https://gymroutine.pages.dev), la activación por invitación y la instalación desde Safari en iPhone. Pages usa el proyecto `gymroutine`, rama de producción `main`, preset Angular, raíz del repositorio, Node 24.22.0, `SKIP_DEPENDENCY_INSTALL=true`, comando `npm install -g npm@12.2.3 && npm ci && npm run build` y salida `dist/gymroutine/browser`. Comprobar en el panel el disparador automático efectivo y las restricciones o el backend independiente de previews antes de publicar otra rama.
+
+Supabase Cloud opera en Irlanda con plan Free y once migraciones comprobadas. El propietario verificó la entrega por Gmail SMTP dedicado en puerto 465. Las plantillas personalizadas activas en Cloud prevalecen sobre los ejemplos locales de esta guía. Conservar su HTML al mantener Auth. Pendientes de ensayo en producción: recuperación con código, Android, arranque offline, convergencia entre dispositivos, actualización con actividad pendiente y revisión de aislamiento, cabeceras y cuotas efectivas. Los ensayos locales de F5 constan en [testing](testing.md).
+
 ## Desarrollo local previsto
 
 Tras F1.1, desde la raíz ejecutar `npm ci` con el lockfile y versión Node fijada. Para el backend, iniciar el motor de contenedores y ejecutar la CLI local mediante `npx --no-install supabase start`. Consultar el estado local y configurar URL y clave publicable. En una base local desechable, `supabase db reset` mediante esa CLI aplica migraciones y seed desde cero y elimina datos previos. Para conservar datos, aplicar solo migraciones pendientes. La plantilla debe provisionarse una sola vez por cuenta. Ejecutar el script de desarrollo que se incorpore en F1 y probar SW con el build de producción.

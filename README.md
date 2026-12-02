@@ -1,5 +1,7 @@
 # GymRoutine
 
+La [PWA de producción](https://gymroutine.pages.dev) utiliza acceso privado por invitación. Las notas del próximo lanzamiento se preparan en [CHANGELOG.md](CHANGELOG.md) y el procedimiento de promoción está en la [guía de despliegue](docs/deployment.md).
+
 PWA privada en español para cuatro personas que combinan gimnasio y escalada. El objetivo principal es poder registrar una serie en el gimnasio, cerrar el móvil y recuperar el entrenamiento incluso sin cobertura.
 
 Las cinco secciones requieren una cuenta privada. Perfil permite editar nombre, objetivos y unidad de peso. El acceso, la recuperación y el guardado de perfil utilizan Supabase local.

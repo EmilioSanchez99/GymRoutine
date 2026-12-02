@@ -131,11 +131,18 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 
 **Integración en develop.** La PR #12 se integró en `368a4f2`. GitHub Actions completó correctamente la [verificación de la PR](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700800703) y la [verificación del push](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700783034) para `6f4aab6`.
 
-**Antes de publicar**, confirmar el saldo gratuito disponible, validar el remitente SMTP con una recuperación real y acordar con el propietario si la instalación productiva empieza vacía o conserva historial. Registrar las comprobaciones físicas de accesibilidad y temporizador pendientes en [testing](docs/testing.md).
+**Producción (2 de diciembre de 2026).** El propietario confirmó el primer despliegue, la entrega de la invitación, la activación de la cuenta y la instalación en iPhone. Las once migraciones coinciden con el entorno local. Pendientes en el origen público: recuperación por correo, sincronización entre instalaciones, relanzamiento offline, actualización con sesión activa, Android y accesibilidad física. La importación selectiva se ejecutó en una transacción y se repitió sin duplicados. Se contrastó el contenido remoto. Queda la comprobación en la PWA del propietario. [Configuración y controles de producción](docs/deployment.md)
 
 [Evidencia y matriz §40](docs/testing.md) · [Estados de actualización](docs/design/reviews/f5/README.md) · [Operación y rollback](docs/deployment.md)
 
 **Salida verificable:** dos dispositivos convergen con la misma cantidad y contenido de series tras resolver conflictos. Se restaura el historial confirmado en un dispositivo vacío. Una actualización durante una sesión se aplaza. Pruebas físicas en ambos sistemas, RLS y regresión completa documentadas. Revisar los 25 criterios de §40, incluidos 1–2, 22–25. El despliegue requiere autorización expresa.
+
+## Lanzamiento 1.0.0
+
+- [x] Preparar la versión y sus notas en la rama de lanzamiento.
+- [ ] Confirmar CI de la revisión final y autorizar su promoción a producción.
+- [ ] Comprobar la actualización real de la PWA instalada y el historial antes y después en iPhone y Android.
+- [ ] Verificar recuperación por correo, sincronización entre instalaciones y arranque offline en producción.
 
 ## F6 · Opcional, fuera de la entrega inicial
 

@@ -15,6 +15,7 @@ if (!current)
   throw Error(
     'Añade las novedades de la versión de package.json a CHANGELOG.md.',
   );
+const releaseDate = current.match(/^Fecha de lanzamiento: (\d{4}-\d{2}-\d{2})$/m)?.[1];
 const notes = current
   .split(/\r?\n/)
   .filter((line) => line.startsWith('- '))
@@ -27,7 +28,7 @@ const release = qa
       version: version + (version.includes('+')?'.':'+') + 'ensayo.2',
       notes: ['Verificación de actualización entre builds de prueba.'],
     }
-  : { version, notes };
+  : { version, notes, ...(releaseDate ? { releaseDate } : {}) };
 const out = process.argv[2] || 'dist/gymroutine';
 const cli = resolve(
   createRequire(import.meta.url).resolve('@angular/cli/package.json'),

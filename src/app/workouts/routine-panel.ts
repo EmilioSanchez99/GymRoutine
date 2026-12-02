@@ -1,6 +1,7 @@
 import { TrainingLinks } from "../training/training-links";
 import { IonIcon } from '@ionic/angular';
 import { SessionRecord } from '../progress/session-record';
+import { ProgressStore } from '../progress/progress-store';
 import { RestPanel } from './rest-panel';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { MonthPlan, weekdays, localDay } from './month-plan';
@@ -49,6 +50,15 @@ export function prescription(entry: PlannedExercise): string {
 export class RoutinePanel {
   readonly mode = input.required<'inicio' | 'entrenamientos' | 'calendario'>();
   protected readonly store = inject(RoutineStore);
+  private readonly progress = inject(ProgressStore);
+  private readonly performedGym = computed(() => {
+    const recorded = new Set(this.progress.data()?.samples
+      .filter(({ row }) => row.completedAt)
+      .map(({ session }) => session.id));
+    return this.store.view()?.history.filter(session =>
+      session.status === 'completed' ||
+      (session.status === 'incomplete' && recorded.has(session.id))) ?? [];
+  });
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).queryParamMap);
   protected readonly libraryOpen = computed(() => this.params()?.get('vista') === 'biblioteca');
@@ -69,13 +79,9 @@ export class RoutinePanel {
   protected hasGym(date:string){return this.store.view()?.history.some(r=>r.localDate===date&&r.status!=='cancelled');}
   protected weeklyDone() {
     const week = this.weekDates();
-    return (
-      this.store
-        .view()
-        ?.history.filter(
-          (s) => s.status === 'completed' && s.localDate >= week[0].key && s.localDate <= week[6].key,
-        ).length ?? 0
-    );
+    return this.performedGym().filter(
+      session => session.localDate >= week[0].key && session.localDate <= week[6].key,
+    ).length;
   }
   protected weeklyGoal() {
     return this.store.view()?.week.filter((s) => s.activity === 'gym').length ?? 0;
@@ -135,7 +141,7 @@ export class RoutinePanel {
   protected readonly nextDay = computed(() => {
     const v = this.store.view();
     if (!v?.days.length) return;
-    const last = v.history.find((s) => s.status === 'completed');
+    const last = this.performedGym().find(session => v.days.some(day => day.id === session.dayId));
     return v.days[(v.days.findIndex((d) => d.id === last?.dayId) + 1) % v.days.length];
   });
   protected readonly format = prescription;
