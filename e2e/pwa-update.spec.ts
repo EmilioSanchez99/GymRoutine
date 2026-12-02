@@ -20,7 +20,9 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   test.setTimeout(200000);
   const directory = mkdtempSync(join(tmpdir(), 'gymroutine-https-'));
   const next = '.local/update-next-' + browserName;
-  const roots = [process.env.GYMROUTINE_QA_BUILD || 'dist/gymroutine/browser', next + '/browser'];
+  const baseline = process.env.GYMROUTINE_RELEASE_BASELINE;
+  const current = process.env.GYMROUTINE_QA_BUILD || 'dist/gymroutine/browser';
+  const roots = baseline ? [baseline, current] : [current, next + '/browser'];
   const cert = join(directory, 'cert.pem'),
     key = join(directory, 'key.pem');
   const openssl =
@@ -48,7 +50,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     ],
     { stdio: 'ignore' },
   );
-  execFileSync(process.execPath, ['scripts/build.mjs', next, '--qa-next'], {
+  if (!baseline) execFileSync(process.execPath, ['scripts/build.mjs', next, '--qa-next'], {
     stdio: 'pipe',
   });
   let version = 0,
@@ -58,6 +60,11 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   const manifest = roots.map((root) =>
     JSON.parse(readFileSync(join(root, 'ngsw.json'), 'utf8')),
   );
+  const [previous, target] = manifest.map(m => m.appData);
+  if (baseline) {
+    expect(previous.version).toBe('0.1.0');
+    expect(target.version).toBe('1.0.0');
+  }
   const server = createServer(
     { cert: readFileSync(cert), key: readFileSync(key) },
     (req, res) => {
@@ -170,7 +177,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   p.on('pageerror', (err) => console.error(err.name));
   p.setDefaultTimeout(18000);
   async function shot(name: string) {
-    const folder = 'docs/design/reviews/f5/' + browserName;
+    const folder = (baseline ? 'docs/design/reviews/release-1.0.0/' : 'docs/design/reviews/f5/') + browserName;
     mkdirSync(folder, { recursive: true });
     for (const theme of ['light', 'dark'] as const) {
       await p.emulateMedia({ colorScheme: theme });
@@ -218,7 +225,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     const other = await context.newPage();
     await other.goto('/perfil');
     await other
-      .getByText('Versión instalada · 0.1.0', { exact: true })
+      .getByText('Versión instalada · ' + previous.version, { exact: true }).first()
       .waitFor();
     await p.bringToFront();
     holdGym = true;
@@ -249,6 +256,8 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     ).toBeVisible();
     await p.getByRole('link', { name: 'Perfil', exact: true }).click();
     await p.getByText('Nueva versión disponible', { exact: true }).waitFor();
+    await expect(p.getByText('Versión ' + target.version, { exact: true }).first()).toBeVisible();
+    await expect(p.getByText(target.notes[0], { exact: true }).first()).toBeVisible();
     await shot('disponible');
     await p.getByRole('button', { name: 'Más tarde' }).click();
     await p.getByRole('link', { name: 'Inicio', exact: true }).click();
@@ -318,11 +327,27 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     await shot('completada');
     expect(await prefs()).toEqual(previousPrefs);
     await expect(
-      other.getByText('Versión instalada · 0.1.0', { exact: true }),
+      other.getByText('Versión instalada · ' + previous.version, { exact: true }).first(),
     ).toBeVisible();
     expect(await durable()).toEqual(before);
-    await expect(p.getByText(/Versión instalada · .*ensayo/)).toBeVisible();
+    await expect(p.getByText('Versión instalada · ' + target.version, { exact: true }).first()).toBeVisible();
     await p.getByRole('button', { name: 'Entendido' }).click();
+    if (baseline) {
+      await p.getByText('Novedades de la versión', { exact: true }).click();
+      await expect(p.getByText('Entrenamientos personalizados', { exact: true })).toBeVisible();
+      await shot('perfil');
+      await p.getByText('Ver todas las novedades', { exact: true }).click();
+      await expect(p.getByText('Diseño móvil', { exact: true })).toBeVisible();
+      const reopened = await context.newPage();
+      try {
+        await reopened.goto('/perfil');
+        await expect(reopened.getByText('Versión instalada · ' + target.version, { exact: true })).toBeVisible();
+        await reopened.getByRole('button', { name: 'Buscar actualizaciones' }).click();
+        await expect(reopened.getByText('Tienes la última versión disponible.')).toBeVisible();
+      } finally {
+        await reopened.close();
+      }
+    }
     await context.setOffline(true);
     await p.getByRole('button', { name: 'Buscar actualizaciones' }).click();
     await p.getByText(/Sin conexión. Puedes seguir/).waitFor();
@@ -341,7 +366,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     await p.getByRole('button', { name: 'Buscar actualizaciones' }).click();
     await p.getByRole('button', { name: 'Actualizar ahora' }).click();
     await p.getByText('¡Estás al día!', { exact: true }).waitFor();
-    await expect(p.getByText(/Versión instalada · .*ensayo/)).toHaveCount(0);
+    await expect(p.getByText('Versión instalada · ' + target.version, { exact: true })).toHaveCount(0);
     expect(await durable()).toEqual(before);
     holdGym = false;
     await p.goto('/calendario');

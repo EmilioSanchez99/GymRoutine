@@ -61,6 +61,12 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   await page.getByText('Detalles de series',{exact:true}).click();
   await expect(page.getByText(/Volumen externo: 845 kg/)).toBeVisible();
   await expect(page.getByRole('row',{name:/Descarga 1.*40 kg 8 Completada/})).toBeVisible();
+  await expect(page.locator('.month-grid').getByRole('button', {
+    name: new RegExp('^' + new Date().toLocaleDateString('es-ES') + ' · .* · 1 sesiones registradas$'),
+  })).toBeVisible();
+  await page.getByRole('link', {name:'Inicio', exact:true}).click();
+  await expect(page.getByRole('progressbar', {name:'Progreso semanal'})).toHaveAttribute('value', '1');
+  await expect(page.locator('.hero h2')).not.toHaveText('Empuje + cuádriceps');
   await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   exercise = await openExercise(page,'Extensión de cuádriceps');

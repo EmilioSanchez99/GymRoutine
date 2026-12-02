@@ -1,5 +1,21 @@
 # Historial de versiones
 
+## 1.0.0
+
+- Entrenamientos personalizados: registra series, cargas, repeticiones y técnicas como Drop-Sets y Rest-Pause.
+- Biblioteca de ejercicios: consulta fotografías, técnica y músculos trabajados.
+- Temporizador de descanso: controla las pausas entre series desde la sesión activa.
+- Calendario y planificación: organiza tu semana y abre tus sesiones anteriores.
+- Historial rediseñado: consulta ejercicios, cargas y descargas en tablas agrupadas por serie.
+- Progreso y récords: consulta la evolución de cargas, el volumen y la participación muscular.
+- Sobrecarga progresiva: consulta sugerencias de carga basadas en tu historial.
+- Escalada y recuperación: activa el módulo opcional para registrar sesiones y fatiga percibida.
+- Composición corporal: registra el peso y otras mediciones.
+- Entrenamiento offline: guarda series sin conexión tras preparar la app y sincronízalas al volver a conectarte.
+- Acceso privado: activa tu cuenta por invitación y recupera la contraseña mediante un código.
+- Actualizaciones integradas: consulta novedades en Perfil y actualiza al terminar tu entrenamiento.
+- Diseño móvil: usa la app en modo claro u oscuro.
+
 ## 0.1.0
 
 - Resolución de cambios entre dispositivos desde Perfil.
