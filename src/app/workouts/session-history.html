@@ -1,0 +1,62 @@
+<section class="history">
+<h2>Historial de gimnasio</h2>
+@for (item of store.view()?.history; track item.id) {
+  <article class="card">
+    <button class="toggle" type="button" (click)="open(item.id)" [attr.aria-expanded]="selected() === item.id">
+      <span class="symbol"><ion-icon name="barbell-outline" aria-hidden="true"/></span>
+      <span class="title"><small>{{ day(item.startedAt,item.timeZone) }} · {{ time(item.startedAt,item.timeZone) }}</small>
+        <strong>{{ item.dayName }}</strong>
+        <small>@if(item.durationSeconds !== undefined){ {{ duration(item.durationSeconds) }} }
+          @if(counts(); as counts){ · {{ counts.get(item.id) ?? 0 }} ejercicios }</small>
+      </span>
+      <span class="end"><span class="badge" [attr.data-state]="item.status">{{ labels[item.status] }}</span>
+        <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"/></span>
+    </button>
+    @if (selected() === item.id && detail(); as record) {
+      <div class="body">
+        <p class="context">{{ record.session.routineName }} @if(item.finishedAt){ · Fin @if(day(item.finishedAt,item.timeZone) !== day(item.startedAt,item.timeZone)){ {{ day(item.finishedAt,item.timeZone) }} · } {{ time(item.finishedAt,item.timeZone) }} }</p>
+        <div class="metrics"><div><small>Series completadas</small><b>{{ completed() }}</b></div>
+          @if(volume() !== null){<div><small>Volumen externo</small><b>{{ num.format(volume()!) }} kg</b></div>}</div>
+        @for(g of groups(); track g.entry.id){
+          <section class="exercise" [class.empty]="!g.rows.length">
+            <div class="heading">
+              @if(photos()[g.entry.exercise_id]; as photo){<img [src]="photo" alt="" loading="lazy">}
+              @else{<span class="symbol"><ion-icon name="barbell-outline" aria-hidden="true"/></span>}
+              <div><h3>{{ g.entry.exercise.name }}</h3>
+              <small>{{ g.rows.length ? g.equipment : 'Sin series registradas.' }}</small></div>
+            </div>
+            @if(g.rows.length){
+              <table [attr.aria-label]="g.entry.exercise.name"><thead><tr><th>Serie</th><th>Peso</th><th>{{ g.entry.min_seconds !== null ? 'Seg.' : 'Reps' }}</th><th>Estado</th></tr></thead>
+              @for(r of g.rows; track r.row.id){
+                <tbody><tr><th scope="row">{{ r.row.position }}</th><td>{{ load(r.row.grams) }}</td><td>{{ r.row.amount ?? '—' }}</td>
+                <td><span role="img" [class.done]="r.row.completedAt" [attr.aria-label]="r.row.completedAt ? 'Completada' : 'Pendiente'">{{ r.row.completedAt ? '✓' : '○' }}</span></td></tr>
+                @for(d of r.row.drops; track d.id){
+                  <tr class="drop"><th scope="row">↳ Descarga {{ d.position }}<span class="sr"> de serie {{ r.row.position }}</span></th><td>{{ load(d.grams) }}</td><td>{{ d.amount ?? '—' }}</td>
+                  <td><span role="img" [class.done]="d.completedAt" [attr.aria-label]="d.completedAt ? 'Completada' : 'Pendiente'">{{ d.completedAt ? '✓' : '○' }}</span></td></tr>
+                }</tbody>
+              }</table>
+              <details><summary>Detalles de series</summary>
+                @for(r of g.rows; track r.row.id){
+                  <p><b>Serie {{ r.row.position }}</b> · {{ r.equipment }}
+                    @if(r.volume !== null){ · Volumen externo: {{ num.format(r.volume) }} kg }
+                    @if(r.row.category !== 'normal'){ · {{ r.row.category }} } {{ r.row.side }}
+                    @if(r.row.rir !== null){ · RIR {{ r.row.rir }} } @if(r.row.rpe !== null){ · RPE {{ r.row.rpe }} }
+                    @if(r.row.failure){ · Al fallo } @if(r.row.amrap){ · AMRAP }
+                    @if(r.row.partner){ · Superserie con {{ partner(r.row.partner) }} }
+                    @for(p of r.row.pauses; track $index){ · Rest-Pause {{ p.seconds }} s + {{ p.amount }} {{ g.entry.min_seconds !== null ? 's' : 'reps' }} }
+                    @if(r.row.drops.length){ · Drop-Set } @for(d of r.row.drops; track d.id){ @if(d.failure){ · Descarga {{ d.position }} al fallo } }
+                  </p>
+                }
+              </details>
+            }
+            <footer><small>@if(g.volume !== null){ {{ num.format(g.volume) }} kg de volumen }</small>
+            <a routerLink="/progreso" [queryParams]="{ejercicio:g.entry.exercise_id}" [attr.aria-label]="'Ver progreso de '+g.entry.exercise.name"><ion-icon name="trending-up-outline" aria-hidden="true"/>Ver progreso</a></footer>
+          </section>
+        }
+        <details><summary>Horario exacto</summary><p>Inicio {{ exact(item.startedAt,item.timeZone) }} @if(item.finishedAt){ · Fin {{ exact(item.finishedAt,item.timeZone) }} } @if(item.durationSeconds !== undefined){ · Duración {{ elapsed(item.durationSeconds) }} }</p></details>
+      </div>
+    }
+  </article>
+} @empty { <p>Todavía no hay sesiones cerradas.</p> }
+@if(error()){<p role="alert">{{error()}}</p>}
+</section>
