@@ -131,7 +131,7 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 
 **Integración en develop.** La PR #12 se integró en `368a4f2`. GitHub Actions completó correctamente la [verificación de la PR](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700800703) y la [verificación del push](https://github.com/EmilioSanchez99/GymRoutine/actions/runs/46700783034) para `6f4aab6`.
 
-**Antes de publicar**, confirmar el saldo gratuito disponible, validar el remitente SMTP con una recuperación real y acordar con el propietario si la instalación productiva empieza vacía o conserva historial. Registrar las comprobaciones físicas de accesibilidad y temporizador pendientes en [testing](docs/testing.md).
+**Producción (2 de diciembre de 2026).** El propietario confirmó el primer despliegue, la entrega de la invitación, la activación de la cuenta y la instalación en iPhone. Las once migraciones coinciden con el entorno local. Pendientes en el origen público: recuperación por correo, sincronización entre instalaciones, relanzamiento offline, actualización con sesión activa, Android y accesibilidad física. La importación selectiva se ejecutó en una transacción y se repitió sin duplicados. Se contrastó el contenido remoto. Queda la comprobación en la PWA del propietario. [Configuración y controles de producción](docs/deployment.md)
 
 [Evidencia y matriz §40](docs/testing.md) · [Estados de actualización](docs/design/reviews/f5/README.md) · [Operación y rollback](docs/deployment.md)
 
