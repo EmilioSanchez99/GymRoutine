@@ -349,6 +349,11 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            list_routine_shares:{Args:{routine_id:string};Returns:{token:string;revision:number;with_week:boolean;created_at:string;revoked_at:string|null}[]};
+            create_routine_share:{Args:{routine_id:string;expected:number;include_week:boolean};Returns:string};
+            revoke_routine_share:{Args:{link:string};Returns:undefined};
+            preview_routine_share:{Args:{link:string};Returns:Json};
+            import_routine_share:{Args:{link:string;request_id:string;include_week:boolean;another:boolean};Returns:string};
             write_routine_batch:{Args:{changes:Json};Returns:undefined};
             write_routine_change:{Args:{entity_id:string;expected:number;operation_id:string;body:Json};Returns:number};
             write_training:{Args:{operation:string;record:Json};Returns:number};
