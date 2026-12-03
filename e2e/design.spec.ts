@@ -78,7 +78,7 @@ test('ocho pantallas del sistema visual en móvil', async ({ page, browserName }
   await page.locator('img.thumb').first().waitFor();
   await capture('detail');
   await page.goto('/entrenamientos?vista=biblioteca');
-  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await expect(page.locator('img.thumb')).toHaveCount(131);
   await capture('library');
   await page.goto('/calendario');
   await page.locator('.month-grid').waitFor();

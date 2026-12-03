@@ -35,7 +35,7 @@ test('revisa el resumen y el detalle por variante con historial local aislado', 
   ).toBeVisible();
   await capture('vacio');
   await page.goto('/entrenamientos?vista=biblioteca');
-  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await expect(page.locator('img.thumb')).toHaveCount(131);
   await page.goto('/progreso');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);

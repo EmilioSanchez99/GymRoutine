@@ -48,6 +48,13 @@ export function prescription(entry: PlannedExercise): string {
   templateUrl: './routine-panel.html',
 })
 export class RoutinePanel {
+  protected fallbackImage(image: HTMLImageElement, guide?: string): void {
+    if (guide && image.getAttribute('src') !== guide) {
+      image.src = guide;
+    } else {
+      image.hidden = true;
+    }
+  }
   readonly mode = input.required<'inicio' | 'entrenamientos' | 'calendario'>();
   protected readonly store = inject(RoutineStore);
   private readonly progress = inject(ProgressStore);

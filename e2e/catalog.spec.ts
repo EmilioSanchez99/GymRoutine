@@ -10,6 +10,27 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   await page.getByRole('link', {name:'Ver entrenamientos'}).click();
   await expect(page.getByRole('button', {name:'Iniciar día 1'})).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await page.getByRole('link',{name:/Explorar ejercicios/}).click();
+  const thumbnails = page.locator('.exercise-card img.thumb');
+  await expect(thumbnails).toHaveCount(131);
+  const coverage = await thumbnails.evaluateAll(async elements => {
+    const urls = elements.map(el => (el as HTMLImageElement).src);
+    for (const thumbnail of urls) {
+      for (const url of [thumbnail, thumbnail.replace('/miniatura.webp', '/movimiento.webp')]) {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        if (image.naturalWidth < 100) throw Error(url);
+      }
+    }
+    return new Set(urls).size;
+  });
+  expect(coverage).toBe(131);
+  await page.getByRole('searchbox').fill('Pallof');
+  await page.locator('.exercise-card > summary').click();
+  const plate = page.locator('.catalog-demonstration img');
+  await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
+  await page.locator('app-routine-panel>a').click();
   await context.setOffline(true);
   await page.getByRole('button', {name:'Iniciar día 1'}).click();
   await expect(page.locator('ol > li')).toHaveCount(7);
@@ -72,7 +93,8 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   await expect(card).toHaveCount(1);
   await card.locator('summary').first().focus();
   await page.keyboard.press('Enter');
-  await expect(card.getByText('Fotografía no disponible.')).toBeVisible();
+  await expect(plate).toBeVisible();
+  await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
   for (const width of [360,402,430]) {
     for (const theme of ['light','dark'] as const) {
       await page.setViewportSize({width,height:874});
@@ -89,7 +111,7 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
         await search.fill('');
         await search.blur();
         await expect(page.locator('.exercise-card')).toHaveCount(131);
-        await expect(page.locator('img.thumb')).toHaveCount(23);
+        await expect(page.locator('img.thumb')).toHaveCount(131);
         await page.screenshot({path:folder+'/library.png'});
         await search.fill('Pallof');
         const summary = card.locator('summary').first();

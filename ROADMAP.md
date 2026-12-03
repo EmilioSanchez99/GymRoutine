@@ -150,7 +150,7 @@ Ampliación posterior a F5. Aplican §§9, 12, 16–18, 20, 22 y 39. La aceptaci
 
 - [x] Incorporar 108 ejercicios y conservar los 23 identificadores y las fotos de la guía.
 - [x] Separar la consulta de biblioteca de la prescripción y actualizar la réplica en la sincronización existente.
-- [ ] Incorporar fotografías nuevas con derechos verificados.
+- [x] Incorporar láminas de referencia a las 131 fichas con atribución y licencia por ejercicio.
 - [ ] Diseñar el creador de rutinas y la planificación semanal personalizada en una entrega posterior.
 
 ## F6 · Opcional, fuera de la entrega inicial

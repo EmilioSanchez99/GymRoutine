@@ -2,6 +2,8 @@
 
 ## Pendiente de lanzamiento
 
+- Las 131 fichas muestran una miniatura y una lámina ampliable. Las láminas consultadas se pueden volver a abrir sin conexión.
+
 - Biblioteca de musculación ampliada a 131 ejercicios, con técnica en español, búsqueda por nombre inglés y consulta offline en instalaciones nuevas y existentes.
 
 ## 1.0.0
