@@ -27,7 +27,9 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   });
   expect(coverage).toBe(131);
   await page.getByRole('searchbox').fill('Pallof');
-  await page.locator('.exercise-card > summary').click();
+  const pallof = page.locator('.exercise-card > summary').filter({hasText:'Press Pallof'});
+  await expect(page.locator('.exercise-card')).toHaveCount(1);
+  await pallof.click();
   const plate = page.locator('.catalog-demonstration img');
   await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
   await page.locator('app-routine-panel>a').click();
@@ -89,10 +91,9 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   await expect(page.locator('.exercise-card')).toHaveCount(1);
   await expect(page.locator('.exercise-card summary').first()).toContainText('Press de banca plano con mancuernas');
   await page.getByRole('searchbox').fill('Pallof');
-  const card = page.locator('.exercise-card');
+  const card = page.locator('.exercise-card').filter({hasText:'Press Pallof'});
   await expect(card).toHaveCount(1);
-  await card.locator('summary').first().focus();
-  await page.keyboard.press('Enter');
+  await pallof.press('Enter');
   await expect(plate).toBeVisible();
   await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
   for (const width of [360,402,430]) {
@@ -114,9 +115,8 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
         await expect(page.locator('img.thumb')).toHaveCount(131);
         await page.screenshot({path:folder+'/library.png'});
         await search.fill('Pallof');
-        const summary = card.locator('summary').first();
-        await summary.focus();
-        if (!await card.evaluate(el => (el as HTMLDetailsElement).open)) await page.keyboard.press('Enter');
+        await expect(pallof).toBeVisible();
+        if (!await card.evaluate(el => (el as HTMLDetailsElement).open)) await pallof.press('Enter');
       }
     }
   }

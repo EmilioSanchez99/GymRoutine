@@ -1,5 +1,7 @@
 # Sincronización por cuenta
 
+La candidata 1.1.0 sincroniza las definiciones de ejercicios y rutinas antes de las sesiones que las usan. El guardado de una rutina y su activación se confirman juntos. [Revisiones, recibos y conflictos](personal-programs.md)
+
 El coordinador actualiza la copia compartida del catálogo después de procesar los registros privados. Cada cuenta mantiene el marcador en su propia base Dexie. [Actualización del catálogo](exercise-catalog.md#persistencia-y-compatibilidad)
 
 ## Contrato

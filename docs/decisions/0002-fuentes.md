@@ -33,3 +33,7 @@ Se extrajeron las imágenes incrustadas de las fichas en orden vertical. Los eje
 ### Láminas de la biblioteca ampliada
 
 Se escogió GymBells por su ilustración de ambas posiciones y los músculos resaltados. Su licencia CC BY-NC 4.0 limita el uso a fines no comerciales. Para seis variantes se acordó usar otras bibliotecas gratuitas. Los 23 originales de F2 siguen accesibles en sus fichas. [Inventario, procedencia y licencias](../exercise-catalog.md)
+
+### Ampliación explícita de alcance para 1.1.0
+
+El encargo de rutinas personalizadas incorpora la creación de programas y las notas de una prescripción privada a la entrega posterior a 1.0. La especificación original conserva su alcance histórico. Se cotejaron las distribuciones 7 + 7 + 9 y las páginas de técnica y fotografía de la guía. Cada sesión sigue conservando su prescripción de inicio. [Decisión técnica y migración](../personal-programs.md)

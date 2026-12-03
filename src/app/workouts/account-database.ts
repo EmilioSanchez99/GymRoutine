@@ -1,3 +1,5 @@
+import { readLibrary } from '../programs/program-repository';
+import { withExercises, type Target, type LibraryRow, type LibraryWrite } from '../programs/program';
 import type {TrainingRow, Mutation} from '../training/training-data';
 import Dexie, { type Table } from 'dexie';
 import type { Tables } from '../auth/database.types';
@@ -11,7 +13,7 @@ export function hasExpandedCatalog(rows: Exercise[]) {
   return rows.filter(row => row.source_page != null).length === 23
     && rows.filter(row => row.catalog_details?.source_id).length >= 108;
 }
-export interface PlannedExercise extends Prescription { exercise: Exercise }
+export interface PlannedExercise extends Target { exercise: Exercise }
 export interface RoutineDay extends Day { entries: PlannedExercise[] }
 export interface RoutineBundle {
   routine: Tables<'routines'>;
@@ -60,6 +62,9 @@ export interface EditOperation extends Omit<StartOperation, 'kind' | 'payload'> 
 }
 
 export class AccountDatabase extends Dexie {
+  library!: Table<LibraryRow,string>;
+  libraryQueue!: Table<LibraryWrite,number>;
+  libraryConflicts!: Table<LibraryRow,string>;
   training!: Table<TrainingRow,string>;
   routines!: Table<Tables<'routines'>, string>;
   days!: Table<Day, string>;
@@ -71,7 +76,7 @@ export class AccountDatabase extends Dexie {
   outbox!: Table<StartOperation | EditOperation, string>;
   sets!: Table<SetRecord, string>;
   drops!: Table<DropRecord, string>;
-  meta!: Table<{ key: string; planConflict?:import('./planning').PlanConflict; selectedSession?:string; trainingConflict?:TrainingRow; draft?:Record<string,unknown>; weightUnit?:string; trainingQueue?:Mutation[]; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
+  meta!: Table<{ key: string; planConflict?:import('./planning').PlanConflict; selectedSession?:string; trainingConflict?:TrainingRow; draft?:Record<string,unknown>; savedDraftStamp?:string; weightUnit?:string; trainingQueue?:Mutation[]; cursor?: number; confirmedAt?: string; timer?: import('./rest-clock').RestClock; photos?: Record<string,string>; queue?: import('./planning').PendingPlan[]; conflict?: StartOperation | EditOperation }, string>;
 
   constructor(readonly owner: string) {
     super('gymroutine-' + owner, { autoOpen: false });
@@ -84,6 +89,10 @@ export class AccountDatabase extends Dexie {
       sets: 'id,sessionId,snapshotId,exerciseId', drops: 'id,setId',
     });
     this.version(3).stores({training:'id,owner,updated'});
+    this.version(4).stores({library:'id',libraryQueue:'++sequence,id,&operation',libraryConflicts:'id'}).upgrade(async tx=>{
+      const routine=await tx.table('routines').toCollection().first();
+      if(routine)await tx.table('library').put({id:this.owner,version:0,value:{kind:'active',selected:routine.id}});
+    });
   }
 
   async install(bundle: RoutineBundle) {
@@ -108,22 +117,17 @@ export class AccountDatabase extends Dexie {
     });
   }
 
-  private async exerciseList(dayId: string): Promise<PlannedExercise[]> {
-    const entries = await this.entries.where('day_id').equals(dayId).sortBy('position');
-    const catalog = await this.catalog.bulkGet(entries.map(entry => entry.exercise_id));
-    return entries.map((entry, i) => {
-      const exercise = catalog[i];
-      if (!exercise) throw new Error('Falta el ejercicio del catálogo.');
-      return { ...entry, exercise };
-    });
-  }
-
   async view() {
     return this.transaction('r', this.tables, async () => {
-      const days: RoutineDay[] = [];
-      for (const day of await this.days.orderBy('position').toArray()) {
-        days.push({ ...day, entries: await this.exerciseList(day.id) });
+      const lib=await readLibrary(this);
+      const program=lib.programs.find(p=>p.id===lib.selected);
+      const days=withExercises(program,lib.catalog);
+      const week=[...(program?.week??[])];
+      if(!week.some(s=>s.activity!=='gym')){
+        const climbing=(await this.week.toArray()).filter(s=>s.activity==='climbing');
+        week.push(...climbing);
       }
+      week.sort((a,b)=>a.weekday-b.weekday || a.position-b.position);
       const activeSessions = await this.sessions.where('status').equals('active').sortBy('startedAt');
       const selected = (await this.meta.get('selected-session'))?.selectedSession;
       const active = activeSessions.find(s=>s.id===selected) ?? activeSessions[0];
@@ -147,7 +151,7 @@ export class AccountDatabase extends Dexie {
         const session=await this.sessions.get(key.slice(8));
         if(session?.lastOperationId)workoutConflicts.push({session,head:session.lastOperationId});
       }
-      return {workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week: await this.week.orderBy('[weekday+position]').toArray(), active, exercises, sets, history, previous };
+      return {programs:lib.programs, selectedProgram:lib.selected, availableExercises:lib.available, libraryRecords:lib.records, libraryConflicts:await this.libraryConflicts.toArray(), workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.libraryQueue.count() + ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week, active, exercises, sets, history, previous };
     });
   }
 
@@ -213,7 +217,11 @@ export class AccountDatabase extends Dexie {
         };
         await this.sets.add(row);
         entityId = row.id;
-        payload.set = { ...row, drops: [] };
+        const drops: DropRecord[] = Array.from({length:entry.dropCount ?? 0},(_,index)=>({
+          id:crypto.randomUUID(),setId:row.id,position:index+1,grams:null,amount:null,failure:false,completedAt:null
+        }));
+        await this.drops.bulkAdd(drops);
+        payload.set = { ...row, drops };
       } else {
         const row = await this.sets.get(edit.setId);
         if (!row || row.sessionId !== sessionId) throw new RegisterError('La serie ya no está disponible.');
@@ -269,12 +277,13 @@ export class AccountDatabase extends Dexie {
   }
 
   async start(dayId: string) {
-    return this.transaction('rw', [this.sessions, this.snapshots, this.outbox, this.catalog, this.entries, this.days, this.routines], async () => {
+    return this.transaction('rw', [this.sessions, this.snapshots, this.outbox, this.catalog, this.entries, this.days, this.routines, this.library, this.week], async () => {
       const active = await this.sessions.where('status').equals('active').first();
       if (active) return active.id;
-      const day = await this.days.get(dayId);
-      const routine = day && await this.routines.get(day.routine_id);
-      if (!day || !routine || routine.user_id !== this.owner) throw new Error('Día no disponible.');
+      const lib=await readLibrary(this);
+      const routine=lib.programs.find(p=>p.days.some(d=>d.id===dayId));
+      const day=withExercises(routine,lib.catalog).find(d=>d.id===dayId);
+      if(!routine || !day) throw Error('Entrenamiento no disponible.');
       const now = new Date();
       const localDate = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
       const session: SessionSnapshot = {
@@ -282,7 +291,7 @@ export class AccountDatabase extends Dexie {
         dayId, dayName: day.name, status: 'active', startedAt: now.toISOString(),
         localDate, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
-      const exercises = (await this.exerciseList(dayId)).map(entry => ({
+      const exercises = day.entries.map(entry => ({
         ...entry, plannedEntryId: entry.id, id: crypto.randomUUID(), sessionId: session.id,
       }));
       if (!exercises.length) throw new Error('El día no tiene ejercicios.');

@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import {UpdatePanel} from '../update-panel';
 import {resolvePlan,type PlanConflict} from '../workouts/planning';
 import {resolveTraining,type TrainingRow} from '../training/training-data';
@@ -11,7 +12,7 @@ import { Auth } from './auth';
 
 @Component({
   selector: 'app-profile-panel',
-  imports: [UpdatePanel,TrainingLinks,FormsModule, IonIcon],
+  imports: [RouterLink,UpdatePanel,TrainingLinks,FormsModule, IonIcon],
   styles: `
     :host { row-gap: 24px; }
     .tile { min-height:88px; }
@@ -46,6 +47,7 @@ import { Auth } from './auth';
         </span>
         @if (routines.syncState() === 'Sincronizado') { <ion-icon class="sync-check" name="checkmark-outline" aria-hidden="true" /> }
       </summary>
+      @if(routines.view()?.libraryConflicts?.length){<a routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}">Revisar cambios en Mis rutinas</a>}
       @for(c of routines.view()?.workoutConflicts;track c.session.id){
         <article><h3>{{c.session.dayName}} · {{c.session.localDate}}</h3>
         <p>Dos dispositivos cambiaron esta sesión. Puedes conservar tu versión como otro entrenamiento y recuperar la sesión del servidor.</p>

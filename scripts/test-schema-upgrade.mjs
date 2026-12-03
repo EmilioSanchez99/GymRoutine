@@ -46,6 +46,7 @@ create temporary table pending as select jsonb_build_object('protocol',1,'id',ge
 `;
 const verify = `
 do $$ begin
+ if (select count(*) from public.routine_changes where value->>'kind'='active' and entity=owner and value->>'selected'=(select id::text from public.routines where user_id=owner))<>1 then raise exception 'Activación inicial incorrecta'; end if;
  if (select count(*) from public.exercises) <> 131 then raise exception 'Catálogo incompleto'; end if;
  if (select count(distinct lower(name)) from public.exercises) <> 131 then raise exception 'Nombres duplicados'; end if;
  if exists(table guide except select id,name,muscles,technique,common_errors,weight_convention,source_page,source_position
@@ -88,6 +89,6 @@ execFileSync(
   },
 );
 console.log(
-  'PostgreSQL aislado: sesión intacta, operación pendiente aplicada una vez tras ' +
-    catalogMigration,
+  'PostgreSQL aislado: rutina original activa, sesión intacta y operación pendiente aplicada una vez hasta ' +
+    migrations.at(-1),
 );

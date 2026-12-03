@@ -70,7 +70,7 @@ Validación local cerrada el 3 de diciembre de 2026. Pasaron lint, comprobación
 - El cliente archivado de 1.0.0, dirigido al Supabase local ampliado, superó dos recorridos de edición y entrenamiento. Una segunda instalación recuperó una serie de seis repeticiones con 15 kg y mostró los 90 kg de volumen esperados. La prueba de cambio de cuenta comprobó el aislamiento de ese historial.
 - La galería recoge ventanas de 402 × 874 píxeles CSS. La prueba verificó además 360 y 430 px en claro y oscuro, navegación inferior visible, apertura de ficha con el teclado y un control de al menos 44 px de altura. [Capturas de biblioteca](design/final/README.md)
 
-El siguiente paso propuesto es definir el contrato de las rutinas personalizadas, incluyendo la selección de equipo, carga, repeticiones o segundos y lateralidad antes de añadir un ejercicio. Las variantes asistidas requieren decidir cómo representar los kilos de ayuda antes de habilitar su registro.
+La candidata 1.1.0 incorpora la selección desde la biblioteca y el asistente, con carga objetivo, repeticiones o segundos, lateralidad y descargas. Se mantienen las convenciones de carga de 1.0 para las variantes asistidas. [Rutinas personalizadas](personal-programs.md)
 
 ## Archivos de la entrega
 

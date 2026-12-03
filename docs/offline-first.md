@@ -1,5 +1,7 @@
 # Entrenar sin conexión
 
+La candidata 1.1.0 conserva rutinas, ejercicios privados y operaciones pendientes en Dexie v4. El borrador por cuenta se guarda al editar para poder recuperar incluso el último cambio tras un cierre inmediato. [Rutinas personalizadas](personal-programs.md)
+
 El marcador `catalog-v2` confirma la instalación de la colección ampliada, también en cuentas que ya tenían `ready-v1`. Se confirma junto a los datos en Dexie. [Actualización y compatibilidad](exercise-catalog.md#persistencia-y-compatibilidad)
 
 ## Disponible desde F1.3

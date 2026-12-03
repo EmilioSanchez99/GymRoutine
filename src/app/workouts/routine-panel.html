@@ -5,12 +5,12 @@
 </section>
 } @if (store.view(); as view) {
 <ng-template #thumbnail let-entry>
-  <img #thumb class="thumb exercise-photo" alt="" loading="lazy"
+  @if(entry.exercise.catalog_details?.personal){<span class="number" aria-label="Ejercicio personal">P</span>}@else{<img #thumb class="thumb exercise-photo" alt="" loading="lazy"
     [src]="'exercise-media/'+entry.exercise_id+'/miniatura.webp'"
-    (error)="fallbackImage(thumb, store.photos()[entry.exercise_id])" />
+    (error)="fallbackImage(thumb, store.photos()[entry.exercise_id])" />}
 </ng-template>
 <ng-template #card let-entry>
-  <figure class="catalog-demonstration">
+  @if(entry.exercise.catalog_details?.personal){<p>Ejercicio personal · Sin imagen</p>}@else{<figure class="catalog-demonstration">
     <a [href]="'exercise-media/'+entry.exercise_id+'/movimiento.webp'"
       [attr.aria-label]="'Ampliar la lámina de '+entry.exercise.name">
       <img #plate [src]="'exercise-media/'+entry.exercise_id+'/movimiento.webp'"
@@ -23,12 +23,16 @@
       <p>La lámina muestra el giro con el antebrazo apoyado. En esta variante se realiza tumbado de lado.</p>
     }
     <figcaption><a [href]="'exercise-media/creditos.html#'+entry.exercise_id">Créditos de la lámina</a></figcaption>
-  </figure>
+  </figure>}
   @if (store.photos()[entry.exercise_id]; as original) {
     <details><summary>Imagen de la guía original</summary>
       <img class="exercise-photo" [src]="original" [alt]="'Guía BasicFit · '+entry.exercise.name" loading="lazy" />
     </details>
   }
+  <a class="action" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas',anadir:entry.exercise_id}">Añadir a mi rutina</a>
+  @if((entry.targetGrams ?? null)!==null){<p>Peso objetivo · {{entry.targetGrams/1000}} kg</p>}
+  @if(entry.notes){<p>Notas · {{entry.notes}}</p>}
+  @if(entry.dropCount){<p>Descargas por serie · {{entry.dropCount}}</p>}
   <p><b>Músculos</b> · {{entry.exercise.muscles}}</p>
   <p>{{entry.exercise.technique}}</p>
   <p><b>Errores frecuentes</b> · {{entry.exercise.common_errors}}</p>
@@ -52,7 +56,7 @@
     >Progreso del ejercicio</a
   >
   @if(entry.exercise.source_page){<small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>}
-  @else {<small>Free Exercise DB · {{entry.exercise.catalog_details?.equipment}}</small>}
+  @else if(!entry.exercise.catalog_details?.personal){<small>Free Exercise DB · {{entry.exercise.catalog_details?.equipment}}</small>}
 </ng-template>
 <ng-template #routine let-day
   ><div class="routine-tile">
@@ -171,7 +175,7 @@
 <app-training-links place="inicio"/>
 <section>
   <div class="between">
-    <h2>Tus rutinas</h2>
+    <h2>Entrenamientos</h2>
     <a routerLink="/entrenamientos">Ver entrenamientos</a>
   </div>
   @for(day of view.days;track day.id){<ng-container
@@ -181,7 +185,7 @@
 </section>
 @if(view.history[0];as last){
 <p>Última sesión · {{last.dayName}} · {{last.localDate}}</p>
-} } @else if (view.active; as active) {
+} } @else if(programsOpen()){ @for(owner of [store.accountForTraining()?.owner];track owner){<app-program-manager [addExercise]="addExercise()"/>} } @else if (!libraryOpen() && view.active; as active) {
 @if(view.activeSessions.length>1){
   <section class="panel"><h2>Sesiones en curso</h2><p>Elige cuál continuar. Puedes finalizar la otra como incompleta conservando sus series.</p>
     @for(session of view.activeSessions;track session.id){
@@ -210,6 +214,7 @@
   </header>
   <p>Sesión activa · {{ view.pending ? 'Pendiente de sincronizar' : store.syncState() }}</p>
   <p>{{ clock() }} · {{ completed() }} de {{ view.exercises.length }} ejercicios completados</p>
+  <a routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}">Mis rutinas</a>
   <app-training-links place="active"/><app-rest-panel /><app-session-record [session]="active.id" />
   <progress
     aria-label="Ejercicios completados"
@@ -311,7 +316,10 @@
 </section>
 }@else{
 <section>
-  <h2>Tus rutinas</h2>
+  <a class="tile" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}"><b>Mis rutinas</b><span>Gestionar ›</span></a>
+  <h2>Entrenamientos</h2>
+  @if(!view.selectedProgram){<p>Elige una rutina en Mis rutinas o crea la tuya para empezar.</p>}
+  @for(slot of view.week;track slot.id){@if(slot.weekday===todayWeekday() && slot.day_id){<button (click)="store.start(slot.day_id)">Hoy · {{dayName(slot.day_id)}}</button>}}
   @for(day of view.days;track day.id){<ng-container
     [ngTemplateOutlet]="routine"
     [ngTemplateOutletContext]="{$implicit:day}"

@@ -1,4 +1,5 @@
 export type CatalogDetails = {
+    personal?: boolean;
     english_name: string;
     muscle_group: string;
     aliases?: string[];
@@ -18,6 +19,7 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
+            routine_changes: { Row:{owner:string;seq:number;entity:string;version:number;operation:string;value:Json}; Insert:never;Update:never;Relationships:[] };
             training_changes: { Row:{owner:string;seq:number;entity:string;version:number;operation:string;record:Json}; Insert:never;Update:never;Relationships:[] };
             exercise_photos: { Row:{exercise_id:string;webp:string}; Insert:never;Update:never;Relationships:[] };
             plan_edits: { Row: {owner:string; seq:number; id:string; change:Json}; Insert:never; Update:never; Relationships:[] };
@@ -347,6 +349,8 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            write_routine_batch:{Args:{changes:Json};Returns:undefined};
+            write_routine_change:{Args:{entity_id:string;expected:number;operation_id:string;body:Json};Returns:number};
             write_training:{Args:{operation:string;record:Json};Returns:number};
             edit_plan: { Args: {operation:string; change:Json}; Returns:number };
             plan_snapshot: { Args: Record<string,never>; Returns:Json };

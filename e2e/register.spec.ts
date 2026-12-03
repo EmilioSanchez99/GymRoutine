@@ -138,7 +138,7 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
   } finally { await fresh.close(); }
 });
 
-for(const schema of [1,2])test(`actualiza Dexie v${schema} con sesión y cola pendientes y revierte una escritura fallida`, async ({ page, browser, context }) => {
+for(const schema of [1,2,3])test(`actualiza Dexie v${schema} con sesión y cola pendientes y revierte una escritura fallida`, async ({ page, browser, context }) => {
   const migrationAccount = JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'))[9];
   await enter(page, migrationAccount);
   await expect(page.getByRole('button',{name:'Iniciar día 1'})).toBeVisible();
@@ -152,7 +152,8 @@ for(const schema of [1,2])test(`actualiza Dexie v${schema} con sesión y cola pe
       req.onsuccess = () => resolve(req.result);
     });
     const names = ['routines','days','entries','catalog','week','sessions','snapshots','outbox','meta'];
-    if(schema===2)names.push('sets','drops');
+    if(schema>=2)names.push('sets','drops');
+    if(schema>=3)names.push('training');
     const tx = db.transaction(names);
     const tables = await Promise.all(names.map(async name => {
       const store = tx.objectStore(name);
@@ -219,7 +220,7 @@ for(const schema of [1,2])test(`actualiza Dexie v${schema} con sesión y cola pe
       db.close();
       return {version: db.version, ops};
     },backup.name);
-    expect(persisted.version).toBe(30);
+    expect(persisted.version).toBe(40);
     expect(persisted.ops).toHaveLength(2);
     const original = backup.tables.find(t=>t.name==='outbox')!.rows[0] as {id:string};
     expect(persisted.ops.find(op=>op.kind==='start_session')).toEqual(original);

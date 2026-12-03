@@ -1,5 +1,7 @@
 # Datos locales y remotos
 
+Las tres migraciones de rutinas personales conservan los identificadores originales y añaden revisiones privadas y confirmación de lotes. [Migraciones de la candidata 1.1.0](personal-programs.md)
+
 El catálogo ampliado conserva las relaciones históricas. Las nuevas fichas incorporan metadatos de clasificación y procedencia en la misma tabla compartida. [Esquema, importación e inventario](exercise-catalog.md)
 
 En F1.3 la migración `20261129000300_routine_v1.sql` incorpora el catálogo y las relaciones de planificación. Cada ficha conserva la página y posición en la guía. La clave única de usuario y plantilla evita repetir el aprovisionamiento y preserva ediciones. Se aprovisionan tanto perfiles existentes como altas nuevas. Las funciones de seed solo están disponibles para el backend. El cliente autenticado puede leer el catálogo y sus propias filas. Las fotos y la edición del plan conservan su calendario de F2.

@@ -1,3 +1,5 @@
+import {matchesExercise} from '../programs/catalog-search';
+import { ProgramManager } from '../programs/program-manager';
 import { TrainingLinks } from "../training/training-links";
 import { IonIcon } from '@ionic/angular';
 import { SessionRecord } from '../progress/session-record';
@@ -35,7 +37,7 @@ export function prescription(entry: PlannedExercise): string {
 
 @Component({
   selector: 'app-routine-panel',
-  imports: [DatePipe,TrainingLinks,
+  imports: [ProgramManager,DatePipe,TrainingLinks,
     IonIcon,
     NgTemplateOutlet,
     RouterLink,
@@ -68,6 +70,8 @@ export class RoutinePanel {
   });
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).queryParamMap);
+  protected readonly programsOpen=computed(()=>this.params()?.get('vista')==='rutinas');
+  protected readonly addExercise=computed(()=>this.params()?.get('anadir')??null);
   protected readonly libraryOpen = computed(() => this.params()?.get('vista') === 'biblioteca');
   protected readonly detailDay = computed(() =>
     this.store.view()?.days.find((d) => String(d.position) === this.params()?.get('dia')),
@@ -102,17 +106,12 @@ export class RoutinePanel {
   }
   protected readonly query = signal('');
   protected readonly libraryEntries = computed(() => {
-    const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
-    const filter = normalize(this.query().trim());
     const entries = this.store.view()?.days.flatMap(day => day.entries) ?? [];
     const planned = new Map(entries.map(entry => [entry.exercise_id, entry]));
-    const extra = this.store.catalog().filter(exercise => !planned.has(exercise.id))
+    const extra = (this.store.view()?.availableExercises??[]).filter(exercise => !planned.has(exercise.id))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
       .map(exercise => ({exercise, exercise_id: exercise.id}));
-    return [...planned.values(), ...extra].filter(({exercise}) => {
-      const details = exercise.catalog_details;
-      return normalize([exercise.name, details?.english_name, ...(details?.aliases ?? [])].join(' ')).includes(filter);
-    });
+    return [...planned.values(), ...extra].filter(({exercise})=>matchesExercise(exercise,this.query()));
   });
   protected readonly histories = signal<Record<string, Awaited<ReturnType<RoutineStore['exerciseHistory']>>>>(
     {},
@@ -121,6 +120,7 @@ export class RoutinePanel {
     const rows = await this.store.exerciseHistory(id);
     this.histories.update((h) => ({ ...h, [id]: rows }));
   }
+  protected todayWeekday(){return new Date().getDay()||7;}
   protected today() {
     return new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   }

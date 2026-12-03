@@ -37,3 +37,14 @@ Las capturas de la gestión de versiones de Perfil se encuentran en la [galería
 Activación por invitación a 402 × 874: [Chromium oscuro](chromium-dark-402/invitacion.png), [Chromium claro](chromium-light-402/invitacion.png), [WebKit oscuro](webkit-dark-402/invitacion.png) y [WebKit claro](webkit-light-402/invitacion.png). El recorrido `e2e/invitation.spec.ts` también verifica 360 y 430 px en ambos temas.
 
 El [rediseño del historial de gimnasio en Calendario](../reviews/workout-history/README.md) incluye el listado y el detalle de series y descargas.
+
+## Rutinas personalizadas
+
+Las capturas muestran una cuenta temporal con una rutina creada desde cero. El asistente enseña la distribución de los entrenamientos antes de guardarlos. La lista distingue la rutina activa de las demás.
+
+| Vista a 402 × 874 | Chromium | WebKit |
+|---|---|---|
+| Mis rutinas | [Claro](chromium-light-402/programs.png) · [Oscuro](chromium-dark-402/programs.png) | [Claro](webkit-light-402/programs.png) · [Oscuro](webkit-dark-402/programs.png) |
+| Resumen del asistente | [Claro](chromium-light-402/program-wizard.png) · [Oscuro](chromium-dark-402/program-wizard.png) | [Claro](webkit-light-402/program-wizard.png) · [Oscuro](webkit-dark-402/program-wizard.png) |
+
+Con la misma variable de capturas, ejecuta `e2e/programs.spec.ts` en cada navegador por separado. El recorrido comprueba también que la lista cabe a 360, 430 y 1024 px en ambos temas.

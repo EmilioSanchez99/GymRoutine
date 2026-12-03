@@ -1,0 +1,62 @@
+:host {
+  display: grid;
+  gap: 1rem;
+}
+h1,
+h2,
+h3,
+p {
+  margin-block: 0.3rem;
+}
+label {
+  display: block;
+}
+label input:not([type='checkbox']),
+label select,
+label textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+input[type='checkbox'] {
+  width: 1.2rem;
+  height: 1.2rem;
+  vertical-align: middle;
+  margin-right: 0.65rem;
+}
+label:has(input[type='checkbox']),
+summary {
+  min-height: 44px;
+  padding-block: 0.5rem;
+}
+.program-steps,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.program-steps button[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+.program-picker {
+  max-height: 52vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.program-picker > div {
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.program-picker img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+:host > a {
+  color: var(--ion-color-primary);
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}

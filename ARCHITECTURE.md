@@ -52,3 +52,7 @@ Tras la preparación del equipo se verificaron Node 24.22.3 y npm/npx 12.2.3 en 
 ## Actualizaciones y versiones
 
 El build toma la versión de package.json y las novedades de CHANGELOG.md. El bundle lleva la versión instalada y ngsw.json identifica el bundle y las notas de la versión preparada. El componente de Perfil observa el servicio Updates. El usuario elige cuándo recargar. Antes de hacerlo se espera una transacción en todas las tablas de la cuenta y se consulta de nuevo la existencia de sesiones activas. La confirmación de arranque comprueba el nombre del bundle ejecutado en la misma pestaña. Una instalación nueva recupera las operaciones confirmadas mediante los diarios de la cuenta. [Políticas de concurrencia](docs/synchronization.md)
+
+## Plantillas personales de entrenamiento
+
+El dominio, repositorio de revisiones y asistente viven en `src/app/programs`. Las pantallas existentes consumen la rutina activa a través de `RoutineStore`. Calendario e historial conservan las fechas y los snapshots del registro real. [Modelo, sincronización y migración](docs/personal-programs.md)

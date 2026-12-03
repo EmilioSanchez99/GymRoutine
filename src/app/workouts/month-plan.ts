@@ -62,6 +62,7 @@ export function localDay(date: Date) {
         {{ selected().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) }}
       </h3>
       <p>Plan semanal actual · {{ activities() || 'Sin actividades previstas' }}</p>
+      @for(d of plannedDays();track d.id){<a class="action" routerLink="/entrenamientos" [queryParams]="{dia:d.position}">Ver {{d.name}}</a>}
       @for (session of sessions(); track session.id) {
         <button (click)="show(session.id)">{{ session.dayName }} · {{ labels[session.status] }} ›</button>
         @if(detail();as d){@if(d.session?.id===session.id){<app-session-detail [detail]="d"/>}}
@@ -137,6 +138,11 @@ export class MonthPlan {
   protected readonly sessions = computed(() =>
     this.allSessions().filter((s) => s.localDate === localDay(this.selected())),
   );
+  protected readonly plannedDays=computed(()=>{
+    const view=this.store.view();
+    const ids=view?.week.filter(s=>this.visible(s.activity)&&s.weekday===(this.selected().getDay()||7)).map(s=>s.day_id)??[];
+    return view?.days.filter(d=>ids.includes(d.id))??[];
+  });
   protected readonly activities = computed(() => {
     const v = this.store.view();
     return v?.week
