@@ -26,5 +26,6 @@ export async function sharingFixture() {
   await a.client.rpc('write_routine_batch',{changes:[
     {id:custom,operation:randomUUID(),version:1,value:{kind:'exercise',archived:false,exercise}},
     {id,operation:randomUUID(),version:1,value:{kind:'program',archived:false,program}}]}).throwOnError();
-  return {a,b,accounts,program,custom,catalog};
+  const guest=localClient(stack.API_URL,stack.PUBLISHABLE_KEY || stack.ANON_KEY);
+  return {a,b,accounts,program,custom,catalog,guest};
 }

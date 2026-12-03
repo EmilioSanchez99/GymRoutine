@@ -4,14 +4,16 @@ import {randomUUID} from 'node:crypto';
 import {sharingFixture} from './sharing-fixture.mjs';
 
 test('dos cuentas comparten una revisión y conservan copias privadas tras revocarla',async()=>{
-  const {a,b,program,custom,catalog}=await sharingFixture();
+  const {a,b,program,custom,catalog,guest}=await sharingFixture();
   const args={routine_id:program.id,expected:1,include_week:true};
   const create=(c,args2=args)=>c.rpc('create_routine_share',args2);
   assert.ok((await create(b.client)).error);
   const {data:link}=await create(a.client).throwOnError();
   assert.match(link,/^[0-9a-f]{64}$/);
   assert.equal((await create(a.client)).data,link);
-  for(const c of [a.client,b.client]) assert.ok((await c.from('routine_shares').select('*')).error);
+  assert.ok((await guest.rpc('preview_routine_share',{link})).error);
+  assert.ok((await guest.rpc('list_routine_shares',{routine_id:program.id})).error);
+  for(const c of [guest,a.client,b.client]) assert.ok((await c.from('routine_shares').select('*')).error);
   assert.deepEqual((await b.client.rpc('list_routine_shares',{routine_id:program.id})).data,[]);
   const preview=()=>b.client.rpc('preview_routine_share',{link}).throwOnError();
   const {data:{snapshot}}=await preview();
@@ -22,6 +24,7 @@ test('dos cuentas comparten una revisión y conservan copias privadas tras revoc
   const request={link,include_week:true,request_id:randomUUID(),another:false};
   const copy=(c,opts={})=>c.rpc('import_routine_share',{...request,...opts});
   assert.ok((await copy(a.client)).error);
+  assert.ok((await copy(guest)).error);
   const privateRows=()=>b.client.from('routine_changes').select('entity').order('seq').throwOnError();
   const before=(await privateRows()).data;
   assert.ok((await copy(b.client,{request_id:null})).error);
