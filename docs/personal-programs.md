@@ -4,12 +4,12 @@
 
 1. Arranca Docker y Supabase local con `npm run backend:start`. Aplica las migraciones con `npx --no-install supabase migration up --local`. Prepara las cuentas con `npm run backend:prepare`.
 2. Ejecuta `npm start` y entra en **Entrenamientos → Mis rutinas**. Una cuenta nueva puede elegir la guía original o crear otra rutina. Una cuenta que utilizaba el plan antes de la migración lo conserva activo.
-3. Pulsa **Crear rutina**, ponle nombre y crea dos entrenamientos. Elige el entrenamiento, busca «Pallof» y abre su ficha. Marca los ejercicios que quieras y pulsa **Añadir seleccionados**. Abre cada ejercicio seleccionado para editar sus objetivos, copiarlo, sustituirlo o cambiar su posición.
+3. Pulsa **Crear rutina**, ponle nombre y crea dos entrenamientos. En **Ejercicios**, abre la tarjeta del entrenamiento y pulsa **Añadir ejercicio**. Busca «Pallof», toca la miniatura para consultar la ficha y vuelve al selector. Pulsa **+** para incorporarlo y **Listo** para volver al entrenamiento. Toca un ejercicio añadido para editar sus objetivos u organizarlo.
 4. Puedes crear un **Ejercicio personal** con equipo, tipo de carga, músculos e instrucciones. Indica si se registra en segundos o repeticiones. Está disponible para las demás rutinas de tu cuenta. En la lista de rutinas, **Ejercicios personales** permite editarlo y archivarlo.
-5. En **Semana**, asigna ambos entrenamientos al lunes y repite uno el viernes. También puedes dejar la semana vacía. Revisa el resumen, decide si quieres activar la rutina y pulsa **Guardar rutina**.
+5. En **Semana**, toca el lunes, asigna ambos entrenamientos y confirma. Toca el viernes y repite uno. También puedes dejar la semana vacía. Revisa el resumen, decide si quieres activar la rutina y pulsa **Guardar rutina**.
 6. Abre una ficha de la biblioteca y toca **Añadir a mi rutina**. Elige entrenamiento y configura sus objetivos. La ficha y el asistente comparten el editor de configuración.
 7. Para probar sin cobertura, utiliza `npm run build` y `npm run preview`. Entra con conexión y espera a que Perfil indique «Sincronizado». Activa el modo avión, crea o edita una rutina y realiza un entrenamiento. Si definiste descargas, **Añadir serie** abre también los tramos previstos. Introduce los resultados reales y confirma la serie. Al volver a tener red, comprueba los pendientes en Perfil y abre el historial desde otra instalación.
-8. Para entrenar en un día distinto, inicia el entrenamiento desde su tarjeta. En una rutina guardada puedes abrir **Entrenamientos y acciones** e iniciar un entrenamiento sin cambiar la rutina activa.
+8. Para entrenar en un día distinto, inicia el entrenamiento desde su tarjeta. En una rutina guardada puedes abrir **Ver entrenamientos** e iniciar un entrenamiento sin cambiar la rutina activa.
 
 ## Datos y propiedad
 

@@ -63,8 +63,10 @@ test('dos invitaciones privadas, enlace caducado y rechazo de reutilización', a
       await page.getByRole('link', { name: 'Ver entrenamientos' }).click();
       await expect(page.getByText('Elige una rutina',{exact:false})).toBeVisible();
       await page.getByRole('link',{name:/Mis rutinas/}).click();
-      await page.locator('article > details > summary').click();
+      await page.getByRole('button',{name:'Acciones de Gimnasio + escalada'}).click();
       await page.getByRole('button',{name:'Activar rutina',exact:true}).click();
+      await expect(page.getByRole('button',{name:'Desactivar rutina',exact:true})).toBeVisible();
+      await page.getByRole('button',{name:'Cerrar acciones'}).click();
       await page.getByRole('link',{name:'‹ Entrenamientos'}).click();
       await expect(page.locator('.routine-tile')).toHaveCount(3);
       const client = localClient(stack.API_URL, stack.PUBLISHABLE_KEY || stack.ANON_KEY);

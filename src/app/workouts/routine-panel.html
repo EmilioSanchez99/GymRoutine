@@ -9,9 +9,9 @@
     [src]="'exercise-media/'+entry.exercise_id+'/miniatura.webp'"
     (error)="fallbackImage(thumb, store.photos()[entry.exercise_id])" />}
 </ng-template>
-<ng-template #card let-entry>
+<ng-template #card let-entry let-preview="preview">
   @if(entry.exercise.catalog_details?.personal){<p>Ejercicio personal · Sin imagen</p>}@else{<figure class="catalog-demonstration">
-    <a [href]="'exercise-media/'+entry.exercise_id+'/movimiento.webp'"
+    <a [attr.target]="preview ? '_blank' : null" rel="noopener" [href]="'exercise-media/'+entry.exercise_id+'/movimiento.webp'"
       [attr.aria-label]="'Ampliar la lámina de '+entry.exercise.name">
       <img #plate [src]="'exercise-media/'+entry.exercise_id+'/movimiento.webp'"
         [alt]="'Demostración de '+entry.exercise.name" loading="lazy"
@@ -22,14 +22,14 @@
          entry.exercise.catalog_details?.source_id === 'Dumbbell_Lying_Supination') {
       <p>La lámina muestra el giro con el antebrazo apoyado. En esta variante se realiza tumbado de lado.</p>
     }
-    <figcaption><a [href]="'exercise-media/creditos.html#'+entry.exercise_id">Créditos de la lámina</a></figcaption>
+    <figcaption><a [attr.target]="preview ? '_blank' : null" rel="noopener" [href]="'exercise-media/creditos.html#'+entry.exercise_id">Créditos de la lámina</a></figcaption>
   </figure>}
   @if (store.photos()[entry.exercise_id]; as original) {
     <details><summary>Imagen de la guía original</summary>
       <img class="exercise-photo" [src]="original" [alt]="'Guía BasicFit · '+entry.exercise.name" loading="lazy" />
     </details>
   }
-  <a class="action" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas',anadir:entry.exercise_id}">Añadir a mi rutina</a>
+  @if(!preview){<a class="action" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas',anadir:entry.exercise_id}">Añadir a mi rutina</a>}
   @if((entry.targetGrams ?? null)!==null){<p>Peso objetivo · {{entry.targetGrams/1000}} kg</p>}
   @if(entry.notes){<p>Notas · {{entry.notes}}</p>}
   @if(entry.dropCount){<p>Descargas por serie · {{entry.dropCount}}</p>}
@@ -41,7 +41,7 @@
   } @if(entry.exercise.source_page===11 && entry.exercise.source_position===9){
   <p>Alternativas de la guía · Elevaciones de rodillas o crunch inverso.</p>
   }
-  <details #history (toggle)="history.open && loadHistory(entry.exercise_id)">
+  @if(!preview){<details #history (toggle)="history.open && loadHistory(entry.exercise_id)">
     <summary>Historial del ejercicio</summary>
     @for(r of histories()[entry.exercise_id];track r.id){
     <p>
@@ -55,6 +55,7 @@
   <a class="action" routerLink="/progreso" [queryParams]="{ejercicio:entry.exercise_id}"
     >Progreso del ejercicio</a
   >
+  }
   @if(entry.exercise.source_page){<small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>}
   @else if(!entry.exercise.catalog_details?.personal){<small>Free Exercise DB · {{entry.exercise.catalog_details?.equipment}}</small>}
 </ng-template>
@@ -185,7 +186,7 @@
 </section>
 @if(view.history[0];as last){
 <p>Última sesión · {{last.dayName}} · {{last.localDate}}</p>
-} } @else if(programsOpen()){ @for(owner of [store.accountForTraining()?.owner];track owner){<app-program-manager [addExercise]="addExercise()"/>} } @else if (!libraryOpen() && view.active; as active) {
+} } @else if(programsOpen()){ @for(owner of [store.accountForTraining()?.owner];track owner){<app-program-manager [exerciseCard]="card" [addExercise]="addExercise()"/>} } @else if (!libraryOpen() && view.active; as active) {
 @if(view.activeSessions.length>1){
   <section class="panel"><h2>Sesiones en curso</h2><p>Elige cuál continuar. Puedes finalizar la otra como incompleta conservando sus series.</p>
     @for(session of view.activeSessions;track session.id){
@@ -316,7 +317,7 @@
 </section>
 }@else{
 <section>
-  <a class="tile" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}"><b>Mis rutinas</b><span>Gestionar ›</span></a>
+  <a class="tile routine-access" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}"><span class="number"><ion-icon name="clipboard-outline" aria-hidden="true" /></span><span class="tile-label"><b>Mis rutinas</b><small>{{ view.programs.length }} {{ view.programs.length === 1 ? 'rutina guardada' : 'rutinas guardadas' }}</small></span><ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" /></a>
   <h2>Entrenamientos</h2>
   @if(!view.selectedProgram){<p>Elige una rutina en Mis rutinas o crea la tuya para empezar.</p>}
   @for(slot of view.week;track slot.id){@if(slot.weekday===todayWeekday() && slot.day_id){<button (click)="store.start(slot.day_id)">Hoy · {{dayName(slot.day_id)}}</button>}}

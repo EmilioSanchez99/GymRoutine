@@ -159,6 +159,7 @@ El encargo de 1.1.0 amplía el alcance de la primera entrega del §39. Aplican �
 - [x] Separar la definición, la selección activa y el registro realizado. Guardar y archivar múltiples rutinas por cuenta.
 - [x] Crear y recuperar un borrador, configurar entrenamientos y ejercicios personales, programar la semana y guardar la rutina.
 - [x] Añadir desde la biblioteca y registrar series y descargas sobre snapshots independientes de la plantilla.
+- [x] Reproducir el prototipo aprobado de Mis rutinas y contrastar el recorrido móvil en Chromium y WebKit. [Comparativa y capturas](docs/design/reviews/mis-rutinas/README.md)
 - [ ] Validar en un teléfono físico la actualización instalada, el cierre en segundo plano y la reconexión antes de promover la versión.
 
 Fuera de esta candidata quedan plantillas adicionales, mejoras de superseries o calentamiento, nuevas herramientas RIR/RPE, progresión automática de cargas, enlaces compartidos, importación o exportación pública, biblioteca comunitaria, generación con IA y planificación por ciclos. Se conservan las técnicas de serie que ya formaban parte de 1.0.

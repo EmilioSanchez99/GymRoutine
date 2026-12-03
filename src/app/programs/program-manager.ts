@@ -1,5 +1,18 @@
 import { matchesExercise } from './catalog-search';
-import { Component, inject, input, signal, OnInit } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  signal,
+  OnInit,
+  ElementRef,
+  viewChild,
+  TemplateRef,
+  afterNextRender,
+  Injector,
+} from '@angular/core';
+import { IonIcon } from '@ionic/angular';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { RoutineStore } from '../workouts/routine-store';
@@ -30,11 +43,17 @@ import { ProgramTargetEditor } from './target-editor';
 
 @Component({
   selector: 'app-program-manager',
-  imports: [FormsModule, RouterLink, ProgramTargetEditor],
+  imports: [IonIcon, NgTemplateOutlet, FormsModule, RouterLink, ProgramTargetEditor],
   templateUrl: './program-manager.html',
   styleUrl: './program-manager.scss',
 })
 export class ProgramManager implements OnInit {
+  readonly exerciseCard =
+    input.required<
+      TemplateRef<{ $implicit: { exercise: Exercise; exercise_id: string }; preview: boolean }>
+    >();
+  private readonly injector = inject(Injector);
+  private pickerOffset = 0;
   readonly addExercise = input<string | null>(null);
   protected readonly store = inject(RoutineStore);
   private readonly router = inject(Router);
@@ -50,9 +69,126 @@ export class ProgramManager implements OnInit {
   protected search = '';
   protected muscle = '';
   protected equipment = '';
-  protected selected = new Map<string, Exercise>();
+  protected readonly labels = ['Rutina', 'Entrenamientos', 'Ejercicios', 'Semana', 'Resumen'];
+  protected readonly letters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  protected readonly goals = ['Hipertrofia', 'Fuerza', 'Resistencia', 'General'];
+  protected customGoal = false;
+  protected readonly expanded = signal('');
+  protected readonly editingDay = signal(0);
+  protected readonly modal = signal<'picker' | 'detail' | 'day' | 'entry' | 'personal' | null>(null);
+  protected readonly entry = signal<Target | null>(null);
+  protected readonly detail = signal<Exercise | null>(null);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private returnToPicker = false;
+  protected replacing: Target | null = null;
+  protected show(kind: NonNullable<ReturnType<typeof this.modal>>) {
+    const previous = this.modal();
+    if (previous === kind) return;
+    if (previous === 'picker') this.pickerOffset = this.dialog().nativeElement.scrollTop;
+    this.modal.set(kind);
+    const dialog = this.dialog().nativeElement;
+    if (!dialog.open) dialog.showModal();
+    afterNextRender(
+      () => {
+        dialog.querySelector<HTMLElement>('#modal-heading')?.focus({ preventScroll: true });
+        dialog.scrollTop = kind === 'picker' ? this.pickerOffset : 0;
+      },
+      { injector: this.injector },
+    );
+  }
+  protected dismiss() {
+    if (this.modal() === 'detail' || (this.modal() === 'personal' && this.returnToPicker))
+      this.show('picker');
+    else this.close();
+  }
+  protected close() {
+    this.dialog().nativeElement.close();
+    this.modal.set(null);
+    this.deleting = '';
+  }
+  protected selectDay(index: number) {
+    this.draft!.index = index;
+    this.persist();
+  }
+  protected configure(d: ProgramDay, index: number) {
+    this.selectDay(index);
+    this.expanded.set(this.expanded() === d.id ? '' : d.id);
+  }
+  protected editDay(index: number) {
+    this.selectDay(index);
+    this.show('day');
+  }
+  protected openPicker(replacing: Target | null = null) {
+    this.pickerOffset = 0;
+    this.replacing = replacing;
+    this.search = this.muscle = this.equipment = '';
+    this.show('picker');
+  }
+  protected choose(x: Exercise) {
+    if (!this.day) return;
+    if (this.replacing) {
+      Object.assign(this.replacing, newTarget(this.day, x));
+      this.persist();
+      this.entry.set(this.replacing);
+      this.replacing = null;
+      this.show('entry');
+    } else if (!this.hasExercise(x.id)) {
+      this.day.entries.push(newTarget(this.day, x));
+      this.persist();
+      this.show('picker');
+    }
+  }
+  protected hasExercise(id: string) {
+    return this.day?.entries.some((e) => e.exercise_id === id) ?? false;
+  }
+  protected exercise(id: string) {
+    return this.exercises.find((x) => x.id === id);
+  }
+  protected sets(entries: Target[]) {
+    const min = entries.reduce((n, e) => n + (e.min_sets || 0), 0);
+    const max = entries.reduce((n, e) => n + (e.max_sets || 0), 0);
+    return min === max ? String(min) : min + '–' + max;
+  }
+  protected get totalSets() {
+    return this.sets(this.program.days.flatMap(d => d.entries));
+  }
+  protected preview(d: ProgramDay) {
+    return d.entries.slice(0,2).map(e => this.name(e.exercise_id)).join(' · ');
+  }
+  protected get gymSlots() {
+    return this.program.week.filter((s) => s.activity === 'gym');
+  }
+  protected get activeDays() {
+    return new Set(this.gymSlots.map((s) => s.weekday)).size;
+  }
+  protected assigned(i: number) {
+    return this.gymSlots.some((s) => s.weekday === i);
+  }
+  protected initials(d: ProgramDay) {
+    return this.letters.filter((_, i) => this.scheduled(d.id, i + 1)).join(' · ') || '—';
+  }
+  protected muscles(d: ProgramDay) {
+    return [
+      ...new Set(
+        d.entries.map((e) => this.exercise(e.exercise_id)?.catalog_details?.muscle_group).filter(Boolean),
+      ),
+    ].join(' · ');
+  }
+  protected stepBack() {
+    if (this.draft!.step > 1) this.step(this.draft!.step - 1);
+    else this.draft = null;
+  }
+  protected goWeek(day: number) {
+    this.step(4);
+    this.editingDay.set(day);
+  }
+  protected editContents(d: ProgramDay, i: number) {
+    this.step(3);
+    this.selectDay(i);
+    this.expanded.set(d.id);
+  }
   protected deleting = '';
-  protected personalOpen = false;
+
   protected custom = privateExercise('', '', '', '', 'reps', '', 'variant');
   protected customVersion = 0;
   protected confirmDiscard = false;
@@ -64,6 +200,12 @@ export class ProgramManager implements OnInit {
   }
   protected get program() {
     return this.draft!.program;
+  }
+  protected get editingExisting() {
+    return this.view.programs.some((p) => p.id === this.program.id);
+  }
+  protected get activeName() {
+    return this.view.programs.find((p) => p.id === this.view.selectedProgram)?.name;
   }
   protected get exercises() {
     return this.view.availableExercises;
@@ -118,6 +260,9 @@ export class ProgramManager implements OnInit {
       return;
     }
     const program = source ? structuredClone(source) : newProgram();
+    this.customGoal = false;
+    this.expanded.set('');
+    this.editingDay.set(0);
     this.quick = false;
     this.draft = {
       program,
@@ -176,7 +321,9 @@ export class ProgramManager implements OnInit {
   }
   protected step(n: number) {
     this.draft!.step = n;
-    this.selected.clear();
+    this.dialog().nativeElement.closest('main')?.scrollTo({ top: 0 });
+    this.expanded.set('');
+    this.editingDay.set(0);
     void this.persist();
   }
   protected addDay() {
@@ -186,8 +333,7 @@ export class ProgramManager implements OnInit {
       if (e) day.entries.push(newTarget(day, e));
     }
     this.program.days.push(day);
-    this.draft!.index = this.program.days.length - 1;
-    void this.persist();
+    this.editDay(this.program.days.length - 1);
   }
   protected copyDay(d: ProgramDay) {
     const copy = duplicateDay(d, this.program.id);
@@ -205,23 +351,6 @@ export class ProgramManager implements OnInit {
     const next = index + delta;
     if (next < 0 || next >= rows.length) return;
     [rows[index], rows[next]] = [rows[next], rows[index]];
-    void this.persist();
-  }
-  protected pick(id: string, checked: boolean) {
-    const exercise = this.exercises.find((e) => e.id === id);
-    if (checked && exercise) this.selected.set(id, exercise);
-    else this.selected.delete(id);
-  }
-  protected addSelected() {
-    if (!this.day) return;
-    for (const exercise of this.selected.values()) this.day.entries.push(newTarget(this.day, exercise));
-    this.selected.clear();
-    void this.persist();
-  }
-  protected replace(entry: Target, id: string) {
-    const e = this.exercises.find((x) => x.id === id);
-    if (!e || !this.day) return;
-    Object.assign(entry, newTarget(this.day, e));
     void this.persist();
   }
   protected copyEntry(e: Target, target: string) {
@@ -355,7 +484,8 @@ export class ProgramManager implements OnInit {
   protected editCustom(e?: Exercise) {
     this.custom = e ? structuredClone(e) : privateExercise('', '', '', '', 'reps', '', 'variant');
     this.customVersion = this.version(this.custom.id);
-    this.personalOpen = true;
+    this.returnToPicker = this.modal() === 'picker';
+    this.show('personal');
   }
   protected async saveCustom(archived = false) {
     const e = this.custom;
@@ -375,11 +505,10 @@ export class ProgramManager implements OnInit {
         { id: e.id, version: this.customVersion, value: { kind: 'exercise', exercise, archived } },
       ])
     ) {
-      this.personalOpen = false;
       this.deleting = '';
-      if (!archived && this.day) {
-        this.selected.set(e.id, exercise);
-      }
+      if (this.returnToPicker && !archived) {
+        this.choose(exercise);
+      } else this.close();
     }
   }
   protected async resolve(row: LibraryRow, useRemote: boolean) {

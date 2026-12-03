@@ -14,12 +14,15 @@ test('añade y configura desde el catálogo sin alterar la guía ni imponer una 
   await page.getByRole('button', { name: 'Siguiente' }).click();
   await page.getByRole('button', { name: 'Añadir entrenamiento' }).click();
   await page.getByLabel('Nombre del entrenamiento').fill('Core');
+  await page.getByRole('button', { name: 'Listo' }).click();
   await page.getByRole('button', { name: 'Siguiente' }).click();
+  await page.getByRole('button', { name: 'Configurar ejercicios' }).click();
+  await page.getByRole('button', { name: 'Añadir ejercicio', exact: true }).click();
   await page.getByLabel('Buscar ejercicio').fill('Pallof');
-  await page.getByRole('checkbox', { name: 'Press Pallof' }).check();
-  await page.getByRole('button', { name: /Añadir seleccionados/ }).click();
+  await page.getByRole('button', { name: 'Añadir Press Pallof' }).click();
+  await page.getByRole('button', { name: 'Listo' }).click();
   await page.getByRole('button', { name: '5. Resumen' }).click();
-  await page.getByRole('checkbox', { name: 'Activar al guardar' }).check();
+  await page.getByRole('switch', { name: 'Activar al guardar' }).click();
   await page.getByRole('button', { name: 'Guardar rutina', exact: true }).click();
   await expect(
     page.locator('article').filter({ has: page.getByRole('heading', { name: 'Sesiones libres' }) }),

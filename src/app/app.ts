@@ -5,6 +5,15 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { IonApp, IonIcon } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
+  clipboardOutline,
+  addOutline,
+  closeOutline,
+  arrowBackOutline,
+  chevronDownOutline,
+  chevronUpOutline,
+  ellipsisHorizontal,
+  documentTextOutline,
+  checkmarkCircleOutline,
   homeOutline,
   barbellOutline,
   calendarOutline,
@@ -59,6 +68,15 @@ export class App {
 
 export function registerIcons() {
   addIcons({
+      clipboardOutline,
+      addOutline,
+      closeOutline,
+      arrowBackOutline,
+      chevronDownOutline,
+      chevronUpOutline,
+      ellipsisHorizontal,
+      documentTextOutline,
+      checkmarkCircleOutline,
       homeOutline,
       barbellOutline,
       calendarOutline,

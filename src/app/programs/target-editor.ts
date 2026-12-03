@@ -4,6 +4,37 @@ import type { Target } from './program';
 @Component({
   selector: 'app-program-target',
   imports: [FormsModule],
+  styles: `
+    .edit-fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      align-content: start;
+    }
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      color: var(--ion-text-color);
+    }
+    small,
+    h3,
+    label:has(textarea) {
+      grid-column: 1/-1;
+    }
+    h3 {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin: 2px 0 0;
+    }
+  `,
   template: ` <div class="edit-fields">
     <label
       >Series<input
@@ -51,6 +82,7 @@ import type { Target } from './program';
         [ngModel]="entry().min_rest"
         (ngModelChange)="entry().min_rest = $event; entry().max_rest = $event; changed.emit()"
     /></label>
+    <h3>Opciones adicionales</h3>
     <label
       >Peso objetivo (kg)<input
         type="number"

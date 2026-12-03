@@ -24,7 +24,7 @@ test('dos instalaciones conservan una edición de rutina incompatible hasta eleg
     p.locator('article').filter({ has: p.getByRole('heading', { name, exact: true }) });
   const rename = async (p: Page, name: string) => {
     const original = card(p, 'Gimnasio + escalada (copia)');
-    await original.locator('summary').first().click();
+    await original.getByRole('button',{name:/Acciones de /}).click();
     await original.getByRole('button', { name: 'Editar rutina' }).click();
     await p.getByLabel('Nombre de la rutina').fill(name);
     await p.getByRole('button', { name: '5. Resumen' }).click();
@@ -32,7 +32,7 @@ test('dos instalaciones conservan una edición de rutina incompatible hasta eleg
     await expect(card(p, name)).toBeVisible();
   };
   await open(page);
-  await card(page, 'Gimnasio + escalada').locator('summary').first().click();
+  await card(page, 'Gimnasio + escalada').getByRole('button',{name:/Acciones de /}).click();
   await page.getByRole('button', { name: 'Duplicar rutina' }).click();
   await expect(card(page, 'Gimnasio + escalada (copia)')).toBeVisible();
   await confirmed(page);

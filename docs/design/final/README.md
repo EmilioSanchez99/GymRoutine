@@ -45,6 +45,6 @@ Las capturas muestran una cuenta temporal con una rutina creada desde cero. El a
 | Vista a 402 × 874 | Chromium | WebKit |
 |---|---|---|
 | Mis rutinas | [Claro](chromium-light-402/programs.png) · [Oscuro](chromium-dark-402/programs.png) | [Claro](webkit-light-402/programs.png) · [Oscuro](webkit-dark-402/programs.png) |
-| Resumen del asistente | [Claro](chromium-light-402/program-wizard.png) · [Oscuro](chromium-dark-402/program-wizard.png) | [Claro](webkit-light-402/program-wizard.png) · [Oscuro](webkit-dark-402/program-wizard.png) |
+| Resumen del asistente | [Claro](chromium-light-402/program-summary.png) · [Oscuro](chromium-dark-402/program-summary.png) | [Claro](webkit-light-402/program-summary.png) · [Oscuro](webkit-dark-402/program-summary.png) |
 
-Con la misma variable de capturas, ejecuta `e2e/programs.spec.ts` en cada navegador por separado. El recorrido comprueba también que la lista cabe a 360, 430 y 1024 px en ambos temas.
+La [revisión visual completa](../reviews/mis-rutinas/README.md) compara los cinco prototipos aprobados con la aplicación e incluye trece vistas por navegador y tema.

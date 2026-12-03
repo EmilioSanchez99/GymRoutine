@@ -1,24 +1,26 @@
-<a routerLink="/entrenamientos">‹ Entrenamientos</a>
-<header>
-  <h1>{{ quick ? 'Añadir a mi rutina' : 'Mis rutinas' }}</h1>
-</header>
+@if (!draft || quick) {
+  <a class="backlink" routerLink="/entrenamientos">‹ Entrenamientos</a>
+  <header>
+    <h1>{{ quick ? "Añadir a mi rutina" : "Mis rutinas" }}</h1>
+  </header>
+}
 @if (failure()) {
   <p role="alert">{{ failure() }}</p>
 }
-@if (message()) {
+@if (message() && !draft) {
   <p role="status">{{ message() }}</p>
 }
 @if (!ready()) {
   <p>Abriendo rutinas…</p>
 } @else {
   @for (c of view.libraryConflicts; track c.id) {
-    <section class="panel">
+    <section class="panel stack">
       <h2>Edición simultánea</h2>
       <p>Otro dispositivo guardó la versión {{ c.version }}. Tu edición sigue guardada aquí.</p>
       <details>
         <summary>Revisar la versión recibida</summary>
         @switch (c.value.kind) {
-          @case ('program') {
+          @case ("program") {
             <p>{{ c.value.program.name }} · {{ slots(c.value.program) }}</p>
             @for (d of c.value.program.days; track d.id) {
               <p>{{ d.name }}</p>
@@ -32,11 +34,11 @@
               }
             }
           }
-          @case ('exercise') {
+          @case ("exercise") {
             <p>{{ c.value.exercise.name }} · {{ c.value.exercise.technique }}</p>
           }
-          @case ('active') {
-            <p>{{ c.value.selected || 'Sin rutina activa' }}</p>
+          @case ("active") {
+            <p>{{ c.value.selected || "Sin rutina activa" }}</p>
           }
         }
       </details>
@@ -46,42 +48,53 @@
   }
   @if (!draft) {
     @if (pendingDraft) {
-      <section class="panel">
-        <h2>Borrador guardado</h2>
-        <p>{{ pendingDraft.program.name || 'Nueva rutina' }} · Paso {{ pendingDraft.step }}</p>
-        <button (click)="resume()">Continuar borrador</button
-        ><button (click)="confirmDiscard = true">Descartar…</button>
+      <section class="panel stack">
+        <div class="row">
+          <span class="tint"><ion-icon name="document-text-outline" /></span
+          ><span class="grow"
+            ><small>Borrador guardado</small
+            ><strong>{{ pendingDraft.program.name || "Nueva rutina" }}</strong></span
+          >
+        </div>
+        <p>Paso {{ pendingDraft.step }} de 5 · {{ labels[pendingDraft.step - 1] }}</p>
+        <progress [value]="pendingDraft.step" max="5" aria-label="Progreso del borrador"></progress>
+        <div class="actions">
+          <button class="cta" (click)="resume()">Continuar borrador</button
+          ><button (click)="confirmDiscard = true">Descartar…</button>
+        </div>
         @if (confirmDiscard) {
           <button (click)="discard()">Confirmar descarte</button
           ><button (click)="confirmDiscard = false">Cancelar</button>
         }
       </section>
     }
-    <button class="cta" (click)="edit()">Crear rutina</button>
+    <button class="cta" (click)="edit()"><ion-icon name="add-outline" /> Crear rutina</button>
     @for (p of view.programs; track p.id) {
       <article class="panel stack">
-        <h2>{{ p.name }}</h2>
-        <small
-          >{{ p.id === view.selectedProgram ? 'Activa' : 'Inactiva' }} · {{ p.days.length }}
-          {{ p.days.length === 1 ? 'entrenamiento' : 'entrenamientos' }} · {{ count(p) }}
-          {{ count(p) === 1 ? 'ejercicio' : 'ejercicios' }}</small
-        >
-        @if (p.description) {
-          <p>{{ p.description }}</p>
-        }
-        <p>{{ slots(p) }}</p>
-        <details>
-          <summary>Entrenamientos y acciones</summary>
-          @for (d of p.days; track d.id) {
-            <details>
-              <summary>{{ d.name }} · {{ d.entries.length }} ejercicios</summary>
-              @for (e of d.entries; track e.id) {
-                <p>{{ name(e.exercise_id) }} · {{ e.min_sets }} series</p>
-              }
-              <button (click)="start(d.id)">Iniciar {{ d.name }}</button>
-            </details>
-          }
-          <div class="actions">
+        <div class="row">
+          <span class="tint"><ion-icon name="clipboard-outline" /></span>
+          <h2 class="grow">{{ p.name }}</h2>
+          <button
+            class="iconbtn"
+            [attr.popovertarget]="'menu-' + p.id"
+            [attr.aria-label]="'Acciones de ' + p.name"
+          >
+            <ion-icon name="ellipsis-horizontal" />
+          </button>
+        </div>
+        <div popover="auto" class="routine-menu" [id]="'menu-' + p.id">
+          <div class="row">
+            <strong class="grow">{{ p.name }}</strong
+            ><button
+              class="iconbtn"
+              [attr.popovertarget]="'menu-' + p.id"
+              popovertargetaction="hide"
+              aria-label="Cerrar acciones"
+            >
+              <ion-icon name="close-outline" />
+            </button>
+          </div>
+          <div class="menu-items">
             <button (click)="edit(p)">Editar rutina</button
             ><button (click)="duplicate(p)">Duplicar rutina</button>
             @if (p.id !== view.selectedProgram) {
@@ -98,6 +111,27 @@
             </p>
             <button (click)="archive(p)">Confirmar eliminación</button
             ><button (click)="deleting = ''">Cancelar</button>
+          }
+        </div>
+        <small
+          >{{ p.id === view.selectedProgram ? "Activa" : "Inactiva" }} · {{ p.days.length }}
+          {{ p.days.length === 1 ? "entrenamiento" : "entrenamientos" }} · {{ count(p) }}
+          {{ count(p) === 1 ? "ejercicio" : "ejercicios" }}</small
+        >
+        @if (p.description) {
+          <p>{{ p.description }}</p>
+        }
+        <p>{{ slots(p) }}</p>
+        <details>
+          <summary class="menu-label">Ver entrenamientos</summary>
+          @for (d of p.days; track d.id) {
+            <details>
+              <summary>{{ d.name }} · {{ d.entries.length }} ejercicios</summary>
+              @for (e of d.entries; track e.id) {
+                <p>{{ name(e.exercise_id) }} · {{ e.min_sets }} series</p>
+              }
+              <button (click)="start(d.id)">Iniciar {{ d.name }}</button>
+            </details>
           }
         </details>
       </article>
@@ -130,114 +164,440 @@
         </select></label
       >
       @if (day; as d) {
-        <section class="panel">
+        <section class="panel stack">
           <h2>{{ name(d.entries[d.entries.length - 1].exercise_id) }}</h2>
           <app-program-target [entry]="d.entries[d.entries.length - 1]" />
         </section>
       }
     } @else {
-      <nav class="program-steps" aria-label="Pasos de la rutina">
-        @for (
-          label of ['Rutina', 'Entrenamientos', 'Ejercicios', 'Semana', 'Resumen'];
-          track label;
-          let i = $index
-        ) {
-          <button [attr.aria-current]="draft.step === i + 1 ? 'step' : null" (click)="step(i + 1)">
-            {{ i + 1 }}. {{ label }}
+      <header class="wizard-title row">
+        <button class="back iconbtn" aria-label="Volver a Mis rutinas" (click)="draft = null">
+          <ion-icon name="arrow-back-outline" aria-hidden="true" />
+        </button>
+        <h1>{{ editingExisting ? "Editar rutina" : "Crear rutina" }}</h1>
+        <small>Paso {{ draft.step }} de 5</small>
+      </header>
+      <div class="steps" role="navigation" aria-label="Pasos de la rutina">
+        @for (label of labels; track label; let i = $index) {
+          <button
+            [class.done]="draft.step > i + 1"
+            [class.current]="draft.step === i + 1"
+            [attr.aria-current]="draft.step === i + 1 ? 'step' : null"
+            [attr.aria-label]="i + 1 + '. ' + label"
+            (click)="step(i + 1)"
+          >
+            <span class="dot">
+              @if (draft.step > i + 1) {
+                <ion-icon name="checkmark-outline" aria-hidden="true" />
+              } @else {
+                {{ i + 1 }}
+              }</span
+            >{{ i === 1 ? "Entrenos" : label }}
           </button>
         }
-      </nav>
+      </div>
       @switch (draft.step) {
         @case (1) {
-          <section class="panel stack">
+          <header>
             <h2>Información general</h2>
+            <small>Elige un nombre para reconocer tu rutina.</small>
+          </header>
+          <section class="panel stack">
             <label
               >Nombre de la rutina<input
+                #routineName="ngModel"
+                required
+                placeholder="Ej. Fuerza de tres días"
+                [attr.aria-invalid]="routineName.touched && !program.name.trim()"
                 [ngModel]="program.name"
                 (ngModelChange)="program.name = $event; persist()"
-                required
             /></label>
+            @if (routineName.touched && !program.name.trim()) {
+              <small role="alert">Escribe un nombre para continuar.</small>
+            }
             <label
-              >Descripción<textarea
+              >Descripción (opcional)<textarea
+                placeholder="¿Cómo quieres entrenar?"
                 [ngModel]="program.description"
                 (ngModelChange)="program.description = $event; persist()"
               ></textarea>
             </label>
-            <label
-              >Objetivo<input
-                list="objetivos-rutina"
-                [ngModel]="program.goal"
-                (ngModelChange)="program.goal = $event; persist()" /></label
-            ><datalist id="objetivos-rutina">
-              <option>Hipertrofia</option>
-              <option>Fuerza</option>
-              <option>Resistencia muscular</option>
-              <option>Acondicionamiento general</option>
-            </datalist>
+            <strong>Objetivo <small>(opcional)</small></strong>
+            <div class="chips">
+              @for (g of goals; track g) {
+                <button
+                  [attr.aria-pressed]="program.goal === g"
+                  (click)="program.goal = program.goal === g ? '' : g; customGoal = false; persist()"
+                >
+                  {{ g }}
+                </button>
+              }
+              <button
+                [attr.aria-pressed]="customGoal || (!!program.goal && !goals.includes(program.goal))"
+                (click)="
+                  customGoal = true;
+                  program.goal = goals.includes(program.goal) ? '' : program.goal;
+                  persist()
+                "
+              >
+                Personalizado
+              </button>
+            </div>
+            @if (customGoal || (program.goal && !goals.includes(program.goal))) {
+              <label
+                >Objetivo personalizado<input
+                  [ngModel]="program.goal"
+                  (ngModelChange)="program.goal = $event; persist()"
+              /></label>
+            }
           </section>
         }
         @case (2) {
-          <h2>Entrenamientos</h2>
+          <header>
+            <h2>Tus entrenamientos</h2>
+            <small>Añade los entrenamientos que componen tu rutina.</small>
+          </header>
           @for (d of program.days; track d.id; let i = $index) {
-            <section class="panel stack">
-              <label
-                >Nombre del entrenamiento<input
-                  [ngModel]="d.name"
-                  (ngModelChange)="d.name = $event; persist()"
-                  required
-              /></label>
-              <label
-                >Descripción del entrenamiento<textarea
-                  [ngModel]="d.description"
-                  (ngModelChange)="d.description = $event; persist()"
-                ></textarea>
-              </label>
-              <div class="actions">
-                <button [disabled]="$first" (click)="move(program.days, i, -1)">Subir</button
-                ><button [disabled]="$last" (click)="move(program.days, i, 1)">Bajar</button
-                ><button (click)="copyDay(d)">Duplicar</button
-                ><button (click)="deleting = d.id">Quitar…</button>
-              </div>
-              @if (deleting === d.id) {
-                <button (click)="removeDay(d); deleting = ''">Confirmar quitar entrenamiento</button
-                ><button (click)="deleting = ''">Cancelar</button>
-              }
-            </section>
+            <div class="panel row">
+              <span class="tint"><ion-icon name="barbell-outline" aria-hidden="true" /></span
+              ><span class="grow"
+                ><strong>{{ d.name || "Entrenamiento " + (i + 1) }}</strong
+                ><small>{{ i + 1 }} · {{ d.entries.length }} ejercicios</small>
+                @if (d.description) {
+                  <small>{{ d.description }}</small>
+                }</span
+              ><button class="iconbtn" [attr.aria-label]="'Editar ' + d.name" (click)="editDay(i)">
+                <ion-icon name="pencil-outline" aria-hidden="true" />
+              </button>
+            </div>
           }
-          <button (click)="addDay()">Añadir entrenamiento</button>
+          <button class="dash" (click)="addDay()">
+            <ion-icon name="add-outline" aria-hidden="true" /> Añadir entrenamiento
+          </button>
         }
         @case (3) {
-          @if (day; as d) {
-            <label
-              >Entrenamiento<select [(ngModel)]="draft.index" (ngModelChange)="selected.clear(); persist()">
-                @for (other of program.days; track other.id; let i = $index) {
-                  <option [ngValue]="i">{{ other.name || 'Entrenamiento ' + (i + 1) }}</option>
+          <header>
+            <h2>Tus entrenamientos</h2>
+            <small>Selecciona un entrenamiento para configurar sus ejercicios.</small>
+          </header>
+          @for (d of program.days; track d.id; let i = $index) {
+            <section class="panel stack">
+              <button class="fullrow" [attr.aria-expanded]="expanded() === d.id" (click)="configure(d, i)">
+                <span class="tint"><ion-icon name="barbell-outline" aria-hidden="true" /></span
+                ><span class="grow"
+                  ><strong>{{ d.name || "Entrenamiento " + (i + 1) }}</strong
+                  ><small>{{ muscles(d) || d.description }}</small></span
+                ><ion-icon
+                  [name]="expanded() === d.id ? 'chevron-up-outline' : 'chevron-down-outline'"
+                  aria-hidden="true"
+                />
+              </button>
+              <div class="row between">
+                <small>{{ d.entries.length }} ejercicios · {{ sets(d.entries) }} series</small
+                ><small [class.accent]="d.entries.length">{{
+                  d.entries.length ? "Configurado" : "Sin configurar"
+                }}</small>
+              </div>
+              @if (expanded() === d.id) {
+                @for (e of d.entries; track e.id; let j = $index) {
+                  <button
+                    class="exrow fullrow"
+                    [attr.aria-label]="'Configurar ' + name(e.exercise_id)"
+                    (click)="entry.set(e); show('entry')"
+                  >
+                    <ng-container
+                      *ngTemplateOutlet="thumb; context: { $implicit: exercise(e.exercise_id) }"
+                    />
+                    <span class="grow"
+                      ><strong>{{ name(e.exercise_id) }}</strong
+                      ><small>{{ exercise(e.exercise_id)?.catalog_details?.muscle_group }}</small
+                      ><small
+                        >{{ e.min_sets }} series · {{ e.min_seconds ?? e.min_reps }}
+                        @if ((e.max_seconds ?? e.max_reps) !== (e.min_seconds ?? e.min_reps)) {
+                          –{{ e.max_seconds ?? e.max_reps }}
+                        }
+                        {{ e.min_seconds ? "s" : "reps" }} · {{ e.min_rest }} s pausa
+                        @if (e.dropCount) {
+                          · Descargas
+                        }
+                      </small></span
+                    ><ion-icon name="pencil-outline" aria-hidden="true" />
+                  </button>
+                } @empty {
+                  <small>Todavía no has añadido ejercicios.</small>
                 }
-              </select></label
-            >
-            <h2>Ejercicios de {{ d.name }}</h2>
-            @for (e of d.entries; track e.id; let i = $index) {
-              <details class="panel">
-                <summary>{{ i + 1 }}. {{ name(e.exercise_id) }}</summary>
-                <app-program-target [entry]="e" (changed)="persist()" />
-                <div class="actions">
-                  <button [disabled]="$first" (click)="move(d.entries, i, -1)">Subir ejercicio</button
-                  ><button [disabled]="$last" (click)="move(d.entries, i, 1)">Bajar ejercicio</button>
-                  <button (click)="deleting = e.id">Quitar ejercicio…</button>
+                <button class="dash" (click)="openPicker()">
+                  <ion-icon name="add-outline" aria-hidden="true" /> Añadir ejercicio
+                </button>
+              } @else {
+                @if(d.entries.length){<small>{{preview(d)}}</small>}
+                <button (click)="configure(d, i)">Configurar ejercicios</button>
+              }
+            </section>
+          } @empty {
+            <button class="dash" (click)="step(2)">Crear un entrenamiento</button>
+          }
+        }
+        @case (4) {
+          <header>
+            <h2>Planifica tu semana</h2>
+            <small>Organiza tus entrenamientos como prefieras.</small>
+          </header>
+          <ng-container *ngTemplateOutlet="strip" />
+          <section class="panel weeklist">
+            @for (label of weekdays; track label; let i = $index) {
+              <button
+                class="fullrow dayrow"
+                [attr.aria-expanded]="editingDay() === i + 1"
+                (click)="editingDay.set(editingDay() === i + 1 ? 0 : i + 1)"
+              >
+                <b class="letter" [class.accent]="assigned(i + 1)">{{ letters[i] }}</b
+                ><span class="grow"
+                  ><strong>{{ label }}</strong
+                  ><small [class.accent]="assigned(i + 1)">{{ scheduledNames(i + 1) }}</small></span
+                ><span class="day-action"
+                  ><ion-icon [name]="assigned(i + 1) ? 'pencil-outline' : 'add-outline'"
+                /></span>
+              </button>
+              @if (editingDay() === i + 1) {
+                <div class="inline-editor" role="group" [attr.aria-label]="'Asignaciones del ' + label">
+                  <small>Asignar entrenamientos</small>
+                  @for (d of program.days; track d.id) {
+                    <label class="choice"
+                      ><input
+                        type="checkbox"
+                        #box
+                        [checked]="scheduled(d.id, i + 1)"
+                        (change)="schedule(d, i + 1, box.checked)"
+                      />{{ d.name }}</label
+                    >
+                  } @empty {
+                    <button (click)="step(2)">Crear un entrenamiento</button>
+                  }
+                  <button (click)="editingDay.set(0)">Confirmar</button>
                 </div>
-                @if (deleting === e.id) {
-                  <button (click)="d.entries.splice(i, 1); deleting = ''; persist()">
-                    Confirmar quitar ejercicio</button
-                  ><button (click)="deleting = ''">Cancelar</button>
-                }
-                <label
-                  >Sustituir por<select #replacement>
-                    <option value="">Elegir ejercicio</option>
-                    @for (x of exercises; track x.id) {
-                      <option [value]="x.id">{{ x.name }}</option>
-                    }
-                  </select></label
-                ><button (click)="replace(e, replacement.value)">Sustituir ejercicio</button>
+              }
+            }
+          </section>
+          <div class="stats">
+            <span
+              ><b>{{ activeDays }}</b
+              >Días activos</span
+            ><span
+              ><b>{{ 7 - activeDays }}</b
+              >Días libres</span
+            ><span
+              ><b>{{ gymSlots.length }}</b
+              >Entrenos</span
+            >
+          </div>
+        }
+        @case (5) {
+          <header class="center">
+            <span class="hero-icon"><ion-icon name="checkmark-circle-outline" aria-hidden="true" /></span>
+            <h2>¡Tu rutina está lista!</h2>
+            <small>Revisa tu planificación antes de guardar.</small>
+          </header>
+          <section class="panel stack">
+            <h2>{{ program.name || "Rutina sin nombre" }}</h2>
+            @if (program.goal) {
+              <small>{{ program.goal }}</small>
+            }
+            @if (program.description) {
+              <p>{{ program.description }}</p>
+            }
+            <div class="stats">
+              <span
+                ><b>{{ program.days.length }}</b
+                >Entrenamientos</span
+              ><span
+                ><b>{{ count(program) }}</b
+                >Ejercicios</span
+              ><span
+                ><b>{{ totalSets }}</b
+                >Series</span
+              >
+            </div>
+          </section>
+          <div class="row between">
+            <strong>Distribución semanal</strong><small class="accent">{{ activeDays }} {{activeDays === 1 ? "día" : "días"}}</small>
+          </div>
+          <ng-container *ngTemplateOutlet="strip" /> <strong>Entrenamientos</strong>
+          @for (d of program.days; track d.id; let i = $index) {
+            <button class="panel fullrow" (click)="editContents(d, i)">
+              <span class="tint initials">{{ initials(d) }}</span
+              ><span class="grow"
+                ><strong>{{ d.name }}</strong
+                ><small>{{ d.entries.length }} ejercicios · {{ sets(d.entries) }} series</small
+                ><small>{{ muscles(d) }}</small><small>{{preview(d)}}</small></span
+              ><ion-icon name="chevron-forward-outline" aria-hidden="true" />
+            </button>
+          }
+          <button
+            class="panel fullrow"
+            role="switch"
+            aria-label="Activar al guardar"
+            [attr.aria-checked]="draft.activate"
+            (click)="draft.activate = !draft.activate; persist()"
+          >
+            <span class="grow"
+              ><strong>Activar al guardar</strong
+              ><small>{{
+                activeName && view.selectedProgram !== program.id
+                  ? "Sustituye a " + activeName + " como rutina activa."
+                  : "Utilizar esta rutina como tu programa actual."
+              }}</small></span
+            ><span class="switch" [class.on]="draft.activate"><i></i></span>
+          </button>
+        }
+      }
+      <div class="wizard-actions">
+        <button (click)="stepBack()" aria-label="Atrás">
+          <ion-icon name="arrow-back-outline" aria-hidden="true" />
+        </button>
+        @if (draft.step < 5) {
+          <button class="cta" [disabled]="draft.step === 1 && !program.name.trim()" (click)="step(draft.step + 1)">Siguiente</button>
+        } @else {
+          <button class="cta" [disabled]="busy" (click)="save()">Guardar rutina</button>
+        }
+      </div>
+    }
+    @if (!quick && draft.version !== version(program.id)) {
+      <p>Hay una edición más reciente. Puedes guardar este borrador como otra rutina.</p>
+      <button (click)="saveAsCopy()">Guardar borrador como copia</button>
+    }
+    @if (quick) {
+      <button class="cta" [disabled]="busy" (click)="save()">
+        {{ quick ? "Confirmar incorporación" : "Guardar rutina" }}
+      </button>
+    }
+  }
+}
+
+<ng-template #thumb let-x>
+  @if (x && !x.catalog_details?.personal) {
+    <span class="thumbwrap"
+      ><span class="tint"><ion-icon name="barbell-outline" /></span
+      ><img
+        #thumbnail
+        (error)="thumbnail.hidden = true"
+        class="thumb"
+        loading="lazy"
+        [src]="'exercise-media/' + x.id + '/miniatura.webp'"
+        alt=""
+    /></span>
+  } @else {
+    <span class="tint"><ion-icon name="barbell-outline" aria-hidden="true" /></span>
+  }
+</ng-template>
+<ng-template #strip
+  ><div class="panel weekstrip">
+    @for (label of weekdays; track label; let i = $index) {
+      <button
+        [attr.aria-label]="label"
+        [class.selected]="draft?.step === 4 && editingDay() === i + 1"
+        (click)="draft?.step === 5 ? goWeek(i + 1) : editingDay.set(editingDay() === i + 1 ? 0 : i + 1)"
+      >
+        <small>{{ letters[i] }}</small
+        ><span [class.marked]="assigned(i + 1)">
+          @if (assigned(i + 1)) {
+            <ion-icon [name]="draft?.step === 5 ? 'checkmark-outline' : 'barbell-outline'" />
+          } @else {
+            –
+          }
+        </span>
+      </button>
+    }
+  </div></ng-template
+>
+<dialog
+  #dialog
+  aria-labelledby="modal-heading"
+  (cancel)="$event.preventDefault(); dismiss()"
+>
+  <div class="dialog-body">
+    <header class="row">
+      <h2 class="grow" id="modal-heading" tabindex="-1">
+        {{
+          modal() === "picker"
+            ? replacing
+              ? "Sustituir ejercicio"
+              : "Añadir ejercicio"
+            : modal() === "detail"
+              ? detail()?.name
+              : modal() === "entry" && entry()
+                ? name(entry()!.exercise_id)
+                : modal() === "personal"
+                  ? "Ejercicio personal"
+                  : "Editar entrenamiento"
+        }}
+      </h2>
+      <button class="iconbtn" aria-label="Cerrar" (click)="dismiss()">
+        <ion-icon name="close-outline" aria-hidden="true" />
+      </button>
+    </header>
+    @if (failure()) {
+      <p role="alert">{{ failure() }}</p>
+    }
+    @switch (modal()) {
+      @case ("day") {
+        @if (day; as d) {
+          <label
+            >Nombre del entrenamiento<input
+              required
+              [ngModel]="d.name"
+              (ngModelChange)="d.name = $event; persist()"
+          /></label>
+          <label
+            >Descripción del entrenamiento<textarea
+              [ngModel]="d.description"
+              (ngModelChange)="d.description = $event; persist()"
+            ></textarea>
+          </label>
+          <div class="actions">
+            <button
+              [disabled]="draft!.index === 0"
+              (click)="move(program.days, draft!.index, -1); selectDay(program.days.indexOf(d))"
+            >
+              Subir</button
+            ><button
+              [disabled]="draft!.index === program.days.length - 1"
+              (click)="move(program.days, draft!.index, 1); selectDay(program.days.indexOf(d))"
+            >
+              Bajar
+            </button>
+            <button (click)="copyDay(d); close()">Duplicar</button
+            ><button (click)="deleting = d.id">Quitar…</button>
+          </div>
+          @if (deleting === d.id) {
+            <button (click)="removeDay(d); close()">Confirmar quitar entrenamiento</button>
+          }
+          <button class="cta" (click)="close()">Listo</button>
+        }
+      }
+      @case ("entry") {
+        @if (entry(); as e) {
+          @if (day; as d) {
+            <app-program-target [entry]="e" (changed)="persist()" />
+            <details>
+              <summary>Organizar ejercicio</summary>
+              <div class="stack">
+                <div class="actions">
+                  <button
+                    [disabled]="d.entries.indexOf(e) === 0"
+                    (click)="move(d.entries, d.entries.indexOf(e), -1)"
+                  >
+                    Subir ejercicio
+                  </button>
+                  <button
+                    [disabled]="d.entries.indexOf(e) === d.entries.length - 1"
+                    (click)="move(d.entries, d.entries.indexOf(e), 1)"
+                  >
+                    Bajar ejercicio
+                  </button>
+                </div>
+                <button (click)="openPicker(e)">Sustituir ejercicio</button
+                ><button (click)="copyEntry(e, d.id); close()">Duplicar ejercicio</button>
                 @if (program.days.length > 1) {
                   <label
                     >Copiar a<select #target>
@@ -246,175 +606,132 @@
                         @if (other.id !== d.id) {
                           <option [value]="other.id">{{ other.name }}</option>
                         }
-                      }</select
-                    ><button (click)="copyEntry(e, target.value)">Copiar ejercicio</button></label
-                  >
+                      }
+                    </select></label
+                  ><button [disabled]="!target.value" (click)="copyEntry(e, target.value); close()">
+                    Copiar ejercicio
+                  </button>
                 }
-              </details>
-            }
-            <section class="panel stack">
-              <h2>Seleccionar ejercicios</h2>
-              <label>Buscar ejercicio<input type="search" [(ngModel)]="search" /></label>
-              <label
-                >Grupo muscular<select [(ngModel)]="muscle">
-                  <option value="">Todos</option>
-                  @for (g of groups; track g) {
-                    <option>{{ g }}</option>
-                  }
-                </select></label
-              >
-              <label
-                >Equipamiento<select [(ngModel)]="equipment">
-                  <option value="">Todos</option>
-                  @for (g of equipmentList; track g) {
-                    <option>{{ g }}</option>
-                  }
-                </select></label
-              >
-              <button (click)="editCustom()">Crear ejercicio personal</button>
-              <div class="program-picker">
-                @for (x of filtered(); track x.id) {
-                  <div>
-                    <label
-                      ><input
-                        type="checkbox"
-                        [checked]="selected.has(x.id)"
-                        #pickBox
-                        (change)="pick(x.id, pickBox.checked)"
-                      />{{ x.name }}
-                      @if (x.catalog_details?.personal) {
-                        <small>Personal</small>
-                      }
-                    </label>
-                    <details>
-                      <summary>Ficha técnica</summary>
-                      <p>{{ x.technique }}</p>
-                      <p>{{ x.muscles }}</p>
-                      @if (!x.catalog_details?.personal) {
-                        <img
-                          loading="lazy"
-                          [src]="'exercise-media/' + x.id + '/movimiento.webp'"
-                          [alt]="x.name"
-                        />
-                      } @else {
-                        <small>Ejercicio personal sin imagen</small>
-                      }
-                    </details>
-                  </div>
-                } @empty {
-                  <p>Ningún ejercicio coincide.</p>
+                <button (click)="deleting = e.id">Quitar ejercicio…</button>
+                @if (deleting === e.id) {
+                  <button (click)="d.entries.splice(d.entries.indexOf(e), 1); persist(); close()">
+                    Confirmar quitar ejercicio
+                  </button>
                 }
               </div>
-              <button [disabled]="!selected.size" (click)="addSelected()">
-                Añadir seleccionados ({{ selected.size }})
-              </button>
-            </section>
-          } @else {
-            <button (click)="step(2)">Crear un entrenamiento</button>
+            </details>
+            <button class="cta" (click)="close()">Listo</button>
           }
         }
-        @case (4) {
-          <h2>Planificación semanal</h2>
-          @for (label of weekdays; track label; let i = $index) {
-            <section class="panel">
-              <h3>{{ label }}</h3>
-              @for (d of program.days; track d.id) {
-                <label
-                  ><input
-                    type="checkbox"
-                    #box
-                    [checked]="scheduled(d.id, i + 1)"
-                    (change)="schedule(d, i + 1, box.checked)"
-                  />{{ d.name }}</label
-                >
-              }
-            </section>
-          }
-        }
-        @case (5) {
-          <section class="panel">
-            <h2>{{ program.name || 'Resumen de la rutina' }}</h2>
-            <p>{{ program.description }}</p>
-            @for (d of program.days; track d.id) {
-              <h3>{{ d.name }}</h3>
-              @for (e of d.entries; track e.id) {
-                <p>
-                  {{ name(e.exercise_id) }} · {{ e.min_sets }} series · {{ e.min_seconds ?? e.min_reps }}–{{
-                    e.max_seconds ?? e.max_reps
-                  }}
-                  {{ e.min_seconds ? 's' : 'reps' }}
-                </p>
-              }
+      }
+      @case ("picker") {
+        <small>{{ day?.name }}</small
+        ><label
+          >Buscar ejercicio<input type="search" placeholder="Buscar por nombre" [(ngModel)]="search"
+        /></label>
+        <details>
+          <summary>
+            Filtros
+            @if (muscle || equipment) {
+              · Activos
             }
-            @for (label of weekdays; track label; let i = $index) {
-              <p>
-                <b>{{ label }}</b> · {{ scheduledNames(i + 1) }}
-              </p>
-            }
+          </summary>
+          <div class="filters">
             <label
-              ><input
-                type="checkbox"
-                [ngModel]="draft.activate"
-                (ngModelChange)="draft.activate = $event; persist()"
-              />Activar al guardar</label
+              >Grupo muscular<select [(ngModel)]="muscle">
+                <option value="">Todos</option>
+                @for (g of groups; track g) {
+                  <option>{{ g }}</option>
+                }
+              </select></label
             >
-          </section>
+            <label
+              >Equipamiento<select [(ngModel)]="equipment">
+                <option value="">Todos</option>
+                @for (g of equipmentList; track g) {
+                  <option>{{ g }}</option>
+                }
+              </select></label
+            >
+          </div>
+        </details>
+        <button class="personal-action" (click)="editCustom()">Crear ejercicio personal</button>
+        <div>
+          @for (x of filtered(); track x.id) {
+            <div class="catalogrow">
+              <button
+                class="fullrow grow"
+                [attr.aria-label]="'Ficha de ' + x.name"
+                (click)="detail.set(x); show('detail')"
+              >
+                <ng-container *ngTemplateOutlet="thumb; context: { $implicit: x }" /><span class="grow"
+                  ><strong>{{ x.name }}</strong
+                  ><small>{{ x.catalog_details?.muscle_group || x.muscles }}</small></span
+                >
+              </button>
+              <button
+                class="iconbtn"
+                [class.cta]="!hasExercise(x.id) || replacing"
+                [disabled]="!replacing && hasExercise(x.id)"
+                [attr.aria-label]="(hasExercise(x.id) && !replacing ? 'Añadido: ' : 'Añadir ') + x.name"
+                (click)="choose(x)"
+              >
+                <ion-icon [name]="hasExercise(x.id) && !replacing ? 'checkmark-outline' : 'add-outline'" />
+              </button>
+            </div>
+          } @empty {
+            <p>Ningún ejercicio coincide con los filtros.</p>
+          }
+        </div>
+        <button class="cta modal-footer" (click)="close()">Listo</button>
+      }
+      @case ("detail") {
+        @if (detail(); as x) {
+          <div class="card-body">
+            <ng-container
+              *ngTemplateOutlet="
+                exerciseCard();
+                context: { $implicit: { exercise: x, exercise_id: x.id }, preview: true }
+              "
+            />
+          </div>
+          <button (click)="show('picker')">Volver al catálogo</button>
         }
       }
-      <div class="actions">
-        @if (draft.step > 1) {
-          <button (click)="step(draft.step - 1)">Atrás</button>
-        }
-        @if (draft.step < 5) {
-          <button class="cta" (click)="step(draft.step + 1)">Siguiente</button>
-        }
-      </div>
-    }
-    @if (!quick && draft.version !== version(program.id)) {
-      <p>Hay una edición más reciente. Puedes guardar este borrador como otra rutina.</p>
-      <button (click)="saveAsCopy()">Guardar borrador como copia</button>
-    }
-    @if (quick || draft.step === 5) {
-      <button class="cta" [disabled]="busy" (click)="save()">
-        {{ quick ? 'Confirmar incorporación' : 'Guardar rutina' }}
-      </button>
-    }
-  }
-  @if (personalOpen) {
-    <section class="panel stack">
-      <h2>Ejercicio personal</h2>
-      <label>Nombre del ejercicio<input [(ngModel)]="custom.name" /></label>
-      <label>Grupo muscular principal<input [(ngModel)]="custom.catalog_details!.muscle_group" /></label>
-      <label
-        >Grupos secundarios<input
-          [ngModel]="custom.catalog_details!.secondary_muscles?.join(', ')"
-          (ngModelChange)="custom.catalog_details!.secondary_muscles = $event.split(',')"
-      /></label>
-      <label>Equipo<input [(ngModel)]="custom.catalog_details!.equipment" /></label>
-      <label
-        >Medida<select [(ngModel)]="custom.catalog_details!.measure">
-          <option value="reps">Repeticiones</option>
-          <option value="seconds">Segundos</option>
-        </select></label
-      >
-      <label
-        >Convención de carga<select [(ngModel)]="custom.weight_convention">
-          <option value="variant">Elegir al registrar</option>
-          <option value="bar">Barra (peso total)</option>
-          <option value="machine">Máquina o polea</option>
-          <option value="per_dumbbell">Peso por mancuerna</option>
-          <option value="bodyweight">Peso corporal</option>
-        </select></label
-      >
-      <label>Instrucciones<textarea [(ngModel)]="custom.technique"></textarea></label>
-      <button (click)="saveCustom()">Guardar ejercicio personal</button
-      ><button (click)="personalOpen = false">Cancelar</button>
-      @if (customVersion) {
-        <button (click)="deleting = custom.id">Archivar ejercicio…</button>
-        @if (deleting === custom.id) {
-          <button (click)="saveCustom(true)">Confirmar archivo</button>
+      @case ("personal") {
+        <label>Nombre del ejercicio<input [(ngModel)]="custom.name" /></label>
+        <label>Grupo muscular principal<input [(ngModel)]="custom.catalog_details!.muscle_group" /></label>
+        <label
+          >Grupos secundarios<input
+            [ngModel]="custom.catalog_details!.secondary_muscles?.join(', ')"
+            (ngModelChange)="custom.catalog_details!.secondary_muscles = $event.split(',')"
+        /></label>
+        <label>Equipo<input [(ngModel)]="custom.catalog_details!.equipment" /></label>
+        <label
+          >Medida<select [(ngModel)]="custom.catalog_details!.measure">
+            <option value="reps">Repeticiones</option>
+            <option value="seconds">Segundos</option>
+          </select></label
+        >
+        <label
+          >Convención de carga<select [(ngModel)]="custom.weight_convention">
+            <option value="variant">Elegir al registrar</option>
+            <option value="bar">Barra (peso total)</option>
+            <option value="machine">Máquina o polea</option>
+            <option value="per_dumbbell">Peso por mancuerna</option>
+            <option value="bodyweight">Peso corporal</option>
+          </select></label
+        >
+        <label>Instrucciones<textarea [(ngModel)]="custom.technique"></textarea></label>
+        <button (click)="saveCustom()">Guardar ejercicio personal</button
+        ><button (click)="dismiss()">Cancelar</button>
+        @if (customVersion) {
+          <button (click)="deleting = custom.id">Archivar ejercicio…</button>
+          @if (deleting === custom.id) {
+            <button (click)="saveCustom(true)">Confirmar archivo</button>
+          }
         }
       }
-    </section>
-  }
-}
+    }
+  </div>
+</dialog>
