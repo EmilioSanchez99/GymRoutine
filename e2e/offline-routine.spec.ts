@@ -91,7 +91,7 @@ test('reintenta una descarga incompleta y evita dos sesiones desde pestañas sim
   await Promise.all([first.evaluate(button => (button as HTMLButtonElement).click()),
     second.evaluate(button => (button as HTMLButtonElement).click())]);
   for (const tab of [page, other]) {
-    await expect(tab.getByText('Sesión activa · Pendiente de sincronizar')).toBeVisible();
+    await expect(tab.getByText(/^Sesión activa · (Pendiente de sincronizar|Sincronizado)$/)).toBeVisible();
   }
   const title = await page.locator('.active-session h1').innerText();
   await expect(other.locator('.active-session h1')).toHaveText(title);

@@ -1,3 +1,4 @@
+import { readLibrary } from '../programs/program-repository';
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { liveQuery } from 'dexie';
 import { Auth } from '../auth/auth';
@@ -6,7 +7,7 @@ import { groupBy, type Sample } from './statistics';
 async function read(db: AccountDatabase) {
   return db.transaction(
     'r',
-    [db.sessions, db.snapshots, db.sets, db.drops, db.catalog, db.entries],
+    db.tables,
     async () => {
       const sessions = (await db.sessions.toArray()).filter((s) => s.userId === db.owner);
       const bySession = new Map(sessions.map((s) => [s.id, s]));
@@ -19,7 +20,8 @@ async function read(db: AccountDatabase) {
         if (session && entry?.sessionId === session.id)
           samples.push({ session, entry, row: { ...row, drops: drops.get(row.id) ?? [] } });
       }
-      return { sessions, samples, catalog: await db.catalog.toArray(), plan: await db.entries.toArray() };
+      const library=await readLibrary(db);
+      return { sessions, samples, catalog:[...library.catalog.values()], plan:library.programs.flatMap(p=>p.days.flatMap(d=>d.entries)) };
     },
   );
 }

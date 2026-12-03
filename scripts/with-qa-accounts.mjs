@@ -9,7 +9,7 @@ import { localClient, localStack } from './local-stack.mjs';
 
 const suites = {
   accounts: ['--test', 'scripts/accounts.test.mjs'],
-  routines: ['--test', 'scripts/routines.test.mjs','scripts/training.test.mjs'],
+  routines: ['--test', 'scripts/routines.test.mjs','scripts/training.test.mjs','scripts/programs.test.mjs'],
   browser: [createRequire(import.meta.url).resolve('@playwright/test/cli'), 'test', ...process.argv.slice(3)],
 };
 const args = suites[process.argv[2]];
@@ -21,11 +21,19 @@ const path = join(directory, 'accounts.json');
 const created = [];
 try {
   const accounts = [];
-  for (let i = 0; i < (process.argv[2] === 'browser' ? 16 : 4); i++) {
+  for (let i = 0; i < (process.argv[2] === 'browser' ? 20 : 4); i++) {
     const account = { email: 'qa-' + randomUUID() + '@gymroutine.test', password: randomBytes(24).toString('base64url') };
     const result = await admin.auth.admin.createUser({ ...account, email_confirm: true });
     if (result.error) throw result.error;
     created.push(result.data.user.id);
+    // Las cuentas de regresión entrenan con la guía. La última empieza sin rutina activa.
+    if(process.argv[2]==='browser' && i<17){
+      const user=localClient(status.API_URL,status.ANON_KEY || status.PUBLISHABLE_KEY);
+      await user.auth.signInWithPassword(account).then(({error})=>{if(error)throw error;});
+      const {data:plan}=await user.from('routines').select('id').eq('template_key','basicfit-v1').single().throwOnError();
+      await user.rpc('write_routine_change',{entity_id:result.data.user.id,expected:0,operation_id:randomUUID(),body:{kind:'active',selected:plan.id}}).throwOnError();
+      await user.auth.signOut();
+    }
     accounts.push(account);
   }
   await writeFile(path, JSON.stringify(accounts), { mode: 0o600 });

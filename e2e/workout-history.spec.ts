@@ -12,7 +12,7 @@ test('historial compacto, ejercicios y descargas con sesiones aisladas', async (
   await page.getByRole('link',{name:'Ver entrenamientos'}).click();
   await page.getByRole('button',{name:'Iniciar día 1'}).waitFor();
   await page.goto('/entrenamientos?vista=biblioteca');
-  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await expect(page.locator('img.thumb')).toHaveCount(131);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
   await page.evaluate(async () => {

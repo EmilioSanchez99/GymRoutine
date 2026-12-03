@@ -816,3 +816,27 @@ app-session-history button em.ok {
   padding: 18px;
   background: var(--surface, #191c21);
 }
+
+.catalog-demonstration {
+  margin: 0 0 1rem;
+}
+.catalog-demonstration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.catalog-demonstration img[hidden], img.thumb[hidden] {
+  display: none;
+}
+.catalog-demonstration figcaption {
+  margin-block-start: .4rem;
+  font-size: .85rem;
+}
+
+.catalog-demonstration a { color: inherit; }
+
+/* Acceso al espacio de rutinas personales. */
+.routine-access { color:var(--ion-text-color); margin-bottom:16px; }
+.routine-access:active { background:var(--raised); }
+.routine-access .chevron { color:var(--ion-color-primary); }

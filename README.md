@@ -37,13 +37,17 @@ Usa `npm run lint`, `npm run typecheck` y `npm test` para las comprobaciones loc
 
 ## Rutina y uso sin conexión
 
-Tras entrar por primera vez con conexión, abre Entrenamientos. Aparecen los tres días del plan con ejercicios, series, repeticiones o segundos por lado y descansos. Calendario muestra la distribución semanal, incluida la escalada suave del lunes. Al iniciar un día se guarda la sesión en este dispositivo. Puedes cerrar la PWA y utilizar «Continuar entrenamiento» en Inicio al volver.
+Tras entrar por primera vez con conexión, abre Entrenamientos. Las cuentas existentes conservan sus tres días con ejercicios, series, repeticiones o segundos por lado y descansos. Una cuenta nueva elige si activa el plan original o crea uno en **Mis rutinas**. Calendario muestra la distribución semanal, incluida la escalada suave del lunes. Al iniciar un día se guarda la sesión en este dispositivo. Puedes cerrar la PWA y utilizar «Continuar entrenamiento» en Inicio al volver.
 
 En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introduce la carga en kg y las repeticiones o segundos. Indica el lado si corresponde. Puedes añadir descargas, marcar el fallo y completar o desmarcar cada serie. «Usar valores anteriores» copia una referencia comparable y deja la serie pendiente de confirmación.
 
 «Finalizar entrenamiento» permite cerrar la sesión como completada, incompleta o cancelada. Consulta los detalles en **Calendario → Historial de gimnasio**, también sin conexión. Los registros se guardan primero en este navegador. Al recuperar conexión se sincronizan con la cuenta. En Perfil puedes consultar las operaciones pendientes y pulsar «Sincronizar ahora». Para actualizar una instalación local anterior, ejecuta `npx --no-install supabase migration up --local` antes de iniciar el nuevo frontend.
 
 La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.
+
+### Rutinas personalizadas de la candidata 1.1.0
+
+En **Entrenamientos → Mis rutinas** puedes crear y activar tus programas, elegir ejercicios y planificar la semana. [Guía de uso, migraciones y prueba sin conexión](docs/personal-programs.md)
 
 ### Probar la fase 2
 

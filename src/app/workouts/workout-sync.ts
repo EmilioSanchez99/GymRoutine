@@ -1,4 +1,6 @@
+import { syncLibrary } from '../programs/program-repository';
 import { syncTraining } from '../training/training-data';
+import { hasExpandedCatalog } from './account-database';
 import { syncPlan } from './planning';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '../auth/database.types';
@@ -67,12 +69,18 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
       }
     }
   }
+  if(await db.libraryQueue.count() && (await db.meta.get('plan-queue'))?.queue?.length){
+    await syncPlan(db,client,signal);
+  }
+  const libraryConfirmed = await syncLibrary(db,client,signal);
   await pull();
   const pending = new Map((await db.outbox.toArray()).map(op => [op.id,op]));
   while (pending.size) {
     const before = pending.size;
     for (const op of pending.values()) {
       if (op.kind !== 'start_session' && pending.has(op.dependsOn)) continue;
+      if (!libraryConfirmed && op.kind==='start_session' &&
+        await db.libraryQueue.where('id').anyOf([op.payload.session.routineId,...op.payload.exercises.map(e=>e.exercise_id)]).count()) continue;
       if (await db.meta.get('blocked-'+sessionOf(op))) continue;
       const {error} = await client.rpc('push_workout',{op:op as unknown as Json}).abortSignal(signal);
       if (error?.code === '40001') { await pull(); continue; }
@@ -90,5 +98,14 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
     planConfirmed = false;
   }
   const trainingConfirmed = await syncTraining(db, client, signal);
-  return trainingConfirmed && planConfirmed && pending.size === 0;
+  if (!await db.meta.get('catalog-v2')) {
+    const { data } = await client.from('exercises').select('*').abortSignal(signal).throwOnError();
+    if (hasExpandedCatalog(data)) {
+      await db.transaction('rw', db.catalog, db.meta, async () => {
+        await db.catalog.bulkPut(data);
+        await db.meta.put({key: 'catalog-v2'});
+      });
+    }
+  }
+  return libraryConfirmed && trainingConfirmed && planConfirmed && pending.size === 0;
 }
