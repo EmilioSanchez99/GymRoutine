@@ -1,6 +1,6 @@
 # Historial de versiones
 
-## Pendiente de lanzamiento
+## 1.1.0
 
 - Mis rutinas permite crear y activar programas, configurar objetivos y descargas, añadir ejercicios personales y planificar la semana con o sin conexión.
 

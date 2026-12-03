@@ -62,8 +62,8 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   );
   const [previous, target] = manifest.map(m => m.appData);
   if (baseline) {
-    expect(previous.version).toBe('0.1.0');
-    expect(target.version).toBe('1.0.0');
+    expect(previous.version).not.toBe(target.version);
+    expect(target.version).toBe(JSON.parse(readFileSync('package.json', 'utf8')).version);
   }
   const server = createServer(
     { cert: readFileSync(cert), key: readFileSync(key) },
@@ -177,7 +177,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   p.on('pageerror', (err) => console.error(err.name));
   p.setDefaultTimeout(18000);
   async function shot(name: string) {
-    const folder = (baseline ? 'docs/design/reviews/release-1.0.0/' : 'docs/design/reviews/f5/') + browserName;
+    const folder = (baseline ? 'docs/design/reviews/release-' + target.version + '/' : 'docs/design/reviews/f5/') + browserName;
     mkdirSync(folder, { recursive: true });
     for (const theme of ['light', 'dark'] as const) {
       await p.emulateMedia({ colorScheme: theme });
@@ -334,10 +334,10 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     await p.getByRole('button', { name: 'Entendido' }).click();
     if (baseline) {
       await p.getByText('Novedades de la versión', { exact: true }).click();
-      await expect(p.getByText('Entrenamientos personalizados', { exact: true })).toBeVisible();
+      await expect(p.getByText(target.notes[0].split(': ')[0], { exact: true })).toBeVisible();
       await shot('perfil');
-      await p.getByText('Ver todas las novedades', { exact: true }).click();
-      await expect(p.getByText('Diseño móvil', { exact: true })).toBeVisible();
+      if (target.notes.length > 3) await p.getByText('Ver todas las novedades', { exact: true }).click();
+      await expect(p.getByText(target.notes.at(-1).split(': ')[0], { exact: true })).toBeVisible();
       const reopened = await context.newPage();
       try {
         await reopened.goto('/perfil');

@@ -174,3 +174,7 @@ Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Pri
   - [ ] Validar acceso real por plataforma y justificar cualquier integración con Capacitor.
 
 **Aceptación si se autoriza:** demostrar las capacidades escogidas en dispositivos reales, respetar consentimiento y presupuesto. Con integraciones apagadas la PWA sigue siendo plenamente utilizable. §40.25.
+
+## Consolidación 1.1.0
+
+El paquete identifica la versión 1.1.0. El build incorpora sus novedades de Mis rutinas y catálogo al bundle que consulta Perfil y al manifiesto de actualización. El propietario confirmó el uso móvil de Mis rutinas.

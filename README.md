@@ -45,7 +45,7 @@ En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introdu
 
 La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.
 
-### Rutinas personalizadas de la candidata 1.1.0
+### Rutinas personalizadas de la versión 1.1.0
 
 En **Entrenamientos → Mis rutinas** puedes crear y activar tus programas, elegir ejercicios y planificar la semana. [Guía de uso, migraciones y prueba sin conexión](docs/personal-programs.md)
 
