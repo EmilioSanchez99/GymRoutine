@@ -85,6 +85,10 @@ describe('estadísticas por variante', () => {
   it('usa fechas locales y grupos primarios/secundarios documentados', () => {
     expect(periods(7, new Date(2026, 0, 3, 1)).start).toBe('2025-12-28');
     expect(muscleGroups('101')).toEqual(['Pectoral', 'Tríceps', 'Hombros']);
+    expect(muscleGroups('aaaaaaaa-0000-4000-8000-000000000101')).toEqual([]);
+    expect(muscleGroups('aaaaaaaa-0000-4000-8000-000000000101', {
+      primary_muscles: ['aductores'], secondary_muscles: [],
+    })).toEqual(['Aductores']);
   });
 });
 

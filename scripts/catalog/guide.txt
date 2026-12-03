@@ -1,0 +1,24 @@
+# Sufijo UUID | grupo | nombre inglés | términos de búsqueda de la ficha histórica
+101|Pecho|Chest press (machine or barbell)|Press de banca plano con barra
+102|Piernas y glúteos|Leg press|Prensa de piernas bilateral
+103|Pecho|Incline dumbbell press|Press de banca inclinado con mancuernas
+104|Hombros|Machine shoulder press|Press de hombros en máquina
+105|Piernas y glúteos|Leg extension|Extensión de rodillas en máquina
+106|Hombros|Lateral raise|Elevaciones laterales con mancuernas, elevaciones laterales en máquina
+107|Tríceps|Triceps pushdown|Extensión de tríceps en polea alta
+201|Piernas y glúteos|Bulgarian split squat|Zancada búlgara
+202|Piernas y glúteos|Dumbbell Romanian deadlift|Peso muerto rumano con mancuernas
+203|Piernas y glúteos|Machine leg curl|Curl femoral sentado, curl femoral tumbado
+204|Piernas y glúteos|Machine hip thrust|Empuje de cadera en máquina
+205|Piernas y glúteos|Calf raise|Gemelos sentado, gemelos de pie
+206|Abdomen y core|Cable crunch|Encogimientos abdominales en polea
+207|Abdomen y core|Side plank|Plancha de lado
+301|Pecho|Machine chest press|Press horizontal en máquina
+302|Espalda y trapecio|Chest-supported row|Remo sentado en máquina con apoyo de pecho
+303|Hombros|Cable lateral raise|Elevación lateral en polea baja
+304|Hombros|Reverse pec deck|Aperturas posteriores en máquina
+305|Hombros|Light shoulder press|Press de hombros con mancuernas
+306|Tríceps|Overhead cable triceps extension|Extensión de tríceps sobre la cabeza en polea
+307|Bíceps|Dumbbell curl|Curl de bíceps con mancuernas
+308|Hombros|Cable external rotation|Rotación externa de hombro
+309|Abdomen y core|Knee raise or reverse crunch|Crunch inverso

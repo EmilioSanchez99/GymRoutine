@@ -15,6 +15,8 @@ jobs:
       - run: npm ci --strict-peer-deps
       - run: npm run lint
       - run: npm run typecheck
+      - run: python3 scripts/catalog/import.py --check
+      - run: python3 -B -m unittest discover -s scripts/catalog
       - run: npm test
       - run: npm run backend:start
       - run: npx supabase migration up --local

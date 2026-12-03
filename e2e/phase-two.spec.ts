@@ -9,7 +9,7 @@ test('edita el plan offline y conserva fotos, técnicas y descanso al reabrir',a
   await page.getByRole('button',{name:'Entrar'}).click();
   await page.getByRole('link',{name:'Ver entrenamientos'}).click();
   await page.getByRole('link',{name:/Explorar ejercicios/}).click();
-  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await expect(page.locator('img.thumb')).toHaveCount(131);
   for(const img of await page.locator('img.thumb').all()){
     expect(await img.evaluate(async e=>{const image=new Image();image.src=e.getAttribute('src')!;await image.decode();return image.width;})).toBeGreaterThan(100);
   }
@@ -77,7 +77,7 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
   await page.getByRole('button',{name:'Entrar'}).click();
   await page.getByRole('link',{name:'Ver entrenamientos'}).click();
   await page.getByRole('link',{name:/Explorar ejercicios/}).click();
-  await expect(page.locator('img.thumb')).toHaveCount(23);
+  await expect(page.locator('img.thumb')).toHaveCount(131);
   await page.locator('app-routine-panel>a').click();
   let seen=0;
   for(const day of [1,2,3]){
@@ -144,7 +144,8 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
     };
     await phone.goto('/acceso');
     await login(account);
-    await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg');
+    // En una instalación nueva la vista local se abre antes de terminar la primera descarga del historial.
+    await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg', {timeout:30000});
     await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('1');
     await phone.getByRole('link',{name:'Perfil',exact:true}).click();
     await phone.getByRole('button',{name:'Cerrar sesión'}).click();

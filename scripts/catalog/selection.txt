@@ -1,0 +1,137 @@
+# Grupo | patrón | error frecuente. Cada fila contiene ID externo, nombre y técnica en español.
+# Pecho|Empuje horizontal|Evita adelantar los hombros y perder el apoyo de los pies.
+Dumbbell_Bench_Press|Press de banca plano con mancuernas|Apoya los pies y baja las mancuernas a ambos lados del pecho antes de empujar.
+Barbell_Incline_Bench_Press_-_Medium_Grip|Press inclinado con barra|Ajusta una inclinación moderada y baja la barra hacia la parte alta del pecho.
+Leverage_Incline_Chest_Press|Press inclinado en máquina|Regula el asiento para que los agarres queden frente al pecho superior y empuja siguiendo las palancas.
+Pushups|Flexiones|Alinea cabeza, pelvis y talones. Flexiona los codos y acerca el pecho al suelo.
+Dips_-_Chest_Version|Fondos de pecho|Apóyate en paralelas, inclina ligeramente el tronco y flexiona los codos hasta una profundidad cómoda.
+Decline_Barbell_Bench_Press|Press declinado con barra|Sujeta las piernas en el banco declinado y baja la barra hacia la parte inferior del pecho.
+Smith_Machine_Bench_Press|Press de banca en multipower|Centra el banco bajo la guía y comprueba la trayectoria con la barra descargada antes de empujar.
+Dumbbell_Floor_Press|Press de suelo con mancuernas|Túmbate con las rodillas flexionadas. Apoya suavemente los brazos en el suelo antes de extender los codos.
+Incline_Push-Up|Flexiones inclinadas|Apoya las manos en un soporte estable y acerca el pecho al borde manteniendo el cuerpo alineado.
+# Pecho|Aducción horizontal|Evita cerrar los brazos con impulso o estirar los codos durante el recorrido.
+Butterfly|Aperturas en máquina (pec deck)|Ajusta el asiento a la altura de los agarres y acerca los brazos delante del pecho.
+Dumbbell_Flyes|Aperturas con mancuernas|En banco plano, abre los brazos en arco con una ligera flexión de codos y vuelve al centro.
+Low_Cable_Crossover|Cruces de poleas de abajo hacia arriba|Desde las poleas bajas, lleva los agarres hacia delante y arriba hasta la altura del pecho.
+Cable_Crossover|Cruces de poleas de arriba hacia abajo|Adelanta un pie entre las poleas altas y junta las manos delante de la parte baja del pecho.
+Incline_Dumbbell_Flyes|Aperturas inclinadas con mancuernas|Apoya la espalda en el banco inclinado y abre los brazos sin perder el ángulo del codo.
+# Espalda y trapecio|Tracción vertical|Evita balancear el tronco o llevar el agarre tras la nuca.
+Wide-Grip_Lat_Pulldown|Jalón al pecho con agarre prono|Fija los muslos bajo el rodillo y baja la barra hacia el pecho guiando los codos hacia abajo.
+V-Bar_Pulldown|Jalón al pecho con agarre neutro|Sujeta el triángulo con las palmas enfrentadas y acerca el agarre al esternón.
+Underhand_Cable_Pulldowns|Jalón al pecho con agarre supino|Con las palmas hacia ti, baja la barra llevando los codos junto al tronco.
+Pullups|Dominadas pronas|Cuélgate con las palmas hacia delante y lleva el pecho hacia la barra mientras flexionas los codos.
+Chin-Up|Dominadas supinas|Agarra la barra con las palmas hacia ti y asciende sin lanzar las piernas.
+V-Bar_Pullup|Dominadas con agarre neutro|Usa agarres paralelos y eleva el tronco manteniendo las muñecas alineadas.
+Scapular_Pull-Up|Dominadas escapulares|Con los codos extendidos, deprime las escápulas para elevar ligeramente el cuerpo.
+# Espalda y trapecio|Remo|Evita girar la pelvis o extender la zona lumbar para terminar el tirón.
+Seated_Cable_Rows|Remo sentado en polea baja|Apoya los pies y lleva el agarre hacia el abdomen manteniendo estable la inclinación del tronco.
+One-Arm_Dumbbell_Row|Remo unilateral con mancuerna|Apoya una mano en el banco y acerca el codo contrario a la cadera.
+Bent_Over_Barbell_Row|Remo inclinado con barra|Inclina el tronco desde la cadera y lleva la barra hacia el abdomen.
+T-Bar_Row_with_Handle|Remo en barra T|Colócate sobre la barra y acerca el agarre al abdomen manteniendo el pecho elevado.
+Seated_One-arm_Cable_Pulley_Rows|Remo unilateral en polea|Con ambos pies apoyados, lleva un agarre al costado sin cambiar la orientación del pecho.
+Smith_Machine_Bent_Over_Row|Remo en multipower|Sitúa los pies de modo que la barra guiada llegue al abdomen con el tronco inclinado.
+Inverted_Row|Remo invertido|Desde debajo de una barra fija, acerca el pecho a la barra con el cuerpo alineado.
+Face_Pull|Face pull con cuerda|Tira de la cuerda hacia la frente separando sus extremos y manteniendo los hombros bajos.
+# Espalda y trapecio|Extensión de hombro|Evita convertir el recorrido en una extensión de codos.
+Straight-Arm_Pulldown|Pullover en polea alta|Con los codos casi extendidos, acerca la barra desde delante del pecho hasta los muslos.
+Straight-Arm_Dumbbell_Pullover|Pullover con mancuerna|Sujeta una mancuerna con ambas manos y llévala detrás de la cabeza hasta donde controles las costillas.
+# Espalda y trapecio|Elevación escapular|Evita hacer círculos con los hombros.
+Dumbbell_Shrug|Encogimientos de hombros con mancuernas|Con una mancuerna a cada lado, eleva los hombros y controla el descenso.
+Barbell_Shrug|Encogimientos de hombros con barra|Sujeta la barra delante de los muslos y eleva los hombros manteniendo los codos extendidos.
+# Espalda y trapecio|Bisagra de cadera|Evita sobrepasar la línea del cuerpo al subir.
+Hyperextensions_Back_Extensions|Extensiones lumbares en banco|Regula el apoyo bajo el pliegue de la cadera e inclina el tronco antes de volver a alinearlo con las piernas.
+# Hombros|Empuje vertical|Evita arquear la espalda para superar el punto de mayor esfuerzo.
+Standing_Military_Press|Press militar con barra|Desde la parte alta del pecho, empuja la barra por encima de la cabeza manteniendo las piernas quietas.
+Arnold_Dumbbell_Press|Press Arnold|Comienza con las palmas hacia ti y rota de forma gradual mientras elevas las mancuernas.
+Smith_Machine_Overhead_Shoulder_Press|Press militar en multipower|Alinea el asiento para que la barra pase por delante de la cara y extiende los brazos sin levantar la pelvis.
+# Hombros|Elevación de hombro|Evita dar impulso con las piernas o encoger los hombros.
+Seated_Bent-Over_Rear_Delt_Raise|Pájaros con mancuernas|Inclina el pecho hacia los muslos y abre los brazos a los lados con los codos ligeramente flexionados.
+Front_Dumbbell_Raise|Elevaciones frontales con mancuernas|Eleva la mancuerna por delante hasta la altura del hombro sin inclinarte hacia atrás.
+Front_Cable_Raise|Elevaciones frontales en polea|Con la polea baja detrás, eleva el agarre por delante del cuerpo y controla la vuelta.
+Cable_Rear_Delt_Fly|Aperturas posteriores en polea|Cruza los agarres y abre los brazos en horizontal manteniendo estable el tronco.
+# Bíceps|Flexión de codo|Evita balancear el cuerpo o adelantar el hombro para levantar la carga.
+Barbell_Curl|Curl con barra recta|Sujeta la barra con las palmas hacia arriba y flexiona los codos manteniéndolos junto a los costados.
+EZ-Bar_Curl|Curl con barra Z|Escoge los segmentos angulados que permitan mantener cómodas las muñecas y acerca la barra al pecho.
+Hammer_Curls|Curl martillo|Mantén las palmas enfrentadas desde el inicio hasta el final de la flexión.
+Standing_Biceps_Cable_Curl|Curl en polea baja|Frente a la polea baja, acerca la barra al pecho sin desplazar los codos.
+Preacher_Curl|Curl predicador con barra Z|Apoya los brazos en el banco Scott y flexiona los codos sin perder contacto con el respaldo.
+Incline_Dumbbell_Curl|Curl inclinado con mancuernas|Apoya la espalda en el banco inclinado y flexiona los codos desde la posición colgante.
+Machine_Bicep_Curl|Curl de bíceps en máquina|Ajusta el asiento para alinear los codos con el eje de giro y acerca los agarres.
+Concentration_Curls|Curl concentrado|Sentado, apoya el brazo por dentro del muslo y eleva la mancuerna sin mover el apoyo.
+Cable_Hammer_Curls_-_Rope_Attachment|Curl martillo en polea con cuerda|Sujeta ambos extremos de una cuerda baja con agarre neutro y flexiona los codos.
+Spider_Curl|Curl araña|Apoya el pecho en el lado inclinado del banco y flexiona los codos con los brazos colgando.
+One_Arm_Dumbbell_Preacher_Curl|Curl predicador unilateral|Apoya un brazo en el banco Scott y eleva la mancuerna con la palma hacia arriba.
+# Tríceps|Extensión de codo|Evita abrir los codos o mover los hombros para completar la extensión.
+EZ-Bar_Skullcrusher|Press francés con barra Z|Tumbado en banco plano, flexiona los codos acercando la barra a la frente y vuelve a extenderlos.
+Standing_Dumbbell_Triceps_Extension|Extensión sobre la cabeza con mancuerna|Sujeta una mancuerna con ambas manos y bájala detrás de la cabeza manteniendo los brazos elevados.
+Machine_Triceps_Extension|Extensión de tríceps en máquina|Alinea el codo con el eje de la máquina y extiende el antebrazo sin despegar el brazo del apoyo.
+Cable_One_Arm_Tricep_Extension|Extensión unilateral de tríceps en polea|Fija el codo al costado y baja el agarre de la polea alta hasta extender el brazo.
+Tricep_Dumbbell_Kickback|Patada de tríceps con mancuerna|Inclina el tronco y mantén el brazo paralelo al suelo mientras extiendes el codo.
+# Tríceps|Empuje|Evita hundir los hombros al bajar.
+Dips_-_Triceps_Version|Fondos de tríceps|Desde las paralelas, mantén el tronco erguido y flexiona los codos cerca del cuerpo.
+Close-Grip_Barbell_Bench_Press|Press de banca con agarre cerrado|Coloca las manos aproximadamente a la anchura de hombros y empuja la barra con las muñecas sobre los codos.
+Bench_Dips|Fondos en banco|Apoya las manos en el borde y baja la pelvis cerca del banco dentro de un recorrido cómodo.
+Push-Ups_-_Close_Triceps_Position|Flexiones con agarre cerrado|Alinea el cuerpo y flexiona los codos junto a las costillas con las manos bajo los hombros.
+# Piernas y glúteos|Sentadilla|Evita despegar los talones o perder la alineación de las rodillas con los pies.
+Barbell_Squat|Sentadilla trasera con barra|Apoya la barra en la parte alta de la espalda y desciende flexionando caderas y rodillas.
+Smith_Machine_Squat|Sentadilla en multipower|Prueba la colocación de los pies con la barra guiada descargada y baja manteniendo toda la planta apoyada.
+Hack_Squat|Sentadilla hack|Apoya hombros y espalda en el trineo. Flexiona las rodillas y empuja la plataforma con ambos pies.
+Goblet_Squat|Sentadilla goblet|Sujeta una mancuerna vertical contra el pecho y desciende entre las caderas.
+Front_Barbell_Squat|Sentadilla frontal|Apoya la barra sobre los deltoides anteriores y mantén los codos elevados durante el descenso.
+Plie_Dumbbell_Squat|Sentadilla sumo con mancuerna|Sujeta la mancuerna entre las piernas y baja con una apertura amplia y cómoda.
+Bodyweight_Squat|Sentadilla sin peso|Extiende los brazos para equilibrarte y baja controlando la flexión de las rodillas.
+# Piernas y glúteos|Bisagra de cadera|Evita alejar la carga del cuerpo o tirar con la espalda redondeada.
+Barbell_Deadlift|Peso muerto convencional|Acerca las espinillas a la barra, toma tensión y empuja el suelo mientras extiendes rodillas y caderas.
+Romanian_Deadlift|Peso muerto rumano con barra|Desde arriba, lleva la cadera atrás y desliza la barra junto a los muslos con las rodillas semiflexionadas.
+Sumo_Deadlift|Peso muerto sumo|Abre los pies, agarra la barra entre las rodillas y eleva la carga extendiendo piernas y caderas.
+Trap_Bar_Deadlift|Peso muerto con barra hexagonal|Sitúate en el centro de la barra y empuja el suelo con las manos alineadas a los costados.
+Good_Morning|Buenos días con barra|Con la barra apoyada en la espalda alta, retrasa las caderas hasta notar tensión en los isquiotibiales.
+Pull_Through|Extensión de cadera en polea baja|De espaldas a la polea, pasa la cuerda entre las piernas y extiende la cadera sin tirar con los brazos.
+# Piernas y glúteos|Zancada|Evita perder el equilibrio o empujar principalmente con la pierna de atrás.
+Dumbbell_Lunges|Zancadas con mancuernas|Desde pies paralelos, da un paso adelante y flexiona ambas piernas antes de volver al inicio.
+Barbell_Walking_Lunge|Zancadas caminando con barra|Con la barra estable sobre la espalda, enlaza pasos controlados elevándote sobre el pie delantero.
+Dumbbell_Rear_Lunge|Zancadas hacia atrás con mancuernas|Da un paso atrás y baja la rodilla trasera manteniendo el pie delantero bien apoyado.
+Dumbbell_Step_Ups|Subida al banco con mancuernas (step-up)|Apoya todo el pie sobre un banco estable y extiende la pierna delantera para subir.
+# Piernas y glúteos|Extensión de cadera|Evita arquear la zona lumbar en la parte alta del movimiento.
+Barbell_Hip_Thrust|Hip thrust con barra|Apoya la espalda alta en un banco, centra la barra sobre la pelvis y eleva las caderas.
+Butt_Lift_Bridge|Puente de glúteos|Tumbado con las rodillas dobladas, empuja el suelo con los pies y eleva la pelvis.
+Single_Leg_Glute_Bridge|Puente de glúteos unilateral|Mantén una pierna levantada y empuja con el pie de apoyo sin inclinar la pelvis.
+One-Legged_Cable_Kickback|Patada de glúteo en polea|Sujeta la tobillera a una polea baja y lleva la pierna atrás sin girar el tronco.
+# Piernas y glúteos|Movimiento lateral de cadera|Evita impulsarte con el tronco o dejar caer las placas.
+Thigh_Abductor|Abducción de cadera en máquina|Con las rodillas contra la cara interna de los apoyos, abre las piernas de forma controlada.
+Thigh_Adductor|Aducción de cadera en máquina|Ajusta una apertura cómoda y acerca los muslos empujando los apoyos hacia dentro.
+Cable_Hip_Adduction|Aducción de cadera en polea|De lado a la polea, acerca la pierna más próxima hacia la línea media con la pelvis estable.
+# Piernas y glúteos|Flexión plantar|Evita rebotar al cambiar de dirección o deslizar el antepié fuera del apoyo.
+Calf_Press_On_The_Leg_Press_Machine|Elevaciones de gemelos en prensa|Apoya los antepiés en la plataforma y mueve el trineo desde los tobillos manteniendo estables las rodillas.
+# Piernas y glúteos|Flexión de rodilla|Evita mover la pelvis para acercar el talón.
+Standing_Leg_Curl|Curl femoral unilateral de pie|Alinea la rodilla con el eje y flexiona una pierna llevando el rodillo hacia el glúteo.
+# Abdomen y core|Estabilización|Evita contener la respiración o perder el control de la pelvis.
+Plank|Plancha frontal|Apoya los antebrazos bajo los hombros y mantén el cuerpo alineado mientras respiras.
+Dead_Bug|Dead bug|Tumbado boca arriba, extiende despacio brazo y pierna contrarios sin despegar la zona lumbar.
+Pallof_Press|Press Pallof|De lado a la polea, aleja las manos del pecho sin dejar que la resistencia gire el tronco.
+Ab_Roller|Rueda abdominal|Desde las rodillas, rueda hacia delante hasta donde puedas regresar manteniendo estable la pelvis.
+# Abdomen y core|Flexión de tronco|Evita tirar del cuello o completar el movimiento con impulso.
+Crunches|Crunch abdominal|Tumbado con las rodillas flexionadas, acerca las costillas a la pelvis despegando las escápulas.
+Ab_Crunch_Machine|Crunch abdominal en máquina|Ajusta asiento y apoyos y flexiona el tronco acercando el esternón a la pelvis.
+Decline_Crunch|Crunch en banco declinado|Fija las piernas y eleva las escápulas sin llegar a sentarte.
+Hanging_Leg_Raise|Elevaciones de piernas colgado|Desde una suspensión estable, eleva las piernas con las rodillas casi extendidas y controla el balanceo.
+Flat_Bench_Lying_Leg_Raise|Elevaciones de piernas tumbado|Tumbado en un banco, eleva ambas piernas y baja solo hasta donde controles la zona lumbar.
+# Abdomen y core|Rotación de tronco|Evita tirar solo con los brazos o girar a tirones.
+Russian_Twist|Giros rusos|Sentado con el tronco ligeramente inclinado, gira el tórax alternando los lados.
+Standing_Cable_Wood_Chop|Corte diagonal en polea (woodchopper)|De lado a la polea alta, lleva el agarre en diagonal hacia la cadera contraria.
+# Abdomen y core|Flexión lateral|Evita inclinarte hacia delante o girar el tronco.
+Dumbbell_Side_Bend|Flexiones laterales con mancuerna|Sujeta una mancuerna a un lado e inclina el tronco lateralmente manteniendo fija la pelvis.
+# Antebrazos y agarre|Movimiento de muñeca|Evita despegar el antebrazo del apoyo para mover más peso.
+Palms-Up_Barbell_Wrist_Curl_Over_A_Bench|Curl de muñeca con barra|Apoya los antebrazos con las palmas hacia arriba y flexiona las muñecas fuera del borde.
+Palms-Down_Wrist_Curl_Over_A_Bench|Curl inverso de muñeca con barra|Con los antebrazos apoyados y las palmas hacia abajo, eleva el dorso de las manos.
+Dumbbell_Lying_Pronation|Pronación de antebrazo con mancuerna|Tumbado de lado con el codo flexionado, rota el antebrazo llevando la palma hacia abajo.
+Dumbbell_Lying_Supination|Supinación de antebrazo con mancuerna|Desde un apoyo lateral estable, gira despacio el antebrazo llevando la palma hacia arriba.
+# Antebrazos y agarre|Flexión de codo|Evita doblar las muñecas o adelantar los hombros.
+Reverse_Barbell_Curl|Curl con agarre inverso|Con las palmas hacia abajo, eleva la barra flexionando los codos junto al cuerpo.
+Zottman_Curl|Curl Zottman|Sube las mancuernas en supinación, gira arriba y baja con las palmas hacia abajo.
+# Pecho|Aducción horizontal|Evita modificar el ángulo de los codos al juntar las manos.
+Flat_Bench_Cable_Flyes|Aperturas en banco plano con poleas|Centra el banco entre dos poleas bajas y junta las manos en arco sobre el pecho.
+# Bíceps|Flexión de codo|Evita mover los brazos hacia delante al acercar los agarres.
+Overhead_Cable_Curl|Curl de bíceps en poleas altas|Sitúate entre las poleas altas y acerca las manos a las sienes manteniendo los brazos abiertos.
+# Piernas y glúteos|Extensión de rodilla|Evita levantar la pelvis para completar la extensión.
+Single-Leg_Leg_Extension|Extensión de cuádriceps unilateral|Alinea la rodilla con el eje de giro y empuja el rodillo con una sola pierna.

@@ -1,3 +1,4 @@
+import { syncLibrary, writeLibrary } from '../programs/program-repository';
 import {resolveWorkout} from './workout-resolution';
 import { saveTraining, type TrainingData } from '../training/training-data';
 import { adjustClock, type ClockAction } from './rest-clock';
@@ -6,7 +7,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { synchronize } from './workout-sync';
 import { liveQuery } from 'dexie';
 import { Auth } from '../auth/auth';
-import { AccountDatabase } from './account-database';
+import { AccountDatabase, type Exercise } from './account-database';
 import { RegisterError, type Edit } from './set-record';
 
 type View = Awaited<ReturnType<AccountDatabase['view']>>;
@@ -26,6 +27,7 @@ export class RoutineStore {
   });
   syncNow: () => void = () => undefined;
   readonly photos=signal<Record<string,string>>({});
+  readonly catalog = signal<Exercise[]>([]);
   private db?: AccountDatabase;
   readonly view = computed(() => this.result()?.owner === this.owner() ? this.result()?.view : undefined);
   readonly error = computed(() => this.failure()?.owner === this.owner() ? this.failure()?.message : undefined);
@@ -36,12 +38,14 @@ export class RoutineStore {
       this.attempt();
       this.result.set(null);
       this.photos.set({});
+      this.catalog.set([]);
       this.failure.set(null);
       if (!owner) return;
       const db = new AccountDatabase(owner);
       this.db = db;
       const controller = new AbortController();
       let photoSubscription: {unsubscribe():void} | undefined;
+      let catalogSubscription: {unsubscribe():void} | undefined;
       let subscription: { unsubscribe(): void } | undefined;
       const valid = () => !controller.signal.aborted && this.owner() === owner;
       const failed = () => {
@@ -98,6 +102,7 @@ export class RoutineStore {
         this.syncNow = () => undefined;
         controller.abort();
         photoSubscription?.unsubscribe();
+        catalogSubscription?.unsubscribe();
         subscription?.unsubscribe();
         db.close();
         this.db = undefined;
@@ -116,9 +121,13 @@ export class RoutineStore {
             client.from('weekly_plan').select('*').eq('user_id', owner).abortSignal(abort).throwOnError(),
           ]);
           if (!valid()) return;
+          await syncLibrary(db,client,abort);
           await db.install({ routine: routine.data, days: days.data, entries: entries.data, catalog: catalog.data, week: week.data });
         }
         if (valid()) {
+          catalogSubscription = liveQuery(() => db.catalog.toArray()).subscribe({
+            next: rows => { if (valid()) this.catalog.set(rows); }, error: failed,
+          });
           photoSubscription=liveQuery(()=>db.meta.get('photos-v1')).subscribe({next:row=>{
             if(valid())this.photos.set(row?.photos ?? {});
           },error:failed});
@@ -201,7 +210,29 @@ export class RoutineStore {
   async plan(change: PlanChange) {
     const db = this.db;
     if (!db || db.owner !== this.owner()) return;
-    try { await editPlan(db,change); if (this.db===db) { this.failure.set(null); this.syncNow(); } }
+    try {
+      const row=this.view()?.libraryRecords.find(r=>r.id===this.view()?.selectedProgram);
+      if(row?.value.kind==='program'&&!row.value.inherited && (change.kind!=='weekday' || row.value.program.week.some(s=>s.id===change.id))){
+        const program=structuredClone(row.value.program);
+        if(change.kind==='weekday'){
+          const slot=program.week.find(s=>s.id===change.id);
+          if(!slot)throw Error('Día no disponible.');
+          slot.weekday=change.value;
+        }else{
+          const day=program.days.find(d=>d.entries.some(e=>e.id===change.id));
+          const index=day?.entries.findIndex(e=>e.id===change.id)??-1;
+          if(!day||index<0)throw Error('Ejercicio no disponible.');
+          if(change.kind==='sets'){day.entries[index].min_sets=change.value;day.entries[index].max_sets=change.value;}
+          if(change.kind==='swap'){
+            const other=day.entries.findIndex(e=>e.id===change.other);
+            if(other<0)throw Error('Orden inválido.');
+            [day.entries[index],day.entries[other]]=[day.entries[other],day.entries[index]];
+          }
+        }
+        await writeLibrary(db,[{...row,value:{...row.value,program}}]);
+      }else await editPlan(db,change);
+      if (this.db===db) { this.failure.set(null); this.syncNow(); }
+    }
     catch { if (this.db===db) this.failure.set({owner:db.owner,message:'No se pudo guardar el cambio de planificación.'}); }
   }
 

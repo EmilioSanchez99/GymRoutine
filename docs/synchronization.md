@@ -1,5 +1,9 @@
 # Sincronización por cuenta
 
+La candidata 1.1.0 sincroniza las definiciones de ejercicios y rutinas antes de las sesiones que las usan. El guardado de una rutina y su activación se confirman juntos. [Revisiones, recibos y conflictos](personal-programs.md)
+
+El coordinador actualiza la copia compartida del catálogo después de procesar los registros privados. Cada cuenta mantiene el marcador en su propia base Dexie. [Actualización del catálogo](exercise-catalog.md#persistencia-y-compatibilidad)
+
 ## Contrato
 
 Cada edición crea un UUID de operación y una mutación por entidad o por conjunto indivisible (p. ej., finalización con sus tramos). El mensaje incluye versión de protocolo, ID de entidad, versión base confirmada, cambios y dependencias. El servidor obtiene el propietario del JWT. Una operación enviada conserva su identidad y contenido en todos los reintentos.

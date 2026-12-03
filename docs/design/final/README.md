@@ -9,7 +9,8 @@ Cada imagen muestra una ventana de 402 × 874 píxeles CSS. Los recorridos usan 
 | Inicio | [Mockup](../mockups/home.png) | [Oscuro](chromium-dark-402/home.png) · [Claro](chromium-light-402/home.png) | [Oscuro](webkit-dark-402/home.png) · [Claro](webkit-light-402/home.png) | Fecha local y objetivo según el plan. Se contabilizan las sesiones completadas. |
 | Entrenamientos | [Mockup](../mockups/workouts.png) | [Oscuro](chromium-dark-402/workouts.png) · [Claro](chromium-light-402/workouts.png) | [Oscuro](webkit-dark-402/workouts.png) · [Claro](webkit-light-402/workouts.png) | Tres tarjetas numeradas con acceso al detalle e inicio rápido. |
 | Detalle de rutina | [Mockup](../mockups/detail.png) | [Oscuro](chromium-dark-402/detail.png) · [Claro](chromium-light-402/detail.png) | [Oscuro](webkit-dark-402/detail.png) · [Claro](webkit-light-402/detail.png) | Fotografías reales y edición de series y orden bajo Editar. |
-| Biblioteca | [Mockup](../mockups/library.png) | [Oscuro](chromium-dark-402/library.png) · [Claro](chromium-light-402/library.png) | [Oscuro](webkit-dark-402/library.png) · [Claro](webkit-light-402/library.png) | Búsqueda y 23 entradas con técnica, errores e historial. |
+| Biblioteca | [Mockup](../mockups/library.png) | [Oscuro](chromium-dark-402/library.png) · [Claro](chromium-light-402/library.png) | [Oscuro](webkit-dark-402/library.png) · [Claro](webkit-light-402/library.png) | 131 fichas con miniatura y lámina ampliable. Las 23 de la rutina incluyen también su imagen original. |
+| Ficha del catálogo ampliado | [Biblioteca](../mockups/library.png) | [Oscuro](chromium-dark-402/catalog.png) · [Claro](chromium-light-402/catalog.png) | [Oscuro](webkit-dark-402/catalog.png) · [Claro](webkit-light-402/catalog.png) | Press Pallof consultado sin conexión, con foco de teclado, técnica y procedencia. |
 | Calendario e historial | [Mockup](../mockups/calendar.png) | [Oscuro](chromium-dark-402/calendar.png) · [Claro](chromium-light-402/calendar.png) | [Oscuro](webkit-dark-402/calendar.png) · [Claro](webkit-light-402/calendar.png) | El mes abre la pantalla. La fecha seleccionada, el plan editable y el histórico se consultan debajo. |
 | Progreso | [Mockup](../mockups/progress.png) | [Oscuro](chromium-dark-402/progress.png) · [Claro](chromium-light-402/progress.png) | [Oscuro](webkit-dark-402/progress.png) · [Claro](webkit-light-402/progress.png) | Indicadores del registro temporal y gráficas con sus valores consultables. |
 | Perfil | [Mockup](../mockups/profile.png) | [Oscuro](chromium-dark-402/profile.png) · [Claro](chromium-light-402/profile.png) | [Oscuro](webkit-dark-402/profile.png) · [Claro](webkit-light-402/profile.png) | Estado de sincronización del dispositivo y ajustes por grupos. |
@@ -36,3 +37,14 @@ Las capturas de la gestión de versiones de Perfil se encuentran en la [galería
 Activación por invitación a 402 × 874: [Chromium oscuro](chromium-dark-402/invitacion.png), [Chromium claro](chromium-light-402/invitacion.png), [WebKit oscuro](webkit-dark-402/invitacion.png) y [WebKit claro](webkit-light-402/invitacion.png). El recorrido `e2e/invitation.spec.ts` también verifica 360 y 430 px en ambos temas.
 
 El [rediseño del historial de gimnasio en Calendario](../reviews/workout-history/README.md) incluye el listado y el detalle de series y descargas.
+
+## Rutinas personalizadas
+
+Las capturas muestran una cuenta temporal con una rutina creada desde cero. El asistente enseña la distribución de los entrenamientos antes de guardarlos. La lista distingue la rutina activa de las demás.
+
+| Vista a 402 × 874 | Chromium | WebKit |
+|---|---|---|
+| Mis rutinas | [Claro](chromium-light-402/programs.png) · [Oscuro](chromium-dark-402/programs.png) | [Claro](webkit-light-402/programs.png) · [Oscuro](webkit-dark-402/programs.png) |
+| Resumen del asistente | [Claro](chromium-light-402/program-summary.png) · [Oscuro](chromium-dark-402/program-summary.png) | [Claro](webkit-light-402/program-summary.png) · [Oscuro](webkit-dark-402/program-summary.png) |
+
+La [revisión visual completa](../reviews/mis-rutinas/README.md) compara los cinco prototipos aprobados con la aplicación e incluye trece vistas por navegador y tema.

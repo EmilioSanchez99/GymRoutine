@@ -191,11 +191,12 @@ export class ProgressPage {
   protected muscles = computed(() => {
     const m = new Map<string, { name: string; main: number; secondary: number; sessions: Set<string> }>();
     for (const e of this.data()?.catalog ?? [])
-      for (const name of muscleGroups(e.id))
+      for (const name of muscleGroups(e.id, e.catalog_details))
         m.set(name, { name, main: 0, secondary: 0, sessions: new Set() });
     for (const s of this.rows())
-      muscleGroups(s.entry.exercise_id).forEach((name, i) => {
-        const g = m.get(name)!;
+      muscleGroups(s.entry.exercise_id, s.entry.exercise.catalog_details).forEach((name, i) => {
+        const g = m.get(name) ?? {name, main:0, secondary:0, sessions:new Set<string>()};
+        m.set(name, g);
         if (i) g.secondary++;
         else g.main++;
         g.sessions.add(s.session.id);
@@ -239,7 +240,9 @@ export class ProgressPage {
   }
   protected number = number;
   protected formatLabel = formatLabel;
-  protected groups = muscleGroups;
+  protected groups(id: string) {
+    return muscleGroups(id, this.data()?.catalog.find(exercise => exercise.id === id)?.catalog_details);
+  }
   protected trophy = trophyOutline;
   protected mode = signal(0);
   protected detailsOpen = signal(false);

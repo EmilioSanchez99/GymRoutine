@@ -1,5 +1,9 @@
 # Entrenar sin conexión
 
+La candidata 1.1.0 conserva rutinas, ejercicios privados y operaciones pendientes en Dexie v4. El borrador por cuenta se guarda al editar para poder recuperar incluso el último cambio tras un cierre inmediato. [Rutinas personalizadas](personal-programs.md)
+
+El marcador `catalog-v2` confirma la instalación de la colección ampliada, también en cuentas que ya tenían `ready-v1`. Se confirma junto a los datos en Dexie. [Actualización y compatibilidad](exercise-catalog.md#persistencia-y-compatibilidad)
+
 ## Disponible desde F1.3
 
 El primer acceso a Inicio, Entrenamientos o Calendario descarga el catálogo y el plan del usuario. Dexie escribe las cinco colecciones y el marcador de preparación en una sola transacción en IndexedDB. Su nombre incluye el UUID de la cuenta. Las siguientes aperturas leen esa base y las pestañas observan los cambios con `liveQuery`. Al salir se cierra la conexión y la réplica queda reservada a su propietario. Para recargar toda la aplicación sin conexión también debe haberse instalado el service worker de producción.

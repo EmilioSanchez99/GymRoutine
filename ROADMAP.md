@@ -144,6 +144,26 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 - [ ] Comprobar la actualización real de la PWA instalada y el historial antes y después en iPhone y Android.
 - [ ] Verificar recuperación por correo, sincronización entre instalaciones y arranque offline en producción.
 
+## Preparación de 1.1.0 · catálogo
+
+Ampliación posterior a F5. Aplican §§9, 12, 16–18, 20, 22 y 39. La aceptación exige que una cuenta preparada reciba las nuevas fichas y conserve su sesión, histórico, unidades y operaciones pendientes. [Inventario y decisiones](docs/exercise-catalog.md)
+
+- [x] Incorporar 108 ejercicios y conservar los 23 identificadores y las fotos de la guía.
+- [x] Separar la consulta de biblioteca de la prescripción y actualizar la réplica en la sincronización existente.
+- [x] Incorporar láminas de referencia a las 131 fichas con atribución y licencia por ejercicio.
+## Preparación de 1.1.0 · rutinas personalizadas
+
+El encargo de 1.1.0 amplía el alcance de la primera entrega del §39. Aplican §§9–20, 22, 29–31 y 35. El circuito de aceptación empieza creando varias rutinas offline y termina consultando las descargas de una sesión histórica desde otra instalación después de editar y archivar su plantilla. [Diseño y prueba local](docs/personal-programs.md)
+
+- [x] Conservar los identificadores y la planificación privada original y migrar Dexie con sesión activa y cola pendiente.
+- [x] Separar la definición, la selección activa y el registro realizado. Guardar y archivar múltiples rutinas por cuenta.
+- [x] Crear y recuperar un borrador, configurar entrenamientos y ejercicios personales, programar la semana y guardar la rutina.
+- [x] Añadir desde la biblioteca y registrar series y descargas sobre snapshots independientes de la plantilla.
+- [x] Reproducir el prototipo aprobado de Mis rutinas y contrastar el recorrido móvil en Chromium y WebKit. [Comparativa y capturas](docs/design/reviews/mis-rutinas/README.md)
+- [ ] Validar en un teléfono físico la actualización instalada, el cierre en segundo plano y la reconexión antes de promover la versión.
+
+Fuera de esta candidata quedan plantillas adicionales, mejoras de superseries o calentamiento, nuevas herramientas RIR/RPE, progresión automática de cargas, enlaces compartidos, importación o exportación pública, biblioteca comunitaria, generación con IA y planificación por ciclos. Se conservan las técnicas de serie que ya formaban parte de 1.0.
+
 ## F6 · Opcional, fuera de la entrega inicial
 
 Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Prioridad P2. §§26–27, 38.
