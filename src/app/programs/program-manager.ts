@@ -14,7 +14,7 @@ import {
 import { IonIcon } from '@ionic/angular';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { RoutineStore } from '../workouts/routine-store';
 import { weekdays } from '../workouts/month-plan';
 import type { Exercise } from '../workouts/account-database';
@@ -56,6 +56,7 @@ export class ProgramManager implements OnInit {
   private pickerOffset = 0;
   readonly addExercise = input<string | null>(null);
   protected readonly store = inject(RoutineStore);
+  protected readonly opened = inject(ActivatedRoute).snapshot.queryParamMap.get('rutina');
   private readonly router = inject(Router);
   private readonly db = this.store.accountForTraining()!;
   protected readonly weekdays = weekdays;

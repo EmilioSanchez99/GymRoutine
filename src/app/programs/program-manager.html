@@ -70,7 +70,7 @@
     }
     <button class="cta" (click)="edit()"><ion-icon name="add-outline" /> Crear rutina</button>
     @for (p of view.programs; track p.id) {
-      <article class="panel stack">
+      <article class="panel stack" [attr.id]="'rutina-'+p.id">
         <div class="row">
           <span class="tint"><ion-icon name="clipboard-outline" /></span>
           <h2 class="grow">{{ p.name }}</h2>
@@ -95,6 +95,9 @@
             </button>
           </div>
           <div class="menu-items">
+            @if (version(p.id)) {
+              <a [routerLink]="['/compartir',p.id]">Compartir rutina</a>
+            }
             <button (click)="edit(p)">Editar rutina</button
             ><button (click)="duplicate(p)">Duplicar rutina</button>
             @if (p.id !== view.selectedProgram) {
@@ -122,8 +125,7 @@
           <p>{{ p.description }}</p>
         }
         <p>{{ slots(p) }}</p>
-        <details>
-          <summary class="menu-label">Ver entrenamientos</summary>
+        <details [open]="opened === p.id"><summary class="menu-label">Ver entrenamientos</summary>
           @for (d of p.days; track d.id) {
             <details>
               <summary>{{ d.name }} · {{ d.entries.length }} ejercicios</summary>
