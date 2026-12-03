@@ -37,3 +37,5 @@ Remove-Item Env:GYMROUTINE_SCREENSHOTS
 ```
 
 Pasaron las 34 pruebas unitarias, ESLint, TypeScript y la compilación. En Chromium pasaron 29 de los 30 recorridos en la ejecución completa. La prueba de invitación pasó al actualizarla para activar la rutina desde su menú contextual. En WebKit pasaron los cuatro recorridos de catálogo, incorporación directa, conflicto entre dispositivos y gestión completa offline.
+
+En la verificación previa al push, las suites completas pasaron en una ejecución por navegador (30/30 en Chromium y 30/30 en WebKit). También pasaron las 34 pruebas unitarias, las seis pruebas de integración con Supabase, la migración aislada con una operación pendiente, ESLint, TypeScript y la compilación. Queda pendiente la validación en teléfonos físicos.
