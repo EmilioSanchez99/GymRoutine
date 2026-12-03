@@ -26,4 +26,6 @@ Revisión del 29-11-2026. REQUIREMENTS.md (§§1–41 y objetivo final) define e
 
 ### Fotografías usadas en F2
 
+La ampliación posterior usa Free Exercise DB para los datos y conserva las imágenes de F2. La licencia declarada del conjunto y la procedencia de las fotografías externas se revisaron por separado. Estas últimas siguen pendientes de acreditación. Se mantienen los UUID de las variantes históricas agrupadas. [Revisión de fuentes y variantes](../exercise-catalog.md)
+
 Se extrajeron las imágenes incrustadas de las fichas en orden vertical. Los ejercicios 1–4 y 5–7 del primer día provienen de las páginas 6 y 7. La misma distribución corresponde a las páginas 8 y 9 para el segundo día. Para el tercero, las páginas 10 y 11 contienen los ejercicios 1–5 y 6–9. Cada ficha conserva página y ordinal de la guía. Son ilustraciones orientativas del documento original. La interfaz sirve las copias optimizadas tras autenticación y muestra un estado de descarga pendiente en un dispositivo sin caché.

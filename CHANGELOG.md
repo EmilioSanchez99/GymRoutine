@@ -1,5 +1,9 @@
 # Historial de versiones
 
+## Pendiente de lanzamiento
+
+- Biblioteca de musculación ampliada a 131 ejercicios, con técnica en español, búsqueda por nombre inglés y consulta offline en instalaciones nuevas y existentes.
+
 ## 1.0.0
 
 Fecha de lanzamiento: 2026-12-02

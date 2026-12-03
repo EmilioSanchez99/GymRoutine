@@ -25,6 +25,16 @@ const roles: Record<string, string[]> = {
   '308': ['Manguito rotador'],
   '309': ['Abdominales', 'Flexores de cadera'],
 };
-export function muscleGroups(exerciseId: string) {
-  return roles[exerciseId.slice(-3)] ?? [];
+export function muscleGroups(exerciseId: string, details?: {
+  primary_muscles?: string[]; secondary_muscles?: string[];
+} | null) {
+  if (details?.primary_muscles) {
+    const labels: Record<string, string> = {
+      pectorales: 'Pectoral', deltoides: 'Hombros', dorsales: 'Dorsal', trapecios: 'Trapecio',
+    };
+    return [...details.primary_muscles, ...(details.secondary_muscles ?? [])]
+      .map(muscle => labels[muscle] ?? muscle.charAt(0).toUpperCase() + muscle.slice(1));
+  }
+  const guideId = exerciseId.replace(/^00000000-0000-4000-8000-000000000/, '');
+  return roles[guideId] ?? [];
 }

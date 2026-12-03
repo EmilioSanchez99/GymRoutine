@@ -1,3 +1,17 @@
+export type CatalogDetails = {
+    english_name: string;
+    muscle_group: string;
+    aliases?: string[];
+    source_id?: string;
+    equipment?: string;
+    primary_muscles?: string[];
+    secondary_muscles?: string[];
+    difficulty?: 'beginner' | 'intermediate' | 'expert';
+    mechanic?: 'compound' | 'isolation';
+    pattern?: string;
+    unilateral?: boolean;
+    measure?: 'reps' | 'seconds';
+};
 export type Json = string | number | boolean | null | {
     [key: string]: Json | undefined;
 } | Json[];
@@ -13,33 +27,36 @@ export type Database = {
             };
             "exercises": {
                 Row: {
+                    catalog_details: CatalogDetails | null;
                     "common_errors": string;
                     "id": string;
                     "muscles": string;
                     "name": string;
-                    "source_page": number;
-                    "source_position": number;
+                    "source_page": number | null;
+                    "source_position": number | null;
                     "technique": string;
                     "weight_convention": string;
                 };
                 ComputedFields: never;
                 Insert: {
+                    catalog_details?: CatalogDetails | null;
                     "common_errors": string;
                     "id": string;
                     "muscles": string;
                     "name": string;
-                    "source_page": number;
-                    "source_position": number;
+                    "source_page"?: number | null;
+                    "source_position"?: number | null;
                     "technique": string;
                     "weight_convention": string;
                 };
                 Update: {
+                    catalog_details?: CatalogDetails | null;
                     "common_errors"?: string;
                     "id"?: string;
                     "muscles"?: string;
                     "name"?: string;
-                    "source_page"?: number;
-                    "source_position"?: number;
+                    "source_page"?: number | null;
+                    "source_position"?: number | null;
                     "technique"?: string;
                     "weight_convention"?: string;
                 };

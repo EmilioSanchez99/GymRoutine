@@ -144,6 +144,15 @@ Dependencia: F1–F4. Prioridad P0 para integridad y seguridad, P1 para acabado.
 - [ ] Comprobar la actualización real de la PWA instalada y el historial antes y después en iPhone y Android.
 - [ ] Verificar recuperación por correo, sincronización entre instalaciones y arranque offline en producción.
 
+## Preparación de 1.1.0 · catálogo
+
+Ampliación posterior a F5. Aplican §§9, 12, 16–18, 20, 22 y 39. La aceptación exige que una cuenta preparada reciba las nuevas fichas y conserve su sesión, histórico, unidades y operaciones pendientes. [Inventario y decisiones](docs/exercise-catalog.md)
+
+- [x] Incorporar 108 ejercicios y conservar los 23 identificadores y las fotos de la guía.
+- [x] Separar la consulta de biblioteca de la prescripción y actualizar la réplica en la sincronización existente.
+- [ ] Incorporar fotografías nuevas con derechos verificados.
+- [ ] Diseñar el creador de rutinas y la planificación semanal personalizada en una entrega posterior.
+
 ## F6 · Opcional, fuera de la entrega inicial
 
 Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Prioridad P2. §§26–27, 38.

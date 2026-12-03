@@ -5,7 +5,12 @@ import { RegisterError, targetReached, validateSet, type Convention, type DropRe
 
 export type Day = Tables<'routine_days'>;
 type Prescription = Tables<'routine_exercises'>;
-type Exercise = Tables<'exercises'>;
+export type Exercise = Tables<'exercises'>;
+
+export function hasExpandedCatalog(rows: Exercise[]) {
+  return rows.filter(row => row.source_page != null).length === 23
+    && rows.filter(row => row.catalog_details?.source_id).length >= 108;
+}
 export interface PlannedExercise extends Prescription { exercise: Exercise }
 export interface RoutineDay extends Day { entries: PlannedExercise[] }
 export interface RoutineBundle {
@@ -97,6 +102,7 @@ export class AccountDatabase extends Dexie {
       await this.days.bulkAdd(days);
       await this.entries.bulkAdd(entries);
       await this.catalog.bulkAdd(catalog);
+      if (hasExpandedCatalog(catalog)) await this.meta.put({key: 'catalog-v2'});
       await this.week.bulkAdd(week);
       await this.meta.add({ key: 'ready-v1' });
     });

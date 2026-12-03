@@ -95,13 +95,17 @@ export class RoutinePanel {
   }
   protected readonly query = signal('');
   protected readonly libraryEntries = computed(() => {
-    const filter = this.query().trim().toLocaleLowerCase('es');
-    return (
-      this.store
-        .view()
-        ?.days.flatMap((day) => day.entries)
-        .filter((entry) => entry.exercise.name.toLocaleLowerCase('es').includes(filter)) ?? []
-    );
+    const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('es');
+    const filter = normalize(this.query().trim());
+    const entries = this.store.view()?.days.flatMap(day => day.entries) ?? [];
+    const planned = new Map(entries.map(entry => [entry.exercise_id, entry]));
+    const extra = this.store.catalog().filter(exercise => !planned.has(exercise.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+      .map(exercise => ({exercise, exercise_id: exercise.id}));
+    return [...planned.values(), ...extra].filter(({exercise}) => {
+      const details = exercise.catalog_details;
+      return normalize([exercise.name, details?.english_name, ...(details?.aliases ?? [])].join(' ')).includes(filter);
+    });
   });
   protected readonly histories = signal<Record<string, Awaited<ReturnType<RoutineStore['exerciseHistory']>>>>(
     {},

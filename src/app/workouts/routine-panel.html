@@ -11,7 +11,7 @@
     [alt]="'Demostración de '+entry.exercise.name"
     loading="lazy"
   />} @else {
-  <p>Fotografía pendiente de descarga.</p>
+  <p>{{entry.exercise.source_page ? 'Fotografía pendiente de descarga.' : 'Fotografía no disponible.'}}</p>
   }
   <p><b>Músculos</b> · {{entry.exercise.muscles}}</p>
   <p>{{entry.exercise.technique}}</p>
@@ -26,7 +26,7 @@
     @for(r of histories()[entry.exercise_id];track r.id){
     <p>
       {{r.date}} · {{r.grams===null?'Sin lastre':r.grams/1000+' kg'}} × {{r.amount}}
-      {{entry.min_seconds?'s':'reps'}}
+      {{entry.min_seconds || entry.exercise.catalog_details?.measure === 'seconds'?'s':'reps'}}
     </p>
     } @empty {
     <p>Sin series confirmadas en sesiones cerradas.</p>
@@ -35,7 +35,8 @@
   <a class="action" routerLink="/progreso" [queryParams]="{ejercicio:entry.exercise_id}"
     >Progreso del ejercicio</a
   >
-  <small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>
+  @if(entry.exercise.source_page){<small>Guía BasicFit · pág. {{entry.exercise.source_page}}</small>}
+  @else {<small>Free Exercise DB · {{entry.exercise.catalog_details?.equipment}}</small>}
 </ng-template>
 <ng-template #routine let-day
   ><div class="routine-tile">
@@ -59,7 +60,7 @@
         class="thumb exercise-photo"
         [src]="photo"
         alt=""
-      />}<span><b>{{entry.exercise.name}}</b><small>{{format(entry)}}</small></span
+      />}<span><b>{{entry.exercise.name}}</b><small>{{entry.min_sets ? format(entry) : entry.exercise.catalog_details?.muscle_group}}</small></span
       ><ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true" />
     </summary>
     <div class="card-body">

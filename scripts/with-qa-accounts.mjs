@@ -21,7 +21,7 @@ const path = join(directory, 'accounts.json');
 const created = [];
 try {
   const accounts = [];
-  for (let i = 0; i < (process.argv[2] === 'browser' ? 16 : 4); i++) {
+  for (let i = 0; i < (process.argv[2] === 'browser' ? 17 : 4); i++) {
     const account = { email: 'qa-' + randomUUID() + '@gymroutine.test', password: randomBytes(24).toString('base64url') };
     const result = await admin.auth.admin.createUser({ ...account, email_confirm: true });
     if (result.error) throw result.error;

@@ -144,7 +144,8 @@ test('abre las 23 fichas en sesión, completa con teclado y conserva el históri
     };
     await phone.goto('/acceso');
     await login(account);
-    await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg');
+    // En una instalación nueva la vista local se abre antes de terminar la primera descarga del historial.
+    await expect(phone.locator('.cards article').filter({hasText:'Volumen externo'})).toContainText('90 kg', {timeout:30000});
     await expect(phone.locator('.cards article').filter({hasText:'Series efectivas'}).locator('strong')).toHaveText('1');
     await phone.getByRole('link',{name:'Perfil',exact:true}).click();
     await phone.getByRole('button',{name:'Cerrar sesión'}).click();

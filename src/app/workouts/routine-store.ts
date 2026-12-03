@@ -6,7 +6,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { synchronize } from './workout-sync';
 import { liveQuery } from 'dexie';
 import { Auth } from '../auth/auth';
-import { AccountDatabase } from './account-database';
+import { AccountDatabase, type Exercise } from './account-database';
 import { RegisterError, type Edit } from './set-record';
 
 type View = Awaited<ReturnType<AccountDatabase['view']>>;
@@ -26,6 +26,7 @@ export class RoutineStore {
   });
   syncNow: () => void = () => undefined;
   readonly photos=signal<Record<string,string>>({});
+  readonly catalog = signal<Exercise[]>([]);
   private db?: AccountDatabase;
   readonly view = computed(() => this.result()?.owner === this.owner() ? this.result()?.view : undefined);
   readonly error = computed(() => this.failure()?.owner === this.owner() ? this.failure()?.message : undefined);
@@ -36,12 +37,14 @@ export class RoutineStore {
       this.attempt();
       this.result.set(null);
       this.photos.set({});
+      this.catalog.set([]);
       this.failure.set(null);
       if (!owner) return;
       const db = new AccountDatabase(owner);
       this.db = db;
       const controller = new AbortController();
       let photoSubscription: {unsubscribe():void} | undefined;
+      let catalogSubscription: {unsubscribe():void} | undefined;
       let subscription: { unsubscribe(): void } | undefined;
       const valid = () => !controller.signal.aborted && this.owner() === owner;
       const failed = () => {
@@ -98,6 +101,7 @@ export class RoutineStore {
         this.syncNow = () => undefined;
         controller.abort();
         photoSubscription?.unsubscribe();
+        catalogSubscription?.unsubscribe();
         subscription?.unsubscribe();
         db.close();
         this.db = undefined;
@@ -119,6 +123,9 @@ export class RoutineStore {
           await db.install({ routine: routine.data, days: days.data, entries: entries.data, catalog: catalog.data, week: week.data });
         }
         if (valid()) {
+          catalogSubscription = liveQuery(() => db.catalog.toArray()).subscribe({
+            next: rows => { if (valid()) this.catalog.set(rows); }, error: failed,
+          });
           photoSubscription=liveQuery(()=>db.meta.get('photos-v1')).subscribe({next:row=>{
             if(valid())this.photos.set(row?.photos ?? {});
           },error:failed});

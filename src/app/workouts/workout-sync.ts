@@ -1,4 +1,5 @@
 import { syncTraining } from '../training/training-data';
+import { hasExpandedCatalog } from './account-database';
 import { syncPlan } from './planning';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '../auth/database.types';
@@ -90,5 +91,14 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
     planConfirmed = false;
   }
   const trainingConfirmed = await syncTraining(db, client, signal);
+  if (!await db.meta.get('catalog-v2')) {
+    const { data } = await client.from('exercises').select('*').abortSignal(signal).throwOnError();
+    if (hasExpandedCatalog(data)) {
+      await db.transaction('rw', db.catalog, db.meta, async () => {
+        await db.catalog.bulkPut(data);
+        await db.meta.put({key: 'catalog-v2'});
+      });
+    }
+  }
   return trainingConfirmed && planConfirmed && pending.size === 0;
 }
