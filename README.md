@@ -65,6 +65,6 @@ Abre Progreso con tu cuenta y elige un periodo. Para ver tu histórico desde un 
 
 En Perfil puedes consultar la versión instalada, sus novedades y buscar actualizaciones. Si hay una sesión activa, continúa registrando y actualiza al terminar. Desde el icono instalado puedes reabrir los datos preparados sin conexión. Al volver a tener red, comprueba los pendientes en Perfil. [Guía de instalación y prueba en iPhone y Android](docs/testing.md#ensayo-físico-de-aceptación-pendiente) · [Preparación de versiones](docs/deployment.md) · [Historial de cambios](CHANGELOG.md)
 
-### Rutinas compartidas en la rama de desarrollo
+### Rutinas compartidas en 1.2.0
 
 En **Mis rutinas → Acciones → Compartir rutina** puedes enviar una copia por enlace, elegir si incluyes la semana y revocar el acceso. [Guía de importación y prueba con dos cuentas](docs/routine-sharing.md).

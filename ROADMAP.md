@@ -189,4 +189,5 @@ Esta ampliación del alcance de §39 conserva la propiedad de los datos, el regi
 - [x] Verificar la protección de datos, los reintentos, la edición independiente, la descarga en otra instalación y el entrenamiento offline.
 - [x] Comprobar la interfaz en Chromium y WebKit, en ambos temas, y la ruta pública de entrada de Pages.
 - [ ] Probar en iPhone y Android físicos la recepción desde otra aplicación y el menú nativo de compartir.
-- [ ] Aprobar la promoción de la migración y el frontend, preparar las notas y versionar la futura 1.2.0.
+- [x] Preparar la versión 1.2.0, las novedades y el artefacto de Pages con la configuración pública del proyecto.
+- [ ] Aprobar las migraciones y la promoción del frontend, y verificar las dos cuentas en producción. [Procedimiento de lanzamiento](docs/deployment.md#promoción-de-gymroutine-120).
