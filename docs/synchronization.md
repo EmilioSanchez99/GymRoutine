@@ -56,3 +56,5 @@ El mismo coordinador y bloqueo por cuenta ejecutan el envío de las operaciones 
 | Nombre, objetivos y unidad | El RPC de cuenta usa una versión común. Si cambia, Perfil muestra las dos propuestas. Los campos que la persona no editó toman el valor remoto. Guardar este formulario requiere conexión. Tema, sonido y vibración son ajustes de cada instalación. |
 
 Para restaurar un dispositivo, entrar en la misma cuenta con conexión, esperar la preparación y abrir Perfil. En caso de conflicto, resolver en la instalación que aún conserva la propuesta. Verificar número de sesiones, fechas, ejercicios y descargas por contenido. Una cola pendiente en un teléfono solo está respaldada en ese teléfono hasta recibir confirmación.
+
+La importación por enlace requiere conexión y confirma en PostgreSQL la plantilla, sus ejercicios personales y el recibo en una sola transacción. El pull habitual descarga las revisiones en orden a Dexie. La rutina aparece disponible offline después de su descarga. [Estados y prueba con dos móviles](routine-sharing.md).

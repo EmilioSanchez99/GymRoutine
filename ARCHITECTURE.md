@@ -56,3 +56,7 @@ El build toma la versión de package.json y las novedades de CHANGELOG.md. El bu
 ## Plantillas personales de entrenamiento
 
 El dominio, repositorio de revisiones y asistente viven en `src/app/programs`. Las pantallas existentes consumen la rutina activa a través de `RoutineStore`. Calendario e historial conservan las fechas y los snapshots del registro real. [Modelo, sincronización y migración](docs/personal-programs.md)
+
+## Compartición por enlace
+
+Las pantallas de gestión y previsualización utilizan el adaptador de Supabase de programas. PostgreSQL construye snapshots versionados y escribe los ejercicios y la rutina importada en el diario privado del receptor. El cliente observa la copia mediante el mismo repositorio que usa Mis rutinas. [Contrato y recorrido entre dispositivos](docs/routine-sharing.md).

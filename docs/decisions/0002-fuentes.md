@@ -37,3 +37,5 @@ Se escogió GymBells por su ilustración de ambas posiciones y los músculos res
 ### Ampliación explícita de alcance para 1.1.0
 
 El encargo de rutinas personalizadas incorpora la creación de programas y las notas de una prescripción privada a la entrega posterior a 1.0. La especificación original conserva su alcance histórico. Se cotejaron las distribuciones 7 + 7 + 9 y las páginas de técnica y fotografía de la guía. Cada sesión sigue conservando su prescripción de inicio. [Decisión técnica y migración](../personal-programs.md)
+
+El encargo de la futura 1.2.0 autoriza compartir copias de rutinas personalizadas solo mediante enlace. Se conserva el acceso por invitación al producto. Se usan snapshots inmutables y una semana opcional en una copia inactiva. El recibo vincula copia y revisión para una eventual actualización consentida. Una biblioteca comunitaria, permisos entre amigos y colaboración requerirían decisiones nuevas sobre visibilidad, consentimiento y concurrencia. [Diseño y alcance](../routine-sharing.md).

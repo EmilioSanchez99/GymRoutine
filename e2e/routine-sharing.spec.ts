@@ -44,6 +44,7 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
     await page.waitForURL('**/inicio');
     await page.goto('/entrenamientos?vista=rutinas');
     await page.getByRole('button',{name:'Acciones de '+program.name}).click();
+    await inspect(page,'acciones-compartir');
     await page.getByRole('link',{name:'Compartir rutina'}).click();
     await page.getByLabel('Incluir planificación semanal').check();
     await page.getByRole('button',{name:'Generar enlace'}).click();
@@ -54,6 +55,8 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
     expect((await shareButton.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await inspect(page,'compartir');
     await receiver.goto(url);
+    await expect(receiver.getByLabel('Correo electrónico')).toBeVisible();
+    await inspect(receiver,'acceso-compartida');
     await login(receiver,1);
     await expect(receiver.getByRole('heading',{name:program.name})).toBeVisible();
     await receiver.locator('summary').filter({hasText:'Tirón'}).click();
@@ -67,6 +70,8 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
     await importButton.click();
     const open=receiver.getByRole('link',{name:'Abrir mi rutina'});
     await expect(open).toBeVisible({timeout:30000});
+    await open.scrollIntoViewIfNeeded();
+    await inspect(receiver,'copia-importada');
     await open.click();
     await receiver.waitForURL('**/entrenamientos?vista=rutinas*');
     await expect(receiver.locator('article').filter({has:receiver.getByRole('heading',{name:program.name})}).getByText('Ver entrenamientos')).toBeVisible();
