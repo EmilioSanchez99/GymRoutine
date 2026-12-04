@@ -71,9 +71,9 @@ export class ShareContent implements OnInit {
   protected create() {
     const id=this.id();
     const version=this.store.view()?.libraryRecords.find(r=>r.id===id)?.version;
-    if (!id || !version) return;
+    if (!id || !this.program()) return;
     return this.run(async()=>{
-      await this.service.create(id,version,this.week());
+      await this.service.create(id,version ?? 0,this.week());
       this.links.set(await this.service.list(id));
       this.message.set('Enlace disponible.');
     },'No se pudo crear el enlace. Sincroniza los cambios desde Perfil y comprueba el tamaño de la rutina.');

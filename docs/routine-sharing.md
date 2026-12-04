@@ -1,6 +1,6 @@
 # Compartir una rutina por enlace
 
-En **Entrenamientos → Mis rutinas**, abre las acciones de una rutina personalizada guardada. Pulsa **Compartir rutina**, elige si quieres incluir la semana y genera el enlace. Puedes enviarlo con el menú del teléfono o copiarlo. El destinatario necesita una cuenta privada de GymRoutine. Las altas siguen el proceso de invitación del administrador.
+En **Entrenamientos → Mis rutinas**, abre las acciones de una rutina guardada. Pulsa **Compartir rutina**. El enlace se prepara automáticamente en el menú, listo para copiar o enviar. Si marcas **Incluir planificación semanal**, se prepara la versión con semana. **Gestionar enlaces** permite revocar los anteriores. Puedes enviarlo con el menú del teléfono o copiarlo. El destinatario necesita una cuenta privada de GymRoutine. Las altas siguen el proceso de invitación del administrador.
 
 La vista previa muestra sesiones, prescripciones y fichas personales. Comprueba los textos de nombre, descripción y técnica antes de compartir. Los enlaces siguen activos hasta que su propietario los revoca o archiva la rutina. Cada enlace conserva la revisión que compartiste. Generarlo de nuevo para esa revisión y esa opción de semana recupera el mismo enlace activo. Para sustituirlo, revoca el anterior y genera otro.
 
@@ -18,7 +18,7 @@ El diario privado `routine_changes` distribuye la copia a Dexie y a otros dispos
 
 La URL usa el origen de la instalación y la ruta `/r`. El token va después de `#`, por lo que la petición del documento a Pages solo contiene la ruta. El cliente envía el token a Supabase al consultar la RPC. La tabla carece de permisos de lectura para las sesiones de aplicación y tiene RLS habilitada. Solo una cuenta autenticada con el token puede previsualizar. El listado y la revocación se limitan al propietario. La ruta de retorno al iniciar sesión se reconstruye a partir de un token hexadecimal validado, conservado en la pestaña que abrió el enlace.
 
-La lista de campos permitidos incluye descripciones y técnica personal, series, repeticiones, segundos, descansos, lateralidad, RIR, descargas y semana opcional. Se excluyen pesos objetivo, notas personales, histórico, cargas realizadas, perfil, correo y datos corporales. El plan original de la guía se puede duplicar para crear una rutina personalizada compartible. Las copias existentes conservan independencia tras una edición, revocación o archivo.
+La lista de campos permitidos incluye descripciones y técnica personal, series, repeticiones, segundos, descansos, lateralidad, RIR, descargas y semana opcional. Se excluyen pesos objetivo, notas personales, histórico, cargas realizadas, perfil, correo y datos corporales. El plan original se comparte directamente desde su menú. Antes de su primera revisión, la migración `20261204000100_share_initial_routine.sql` lee la copia privada de la guía de esa cuenta. Las copias existentes conservan independencia tras una edición, revocación o archivo.
 
 ## Prueba con dos móviles
 

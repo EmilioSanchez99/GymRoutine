@@ -33,7 +33,8 @@ export class RoutineSharing {
   }
   async create(id: string, version: number, week: boolean) {
     const client = await this.auth.client();
-    await client.rpc('create_routine_share',{routine_id:id,expected:version,include_week:week}).throwOnError();
+    const {data} = await client.rpc('create_routine_share',{routine_id:id,expected:version,include_week:week}).throwOnError();
+    return data;
   }
   async revoke(token: string) {
     const client = await this.auth.client();

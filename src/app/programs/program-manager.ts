@@ -1,3 +1,4 @@
+import { QuickShare } from './quick-share';
 import { matchesExercise } from './catalog-search';
 import {
   Component,
@@ -43,7 +44,7 @@ import { ProgramTargetEditor } from './target-editor';
 
 @Component({
   selector: 'app-program-manager',
-  imports: [IonIcon, NgTemplateOutlet, FormsModule, RouterLink, ProgramTargetEditor],
+  imports: [IonIcon, NgTemplateOutlet, FormsModule, RouterLink, ProgramTargetEditor, QuickShare],
   templateUrl: './program-manager.html',
   styleUrl: './program-manager.scss',
 })
@@ -56,6 +57,11 @@ export class ProgramManager implements OnInit {
   private pickerOffset = 0;
   readonly addExercise = input<string | null>(null);
   protected readonly store = inject(RoutineStore);
+  protected readonly sharingId = signal('');
+  protected shareConflict(p: Program) {
+    const ids = new Set([p.id, ...p.days.flatMap(d => d.entries.map(e => e.exercise_id))]);
+    return this.view.libraryConflicts.some(record => ids.has(record.id));
+  }
   protected readonly opened = inject(ActivatedRoute).snapshot.queryParamMap.get('rutina');
   private readonly router = inject(Router);
   private readonly db = this.store.accountForTraining()!;

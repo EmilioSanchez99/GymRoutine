@@ -45,9 +45,11 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
     await page.goto('/entrenamientos?vista=rutinas');
     await page.getByRole('button',{name:'Acciones de '+program.name}).click();
     await inspect(page,'acciones-compartir');
-    await page.getByRole('link',{name:'Compartir rutina'}).click();
+    await page.getByRole('button',{name:'Compartir rutina'}).click();
+    const prepared = page.getByLabel('Enlace de la rutina');
+    const withoutWeek = await prepared.inputValue();
     await page.getByLabel('Incluir planificación semanal').check();
-    await page.getByRole('button',{name:'Generar enlace'}).click();
+    await expect(prepared).not.toHaveValue(withoutWeek);
     const url=await page.getByLabel('Enlace de la rutina').inputValue();
     const shareButton=page.getByRole('button',{name:'Compartir enlace'});
     await shareButton.focus();
@@ -94,7 +96,8 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
       await other.goto('/entrenamientos?vista=rutinas');
       await expect(other.getByRole('heading',{name:program.name,exact:true})).toHaveCount(1);
     } finally { await fresh.close(); }
-    await page.getByRole('button',{name:'Revocar enlace'}).click();
+    await page.getByRole('link',{name:'Gestionar enlaces'}).click();
+    await page.locator('section').filter({has:page.getByText(/Con planificación/)}).getByRole('button',{name:'Revocar enlace'}).click();
     await page.getByRole('button',{name:'Confirmar revocación'}).click();
     await expect(page.getByRole('heading',{name:/Revocado/})).toBeVisible();
     await receiver.goto(url);
@@ -102,4 +105,25 @@ test('comparte desde Mis rutinas, vuelve desde acceso e importa una copia offlin
     await receiver.goto('/perfil');
     await expect(receiver.getByText('Versión instalada · '+JSON.parse(readFileSync('package.json','utf8')).version,{exact:true}).first()).toBeVisible();
   } finally { await second.close(); }
+});
+
+test('comparte Gimnasio + escalada directamente desde el menú original', async ({page})=>{
+  const accounts=JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'));
+  const account=accounts[0];
+  await page.goto('/acceso');
+  await page.getByLabel('Correo electrónico').fill(account.email);
+  await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
+  await page.getByRole('button',{name:'Entrar',exact:true}).click();
+  await page.waitForURL('**/inicio');
+  await page.goto('/entrenamientos?vista=rutinas');
+  await page.getByRole('button',{name:'Acciones de Gimnasio + escalada'}).click();
+  await page.getByRole('button',{name:'Compartir rutina'}).click();
+  const prepared = page.getByLabel('Enlace de la rutina');
+  const withoutWeek = await prepared.inputValue();
+  await page.getByLabel('Incluir planificación semanal').check();
+  await expect(prepared).not.toHaveValue(withoutWeek);
+  await page.goto(await page.getByLabel('Enlace de la rutina').first().inputValue());
+  await expect(page.getByRole('heading',{name:'Gimnasio + escalada'})).toBeVisible();
+  await expect(page.getByText('3 sesiones · 23 ejercicios')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Planificación semanal'})).toBeVisible();
 });

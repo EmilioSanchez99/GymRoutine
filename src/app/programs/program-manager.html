@@ -82,7 +82,7 @@
             <ion-icon name="ellipsis-horizontal" />
           </button>
         </div>
-        <div popover="auto" class="routine-menu" [id]="'menu-' + p.id">
+        <div popover="auto" class="routine-menu" (toggle)="!menu.matches(':popover-open') && sharingId() === p.id && sharingId.set('')" #menu [id]="'menu-' + p.id">
           <div class="row">
             <strong class="grow">{{ p.name }}</strong
             ><button
@@ -94,10 +94,11 @@
               <ion-icon name="close-outline" />
             </button>
           </div>
+          @if (sharingId() === p.id) {
+            <app-quick-share [id]="p.id" [version]="version(p.id)" [hasWeek]="p.week.length > 0" [conflict]="shareConflict(p)" />
+          } @else {
           <div class="menu-items">
-            @if (version(p.id)) {
-              <a [routerLink]="['/compartir',p.id]">Compartir rutina</a>
-            }
+            <button (click)="sharingId.set(p.id)">Compartir rutina</button>
             <button (click)="edit(p)">Editar rutina</button
             ><button (click)="duplicate(p)">Duplicar rutina</button>
             @if (p.id !== view.selectedProgram) {
@@ -107,7 +108,8 @@
             }
             <button (click)="deleting = p.id">Eliminar rutina…</button>
           </div>
-          @if (deleting === p.id) {
+          }
+          @if (deleting === p.id && sharingId() !== p.id) {
             <p>
               La rutina dejará de aparecer en tu lista. Podrás seguir consultando los entrenamientos
               realizados.
