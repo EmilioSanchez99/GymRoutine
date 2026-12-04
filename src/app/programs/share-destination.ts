@@ -9,4 +9,3 @@ export function shareDestination() {
   sessionStorage.removeItem(pendingKey);
   return validLink(token) ? '/r#' + token : '/inicio';
 }
-
