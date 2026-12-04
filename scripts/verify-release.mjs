@@ -65,7 +65,7 @@ export function verifyRelease(dir) {
     '  Content-Security-Policy: ' + csp,
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
-    ...['/','/inicio','/perfil','/progreso','/calendario','/entrenamientos','/acceso','/activar','/recuperar','/index.html',
+    ...['/','/inicio','/perfil','/progreso','/calendario','/entrenamientos','/acceso','/activar','/recuperar','/r','/compartir/*','/index.html',
       '/ngsw.json','/ngsw-worker.js','/manifest.webmanifest','/boot-recovery.js','/local-config.json']
       .flatMap(path=>[path,'  Cache-Control: no-cache']),
     ...['/main-*','/chunk-*','/polyfills-*','/styles-*'].flatMap(path=>[path,'  Cache-Control: public, max-age=31536000, immutable']),

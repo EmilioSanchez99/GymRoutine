@@ -11,6 +11,10 @@ export const routes: Routes = [
     path, title: path === 'acceso' ? 'Acceso · GymRoutine' : 'Recuperar acceso · GymRoutine',
     loadComponent: () => import('./auth/access-page').then(module => module.AccessPage),
   })),
+  ...['r', 'compartir/:id'].map(path => ({
+    path, canActivate: [requireAccount], title: 'Rutina compartida · GymRoutine',
+    loadComponent: () => import('./programs/sharing-page').then(module => module.SharingPage),
+  })),
   ...sections.map(section => ({
     path: section.path,
     canActivate: [requireAccount],

@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { shareDestination, hasPendingShare } from '../programs/share-destination';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { Auth } from './auth';
@@ -6,6 +7,7 @@ import { Auth } from './auth';
 @Component({
   selector: 'app-access-page', imports: [FormsModule, RouterLink],
   template: `
+    <p [hidden]="!invited">Para abrir esta rutina, entra con tu cuenta. Si aún no tienes cuenta, solicita una invitación a quien administra GymRoutine.</p>
     <h1>{{ recovery ? 'Recuperar acceso' : 'Iniciar sesión' }}</h1>
     <form ngNativeValidate class="panel account-form" (ngSubmit)="submit()">
       <label>Correo electrónico<input type="email" name="email" required autocomplete="username" [(ngModel)]="email"></label>
@@ -28,6 +30,7 @@ export class AccessPage {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   readonly recovery = inject(ActivatedRoute).snapshot.routeConfig?.path === 'recuperar';
+  readonly invited = hasPendingShare();
   readonly busy = signal(false);
   readonly sent = signal(false);
   readonly message = signal('');
@@ -35,13 +38,22 @@ export class AccessPage {
   password = '';
   code = '';
 
+  constructor() {
+    // Si la activación y el acceso terminan en otra pestaña, recupera esta invitación.
+    effect(() => {
+      if (!this.recovery && this.auth.user() && !this.busy() && hasPendingShare()) {
+        void this.router.navigateByUrl(shareDestination(), {replaceUrl: true});
+      }
+    });
+  }
+
   async submit() {
     if (this.busy()) return;
     this.busy.set(true);
     try {
       if (!this.recovery) {
         await this.auth.signIn(this.email.trim(), this.password);
-        await this.router.navigateByUrl('/inicio', { replaceUrl: true });
+        await this.router.navigateByUrl(shareDestination(), { replaceUrl: true });
       } else if (!this.sent()) {
         await this.auth.requestCode(this.email.trim());
         this.sent.set(true);

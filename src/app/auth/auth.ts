@@ -1,3 +1,4 @@
+import { rememberShare, validLink } from '../programs/share-destination';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
@@ -146,13 +147,15 @@ export class Auth {
   }
 }
 
-export const requireAccount: CanActivateFn = async () => {
+export const requireAccount: CanActivateFn = async (route) => {
   const auth = inject(Auth);
   const router = inject(Router);
+  if (route.routeConfig?.path === 'r' && !validLink(route.fragment)) return true;
   try {
     if (await auth.restorePreparedAccount()) return true;
     await auth.client();
     if (auth.user()) return true;
   } catch { /* La pantalla de acceso permite reintentar la conexión. */ }
+  if (route.routeConfig?.path === 'r') rememberShare(route.fragment);
   return router.parseUrl('/acceso');
 };

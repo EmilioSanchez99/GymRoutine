@@ -1,0 +1,78 @@
+<a routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}">‹ Mis rutinas</a>
+<h1>{{ id() ? 'Compartir rutina' : 'Rutina compartida' }}</h1>
+@if (busy()) { <p role="status">Un momento…</p> }
+@if (message()) { <p role="status" class="panel">{{ message() }}</p> }
+@if (id()) {
+  @if (program(); as p) {
+    <section class="panel"><h2>{{ p.name }}</h2>
+      <p>{{ totals(p.days) }}</p>
+      <p>Quien tenga el enlace y una cuenta podrá copiar las sesiones, los objetivos de series y las fichas de ejercicios personales. Las cargas y el historial son privados.</p>
+      <label><input type="checkbox" [checked]="week()" (change)="week.set(!week())">Incluir planificación semanal</label>
+      @if (conflict()) { <p role="status">Resuelve las ediciones pendientes de esta rutina en Mis rutinas antes de compartirla.</p> }
+      <button class="cta" [disabled]="busy() || conflict()" (click)="create()">Generar enlace</button>
+    </section>
+  } @else { <p>{{ store.view() ? 'Rutina no disponible.' : 'Preparando tu biblioteca…' }}</p> }
+  @if (loaded()) {
+    <h2>Enlaces de esta rutina</h2>
+    @for (link of links(); track link.token) {
+      <section class="panel"><h3>{{ link.revoked_at ? 'Revocado' : 'Activo' }} · revisión {{ link.revision }}</h3>
+        <small>{{ link.created_at | date:'dd/MM/yyyy' }} · {{ link.with_week ? 'Con planificación' : 'Sin planificación' }}</small>
+        @if (!link.revoked_at) {
+          <label>Enlace <input readonly [value]="url(link.token)" aria-label="Enlace de la rutina"></label>
+          <div class="actions"><button [disabled]="busy()" (click)="send(link.token,true)">Compartir enlace</button>
+            <button [disabled]="busy()" (click)="send(link.token,false)">Copiar enlace</button></div>
+          @if (confirm()===link.token) {
+            <p>Las copias ya importadas se conservarán.</p>
+            <button [disabled]="busy()" (click)="revoke(link.token)">Confirmar revocación</button>
+            <button (click)="confirm.set('')">Cancelar</button>
+          } @else { <button (click)="confirm.set(link.token)">Revocar enlace</button> }
+        }
+      </section>
+    } @empty { <p class="panel">Todavía no has creado enlaces para esta rutina.</p> }
+  }
+} @else if (loaded()) {
+  @if (preview(); as info) {
+    <section class="panel"><h2>{{ info.snapshot.name }}</h2>
+      @if (info.snapshot.description) { <p>{{ info.snapshot.description }}</p> }
+      <small>{{ totals(info.snapshot.days) }}</small>
+    </section>
+    @for (d of info.snapshot.days; track $index) {
+      <details class="panel"><summary>{{ d.name }} · {{ d.entries.length }} ejercicios</summary>
+        @if (d.description) { <p>{{ d.description }}</p> }
+        <ul>@for (e of d.entries; track $index) { <li><strong>{{ e.label }}</strong>
+          <p>{{ range(e.min_sets,e.max_sets) }} series ×
+            {{ range(e.min_reps ?? e.min_seconds,e.max_reps ?? e.max_seconds) }} {{ e.min_reps===null ? 's' : 'rep.' }} {{ e.per_side }}</p>
+          <small>Descanso {{ range(e.min_rest,e.max_rest) }} s
+            @if (e.rir_min!==null) { · RIR {{ range(e.rir_min,e.rir_max) }} }
+            @if (e.dropCount) { · {{ e.dropCount }} {{ e.dropCount === 1 ? 'descarga' : 'descargas' }} }</small>
+          @if (e.personal; as index) { @let x=info.snapshot.custom[index-1];
+            <p>{{ x.group }} @if (x.equipment) { · {{ x.equipment }} }</p><small>{{ x.technique }}</small> }
+        </li> }</ul>
+      </details>
+    }
+    @if (info.snapshot.week.length) {
+      <section class="panel"><h2>Planificación semanal</h2>
+        @for (slot of info.snapshot.week; track $index) {
+          <p>{{ weekdays[slot.weekday-1] }} · {{ slot.day ? info.snapshot.days[slot.day-1].name : slot.activity==='rest' ? 'Descanso' : 'Escalada' }}</p>
+        }
+        <label><input type="checkbox" [checked]="week()" (change)="week.set(!week())">Incluir esta semana en mi copia</label>
+      </section>
+    }
+    @if (info.own) { <p class="panel">Esta rutina es tuya. Puedes duplicarla desde Mis rutinas.</p> }
+    @else {
+      <section class="panel"><p>Se creará una copia independiente de esta rutina. Podrás modificarla libremente sin afectar a la rutina original.</p>
+        <small>Se guardará inactiva. Tu planificación actual se conserva.</small>
+        @if (existing(); as id) {
+          @if (local()) { <p>Ya tienes esta copia en el dispositivo.</p>
+            <a class="cta action" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas',rutina:id}" [fragment]="'rutina-'+id">Abrir mi rutina</a>
+          } @else if (unavailable()) { <p>Tu copia anterior está archivada.</p> }
+          @else { <p>La copia está en tu cuenta. Pendiente de descarga en este dispositivo.</p>
+            <button (click)="store.syncNow()">Sincronizar ahora</button> }
+          @if (confirm()==='copy') { <button [disabled]="busy()" (click)="add(true)">Confirmar otra copia</button><button (click)="confirm.set('')">Cancelar</button> }
+          @else { <button (click)="confirm.set('copy')">Crear otra copia</button> }
+        } @else { <button class="cta" [disabled]="busy()" (click)="add(false)">Añadir a mis rutinas</button> }
+      </section>
+    }
+  } @else { <p class="panel">Enlace inválido, revocado o rutina no disponible.</p> }
+}
+@if (!busy()) { <button (click)="load()">Volver a consultar</button> }

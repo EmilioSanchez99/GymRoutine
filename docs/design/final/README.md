@@ -48,3 +48,16 @@ Las capturas muestran una cuenta temporal con una rutina creada desde cero. El a
 | Resumen del asistente | [Claro](chromium-light-402/program-summary.png) · [Oscuro](chromium-dark-402/program-summary.png) | [Claro](webkit-light-402/program-summary.png) · [Oscuro](webkit-dark-402/program-summary.png) |
 
 La [revisión visual completa](../reviews/mis-rutinas/README.md) compara los cinco prototipos aprobados con la aplicación e incluye trece vistas por navegador y tema.
+
+## Compartición de rutinas por enlace
+
+Las pantallas siguen la jerarquía, los márgenes y los controles de Mis rutinas. El recorrido abre una sesión de la vista previa y comprueba el ancho del contenido a 360, 402 y 430 px en ambos temas. Las capturas usan cuentas temporales. El campo con el enlace está enmascarado en la imagen.
+
+| Vista a 402 × 874 | Chromium | WebKit |
+|---|---|---|
+| Compartir rutina y gestionar enlaces | [Claro](chromium-light-402/compartir.png) · [Oscuro](chromium-dark-402/compartir.png) | [Claro](webkit-light-402/compartir.png) · [Oscuro](webkit-dark-402/compartir.png) |
+| Previsualización con semana y ejercicio personal | [Claro](chromium-light-402/previsualizar.png) · [Oscuro](chromium-dark-402/previsualizar.png) | [Claro](webkit-light-402/previsualizar.png) · [Oscuro](webkit-dark-402/previsualizar.png) |
+
+Los estados de [acciones de la rutina](chromium-light-402/acciones-compartir.png), [retorno desde acceso](webkit-light-402/acceso-compartida.png) y [copia disponible](webkit-dark-402/copia-importada.png) se incluyen también en las cuatro carpetas de motor y tema.
+
+Para regenerarlas, compila el frontend, conecta Supabase local, configura GYMROUTINE_SCREENSHOTS con el valor docs/design/final y ejecuta la prueba routine-sharing.spec.ts mediante test:e2e una vez con Chromium y otra con WebKit.
