@@ -528,3 +528,15 @@ progress {
 .menu-items button {
   text-align: start;
 }
+
+.menu-items a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  font-weight: 600;
+  color: inherit;
+  background: var(--raised);
+  text-decoration: none;
+}

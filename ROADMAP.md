@@ -174,3 +174,19 @@ Dependencia: F5 y decisión explícita de alcance, privacidad y presupuesto. Pri
   - [ ] Validar acceso real por plataforma y justificar cualquier integración con Capacitor.
 
 **Aceptación si se autoriza:** demostrar las capacidades escogidas en dispositivos reales, respetar consentimiento y presupuesto. Con integraciones apagadas la PWA sigue siendo plenamente utilizable. §40.25.
+
+## Consolidación 1.1.0
+
+El paquete identifica la versión 1.1.0. El build incorpora sus novedades de Mis rutinas y catálogo al bundle que consulta Perfil y al manifiesto de actualización. El propietario confirmó el uso móvil de Mis rutinas.
+
+## Candidata 1.2.0 · rutinas compartidas por enlace
+
+Esta ampliación del alcance de §39 conserva la propiedad de los datos, el registro offline y los requisitos de autorización y sincronización de §§29–31 y 35. El circuito de aceptación usa dos cuentas independientes. [Guía y criterios para probar en dos móviles](docs/routine-sharing.md).
+
+- [x] Compartir una revisión sincronizada desde Mis rutinas, consultar los enlaces y revocarlos individualmente.
+- [x] Recuperar el destino al iniciar sesión y consultar la definición y la semana antes de importar.
+- [x] Crear una copia inactiva con planificación opcional, importar ejercicios personales y conservar la referencia al catálogo común.
+- [x] Verificar la protección de datos, los reintentos, la edición independiente, la descarga en otra instalación y el entrenamiento offline.
+- [x] Comprobar la interfaz en Chromium y WebKit, en ambos temas, y la ruta pública de entrada de Pages.
+- [ ] Probar en iPhone y Android físicos la recepción desde otra aplicación y el menú nativo de compartir.
+- [ ] Aprobar la promoción de la migración y el frontend, preparar las notas y versionar la futura 1.2.0.

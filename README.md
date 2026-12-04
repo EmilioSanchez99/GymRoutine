@@ -45,7 +45,7 @@ En una sesión activa, despliega un ejercicio y pulsa «Añadir serie». Introdu
 
 La prueba de cuentas se ejecuta con `npm run test:accounts` y la del catálogo, las copias privadas y la semana con `npm run test:routines`. Estas suites y Playwright crean cuentas temporales independientes y las eliminan al terminar.
 
-### Rutinas personalizadas de la candidata 1.1.0
+### Rutinas personalizadas de la versión 1.1.0
 
 En **Entrenamientos → Mis rutinas** puedes crear y activar tus programas, elegir ejercicios y planificar la semana. [Guía de uso, migraciones y prueba sin conexión](docs/personal-programs.md)
 
@@ -64,3 +64,7 @@ Abre Progreso con tu cuenta y elige un periodo. Para ver tu histórico desde un 
 ## Actualizaciones y uso en el teléfono
 
 En Perfil puedes consultar la versión instalada, sus novedades y buscar actualizaciones. Si hay una sesión activa, continúa registrando y actualiza al terminar. Desde el icono instalado puedes reabrir los datos preparados sin conexión. Al volver a tener red, comprueba los pendientes en Perfil. [Guía de instalación y prueba en iPhone y Android](docs/testing.md#ensayo-físico-de-aceptación-pendiente) · [Preparación de versiones](docs/deployment.md) · [Historial de cambios](CHANGELOG.md)
+
+### Rutinas compartidas en la rama de desarrollo
+
+En **Mis rutinas → Acciones → Compartir rutina** puedes enviar una copia por enlace, elegir si incluyes la semana y revocar el acceso. [Guía de importación y prueba con dos cuentas](docs/routine-sharing.md).
