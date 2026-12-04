@@ -1,5 +1,15 @@
 # Preparación de entornos y entrega
 
+## Promoción de GymRoutine 1.2.0
+
+La candidata parte del merge de la PR #23 en develop. El manifiesto público consultado el 4 de diciembre de 2026 anunciaba 1.0.0. La ruta de actualización incluye a los dispositivos que pasan directamente de 1.0.0 a 1.2.0.
+
+1. Revisar la candidata y su CI en develop. Registrar la fecha efectiva en la sección 1.2.0 del changelog el día de la publicación.
+2. Antes de promover el frontend, cotejar el historial real de migraciones del proyecto Supabase de producción. Respecto a main, las dos nuevas son `20261203000400_routine_shares.sql` y `20261204000100_share_initial_routine.sql`. Aplicar las pendientes por orden, previa autorización, y confirmar que las cinco RPC de compartición están disponibles para cuentas autenticadas.
+3. Promover el commit aprobado a main mediante PR. Compilar en Pages con las variables públicas de producción indicadas en esta guía. Comprobar que /ngsw.json anuncia 1.2.0 y que /r devuelve la aplicación.
+4. En dos cuentas de ensayo, compartir la rutina original y una personalizada, abrir la vista previa desde el móvil, importar, revocar el enlace y entrenar sin conexión con la copia descargada. En una instalación anterior, comprobar la actualización desde Perfil y la conservación del historial y los cambios pendientes.
+5. Tras aceptar el despliegue, etiquetar el commit publicado como v1.2.0. Si se necesita volver atrás, utilizar el artefacto anterior de Pages con el mismo origen y conservar las migraciones aditivas.
+
 ## Promoción de GymRoutine 1.0.0
 
 1. Revisar la rama `release/1.0.0` y la evidencia del [ensayo HTTPS](design/reviews/release-1.0.0/README.md). En el día efectivo de publicación, añadir `Fecha de lanzamiento: AAAA-MM-DD` bajo `## 1.0.0` en CHANGELOG.md, compilar y comprobar `ngsw.json → appData`. El build toma la versión de package.json e incorpora las notas y la fecha al cliente y al manifiesto.
