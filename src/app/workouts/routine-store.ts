@@ -143,6 +143,10 @@ export class RoutineStore {
   }
 
   readonly moduleEnabled=computed(()=>this.view()?.training?.some(r=>r.data.kind==='module'&&r.data.enabled)??false);
+  readonly visibleWeek = computed(() => {
+    const week = this.view()?.week ?? [];
+    return this.moduleEnabled() ? week : week.filter(slot => slot.activity !== 'climbing');
+  });
   accountForTraining(){const db=this.db;return db&&db.owner===this.owner()?db:undefined;}
   async cacheUnit(owner:string,unit:string){
     const db=this.accountForTraining();if(db?.owner===owner)await db.meta.put({key:'training-unit',weightUnit:unit});

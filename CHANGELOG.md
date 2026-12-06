@@ -1,5 +1,11 @@
 # Historial de versiones
 
+## 1.2.1
+
+Fecha de lanzamiento: 2026-12-06
+
+- Al desactivar Escalada y recuperación en Perfil, el calendario y el resumen semanal de Inicio ocultan la escalada. Al volver a activarla, recuperas la vista de tu planificación y tus registros.
+
 ## 1.2.0
 
 Fecha de lanzamiento: 2026-12-04
