@@ -191,3 +191,9 @@ Esta ampliación del alcance de §39 conserva la propiedad de los datos, el regi
 - [ ] Probar en iPhone y Android físicos la recepción desde otra aplicación y el menú nativo de compartir.
 - [x] Preparar la versión 1.2.0, las novedades y el artefacto de Pages con la configuración pública del proyecto.
 - [ ] Aprobar las migraciones y la promoción del frontend, y verificar las dos cuentas en producción. [Procedimiento de lanzamiento](docs/deployment.md#promoción-de-gymroutine-120).
+
+## Corrección 1.2.1 · calendario de gimnasio
+
+Mantenimiento posterior a F5, §§19 y 23. La aceptación exige que desactivar Escalada y recuperación oculte las actividades previstas y registradas de escalada en el calendario, su editor y el resumen semanal de Inicio. Al reactivar el módulo vuelven a estar disponibles los datos de la cuenta. La corrección solo afecta a la presentación y no requiere migraciones.
+
+Se actualizaron las [capturas de Inicio y Calendario](docs/design/final/README.md) con cuentas temporales en Chromium y WebKit, en ambos temas.

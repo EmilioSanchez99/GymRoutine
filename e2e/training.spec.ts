@@ -111,9 +111,17 @@ test("módulo opcional, registro offline, sincronización y pantallas F4", async
   await expect(toggle).toBeEnabled();
   await expect(toggle).not.toBeChecked();
   await capture("perfil-desactivado");
+  await page.goto("/calendario");
+  const calendar = page.locator("app-routine-panel");
+  await expect(calendar.locator(".weekly dd").first()).toBeVisible();
+  await expect(calendar).not.toContainText(/escalada/i);
+  await expect(calendar.locator(".climb, [aria-label*=Escalada]")).toHaveCount(0);
+  await page.goto("/perfil");
   await toggle.check();
   await page.getByText("Salud y recuperación").waitFor();
   await capture("perfil");
+  await page.goto("/calendario");
+  await expect(calendar.locator(".weekly dd").filter({ hasText: /Escalada/ }).first()).toBeVisible();
   await page.goto("/progreso");
   await page.getByRole("button", { name: "Resumen", exact: true }).waitFor();
   await capture("resumen-vacio");
