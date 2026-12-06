@@ -52,7 +52,7 @@ export function localDay(date: Date) {
       }
     </div>
     <small
-      ><span class="legend-dot"></span> Gimnasio　 <span class="legend-dot climb"></span> Escalada　 •
+      ><span class="legend-dot"></span> Gimnasio　 @if(store.moduleEnabled()){<span class="legend-dot climb"></span> Escalada　} •
       Registrado</small
     >
     @if(store.moduleEnabled()){<div class="periods">@for(f of filters;track f){<button [attr.aria-pressed]="filter()===f" (click)="filter.set(f)">{{f}}</button>}</div>}
@@ -114,7 +114,7 @@ export class MonthPlan {
   protected readonly selected = signal(Number.isFinite(+this.initial)?this.initial:new Date());
   protected climbs(day:string){return !this.store.moduleEnabled()||this.filter()==='Gimnasio'?[]:
     (this.store.view()?.training??[]).flatMap(row=>row.data.kind==='climb'&&row.data.date===day?[{id:row.id,data:row.data}]:[]);}
-  visible(activity:string){return !this.store.moduleEnabled()||this.filter()==='Todo'||activity===(this.filter()==='Gimnasio'?'gym':'climbing');}
+  visible(activity:string){return !this.store.moduleEnabled() ? activity !== 'climbing' : this.filter()==='Todo'||activity===(this.filter()==='Gimnasio'?'gym':'climbing');}
   protected readonly monthName = computed(() =>
     this.selected().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }),
   );
