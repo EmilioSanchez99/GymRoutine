@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.3.0
+
+- Consulta el siguiente ejercicio durante el descanso y activa avisos de pantalla de bloqueo desde Perfil.
+- El aviso muestra la hora de fin y se actualiza cuando la app puede ejecutarse. No es una cuenta atrás en directo; el sistema puede retrasar o impedir avisos en segundo plano.
+
 ## 1.2.2
 
 - Inicio recomienda el entrenamiento previsto en tu calendario personal y muestra la siguiente fecha programada cuando no toca entrenar hoy.

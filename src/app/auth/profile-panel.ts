@@ -113,7 +113,11 @@ import { Auth } from './auth';
           />Vibración</label
         >
         @if (notifications) {
-          <button (click)="requestNotifications()">Activar notificaciones de descanso</button>
+          <button type="button" (click)="requestNotifications()" [attr.aria-pressed]="prefs.lockScreenRest()">
+            {{prefs.lockScreenRest()?'Desactivar':'Activar'}} avisos en pantalla de bloqueo
+          </button>
+          <small>Hora de fin y siguiente ejercicio. El aviso al terminar depende del sistema.</small>
+          <small role="status">{{prefs.notificationMessage()}}</small>
         }
       </div>
     </section>
@@ -185,7 +189,7 @@ export class ProfilePanel {
   protected readonly prefs = inject(DevicePreferences);
   protected readonly notifications = typeof Notification !== 'undefined';
   protected requestNotifications() {
-    void Notification.requestPermission().catch(() => undefined);
+    void this.prefs.setLockScreenRest(!this.prefs.lockScreenRest());
   }
   protected readonly auth = inject(Auth);
   private readonly owner = computed(() => this.auth.user()?.id);
