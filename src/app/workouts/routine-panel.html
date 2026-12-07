@@ -129,19 +129,20 @@
     <a
       routerLink="/calendario"
       [queryParams]="{fecha:d.key}" [class.today]="d.key===currentDate()"
-      [attr.aria-label]="weekdays[i]+' '+d.number"
+      [attr.aria-label]="weekdays[i]+' '+d.number+(plannedGym(i+1)?' · Gimnasio programado':'')+(hasGym(d.key)?' · Gimnasio registrado':'')"
     >
       <small>{{ weekdays[i].slice(0,3) }}</small
       ><b
         >{{d.number}}<span class="dots"
-          >@for(slot of store.visibleWeek();track slot.id){@if(slot.weekday===i+1 && slot.activity!=='rest'){<i
-            [class.climb]="slot.activity==='climbing'"
-          ></i
-          >}}@if(store.moduleEnabled() && hasClimb(d.key)){<i class="climb" aria-label="Escalada registrada"></i>}@if(hasGym(d.key)){<i aria-label="Gimnasio registrado"></i>}</span
+          >@if(plannedGym(i+1)){<i aria-hidden="true"></i>}
+          @for(slot of store.visibleWeek();track slot.id){@if(slot.weekday===i+1 && slot.activity==='climbing'){<i class="climb" aria-label="Escalada programada"></i>}}
+          @if(store.moduleEnabled() && hasClimb(d.key)){<i class="climb registered" aria-label="Escalada registrada"></i>}
+          @if(hasGym(d.key)){<i class="registered" aria-hidden="true"></i>}</span
         ></b
       > </a
     >}
   </div>
+  <small>● Programado · ○ Registrado</small>
 </section>
 <section class="panel stack">
   <div class="between">
@@ -160,7 +161,7 @@
   <h2>{{view.active?'Entrenamiento en curso':'Próximo entrenamiento'}}</h2>
   <div class="panel hero">
     <ion-icon class="hero-art" name="barbell-outline" aria-hidden="true" /><small class="eyebrow"
-      >{{view.active?'Sesión activa':'Siguiente en la secuencia'}}</small
+      >{{view.active?'Sesión activa':recommendationLabel()}}</small
     >
     <h2>{{view.active?.dayName || nextDay()?.name}}</h2>
     <small>{{view.active ? view.exercises.length : nextDay()?.entries?.length}} ejercicios</small>
