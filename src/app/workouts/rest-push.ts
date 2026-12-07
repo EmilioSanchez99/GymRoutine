@@ -11,6 +11,16 @@ export function restPushDelay(clock: RestClock | undefined, now = Date.now()) {
   if (!clock || clock.until === null) return null;
   return Math.max(0, Math.min(86400000, clock.until - now));
 }
+export function restPushIntent(clock: RestClock | undefined, local: boolean, lastRequest?: string, now = Date.now()) {
+  const delay = local ? restPushDelay(clock, now) : null;
+  if (delay === 0 && clock) {
+    // Al despertar no cancelar un aviso vencido que aún puede estar en tránsito.
+    // Si el usuario acaba de acortar el reloj hasta cero, sí cancelar la revisión anterior.
+    if (!lastRequest || lastRequest === 'cancel' || lastRequest === remoteClockKey(clock)) return undefined;
+    return { key: 'cancel', delay: null };
+  }
+  return { key: delay !== null && clock ? remoteClockKey(clock) : 'cancel', delay };
+}
 
 @Injectable({ providedIn: 'root' })
 export class RestPush {
@@ -98,10 +108,9 @@ export class RestPush {
     const local = this.prefs.lockScreenRest();
     if (!active || !loaded) return;
     const owner = this.owner();
-    const delay = local ? restPushDelay(clock) : null;
-    // Un descanso que acaba de vencer puede estar aún pendiente de entrega en el servidor.
-    if (delay === 0) return;
-    const key = delay !== null && clock ? remoteClockKey(clock) : 'cancel';
+    const intent = restPushIntent(clock, local, this.lastRequest);
+    if (!intent) return;
+    const { delay, key } = intent;
     if (key === this.lastRequest) return;
     this.lastRequest = key;
     this.scheduled.set(undefined);

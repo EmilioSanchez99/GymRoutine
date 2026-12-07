@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
+// @ts-types="npm:@types/web-push@3.6.4"
 import webpush from 'npm:web-push@3.6.7';
 import { subscription, uuid, payload } from './protocol.ts';
 
@@ -76,7 +77,7 @@ Deno.serve(async req => {
   } catch { return response({error:'invalid'},400); }
   if(body.action==='public-key') return response({publicKey});
   if(typeof body.device!=='string' || !uuid.test(body.device) ||
-    !Number.isSafeInteger(body.revision) || Number(body.revision)<=0) return response({error:'invalid'},400);
+    typeof body.revision!=='number' || !Number.isSafeInteger(body.revision) || body.revision<=0) return response({error:'invalid'},400);
   const schedule=body.action==='schedule';
   if(!schedule && body.action!=='cancel') return response({error:'invalid'},400);
   const s=schedule?subscription(body.subscription):undefined;

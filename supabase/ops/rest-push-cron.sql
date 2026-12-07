@@ -22,4 +22,13 @@ select cron.schedule('gymroutine-rest-push', '5 seconds', $job$
     and exists(select 1 from vault.decrypted_secrets where name='rest_push_dispatch_secret');
 $job$);
 
--- Rollback operativo: select cron.unschedule('gymroutine-rest-push');
+-- Limitar el crecimiento del registro de ejecuciones de la tarea de cinco segundos.
+select cron.schedule('gymroutine-rest-push-log-cleanup', '17 * * * *', $job$
+  delete from cron.job_run_details where jobid in (
+    select jobid from cron.job where jobname in ('gymroutine-rest-push','gymroutine-rest-push-log-cleanup')
+  ) and end_time < now()-interval '1 day';
+$job$);
+
+-- Rollback operativo:
+-- select cron.unschedule('gymroutine-rest-push');
+-- select cron.unschedule('gymroutine-rest-push-log-cleanup');
