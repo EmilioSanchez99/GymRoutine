@@ -5,6 +5,7 @@ import {resolveTraining,type TrainingRow} from '../training/training-data';
 import { TrainingLinks } from '../training/training-links';
 import { IonIcon } from '@ionic/angular';
 import { DevicePreferences } from '../device-preferences';
+import { RestPush } from '../workouts/rest-push';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RoutineStore } from '../workouts/routine-store';
@@ -118,6 +119,13 @@ import { Auth } from './auth';
           </button>
           <small>Hora de fin y siguiente ejercicio. El aviso al terminar depende del sistema.</small>
           <small role="status">{{prefs.notificationMessage()}}</small>
+          @if(prefs.lockScreenRest() && push.available){
+            <button type="button" (click)="push.toggle()" [disabled]="push.busy()" [attr.aria-pressed]="push.active()">
+              {{push.active()?'Desactivar':'Activar'}} aviso de fin con móvil bloqueado
+            </button>
+            <small>Requiere Internet. El sistema puede retrasar la entrega.</small>
+            <small role="status">{{push.message()}}</small>
+          }
         }
       </div>
     </section>
@@ -187,9 +195,12 @@ export class ProfilePanel {
     return new Date(stamp).toLocaleString('es-ES');
   }
   protected readonly prefs = inject(DevicePreferences);
+  protected readonly push = inject(RestPush);
   protected readonly notifications = typeof Notification !== 'undefined';
-  protected requestNotifications() {
-    void this.prefs.setLockScreenRest(!this.prefs.lockScreenRest());
+  protected async requestNotifications() {
+    if(this.prefs.lockScreenRest() && this.push.active()) await this.push.toggle();
+    await this.prefs.setLockScreenRest(!this.prefs.lockScreenRest());
+    if(this.prefs.lockScreenRest()) void this.push.prepare();
   }
   protected readonly auth = inject(Auth);
   private readonly owner = computed(() => this.auth.user()?.id);

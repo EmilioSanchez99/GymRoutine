@@ -3,6 +3,7 @@ import { DevicePreferences } from '../device-preferences';
 import { RoutineStore } from './routine-store';
 import { nextRestExercise, restNotice, type RestNotice } from './rest-notice';
 import { targetReached } from './set-record';
+import { RestPush, remoteClockKey } from './rest-push';
 
 const tag = 'gym-rest';
 
@@ -11,6 +12,7 @@ const tag = 'gym-rest';
 export class RestNotifications {
   private readonly store = inject(RoutineStore);
   private readonly prefs = inject(DevicePreferences);
+  private readonly push = inject(RestPush);
   private queue = Promise.resolve();
   private revision = 0;
   private lastKey: string | undefined;
@@ -30,6 +32,7 @@ export class RestNotifications {
     effect(clean => {
       const model = this.model();
       const enabled = this.prefs.lockScreenRest();
+      this.push.sync(model?.clock, !!this.store.view());
       if (!enabled || !model) {
         this.lastKey = undefined;
         this.enqueue();
@@ -39,6 +42,7 @@ export class RestNotifications {
       const update = () => {
         const notice = restNotice(clock, next);
         if (!notice) { this.enqueue(); return; }
+        if (notice.phase === 'finished' && this.push.scheduled() === remoteClockKey(clock)) return;
         const key = JSON.stringify([clock.session, clock.setId, clock.until, clock.seconds, notice]);
         if (key !== this.lastKey) this.enqueue(notice, key);
       };

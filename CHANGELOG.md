@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.3.1
+
+- Activa el aviso remoto de fin de descanso desde Perfil para recibirlo con el móvil bloqueado y conexión a Internet.
+- El temporizador local sigue funcionando si falla la programación remota. La entrega depende del sistema operativo y la conexión.
+
 ## 1.3.0
 
 - Consulta el siguiente ejercicio durante el descanso y activa avisos de pantalla de bloqueo desde Perfil.

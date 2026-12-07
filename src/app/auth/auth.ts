@@ -1,4 +1,5 @@
 import { rememberShare, validLink } from '../programs/share-destination';
+import { pushOwnerKey, revokeRestPush } from '../workouts/rest-push-client';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
@@ -94,6 +95,10 @@ export class Auth {
   }
 
   async signOut() {
+    if(localStorage.getItem(pushOwnerKey)) {
+      const client = navigator.onLine ? await this.client().catch(() => undefined) : undefined;
+      await revokeRestPush(client);
+    }
     localStorage.removeItem(ownerKey);
     this.offlineOwner.set(null);
     if (!navigator.onLine) {
