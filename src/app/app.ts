@@ -1,4 +1,5 @@
 import { DevicePreferences } from './device-preferences';
+import { RestNotifications } from './workouts/rest-notifications';
 import { Component, inject } from '@angular/core';
 import { Auth } from './auth/auth';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -63,7 +64,7 @@ export class App {
   protected readonly prefs = inject(DevicePreferences);
   protected readonly auth = inject(Auth);
   protected readonly sections = sections;
-  constructor() { registerIcons(); }
+  constructor() { registerIcons(); inject(RestNotifications); }
 }
 
 export function registerIcons() {
