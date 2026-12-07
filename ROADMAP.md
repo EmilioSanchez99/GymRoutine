@@ -211,3 +211,10 @@ Ampliación de F2.3 (§§15, 28, 32, 35). [Contrato y pruebas físicas](docs/res
 - [ ] Verificar lint, tipos, tests, build y regresión de ambos motores.
 - [ ] Validar avisos locales en iOS y Android físicos, permiso, navegación, cancelación y aislamiento de cuenta antes de promover.
 - [ ] Evaluar Web Push para segundo plano (fuera de esta candidata).
+
+## Candidata 1.3.1 · aviso remoto de fin de descanso
+
+Ampliación de F2.3 (§§15, 28, 31, 32, 35). [Contrato, configuración y validación](docs/rest-web-push.md). Una migración aditiva y una Edge Function; cron privado y secretos se habilitan por entorno.
+
+- [ ] Ejecutar CI, verificar aislamiento, pruebas remotas y entrega física en iOS/Android.
+- [ ] Aprobar backend y frontend de producción y verificar cuotas, cancelación y recuperación.

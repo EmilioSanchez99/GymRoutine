@@ -22,6 +22,7 @@ assert.ok(upgrade > 0);
 const initialize = `
 create role anon;
 create role authenticated;
+create role service_role bypassrls;
 create schema auth;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$
@@ -60,6 +61,34 @@ do $$ begin
  if (select count(*) from public.workout_feed) <> 2 then raise exception 'Duplicate operation'; end if;
 end $$;
 `;
+const verifyRestPush = `
+do $
+declare account_id uuid := current_setting('qa.uid')::uuid;
+  device_id uuid := gen_random_uuid(); job public.rest_push_jobs;
+begin
+  if has_table_privilege('authenticated','public.rest_push_jobs','SELECT')
+    or has_table_privilege('anon','public.rest_push_jobs','INSERT')
+    or has_function_privilege('authenticated','public.claim_rest_push()','EXECUTE')
+    or has_function_privilege('authenticated','public.replace_rest_push(uuid,uuid,bigint,integer,jsonb,boolean)','EXECUTE') then
+    raise exception 'push queue exposed';
+  end if;
+  if not public.replace_rest_push(account_id,device_id,100,1000,'{}'::jsonb,false) then raise exception 'schedule'; end if;
+  if not public.replace_rest_push(account_id,device_id,102,null,null,false) then raise exception 'cancel'; end if;
+  if public.replace_rest_push(account_id,device_id,101,1000,'{}'::jsonb,false) then raise exception 'stale revision accepted'; end if;
+  if exists(select 1 from public.rest_push_jobs where device=device_id and (state<>'idle' or subscription is not null)) then raise exception 'stale schedule resurrected'; end if;
+  perform public.replace_rest_push(account_id,device_id,103,1,'{}'::jsonb,false);
+  update public.rest_push_jobs set due_at=clock_timestamp()-interval '1 second' where device=device_id;
+  select * into job from public.claim_rest_push() where device=device_id;
+  if job.claim_id is null or job.attempts<>1 then raise exception 'claim'; end if;
+  if exists(select 1 from public.claim_rest_push() where device=device_id) then raise exception 'duplicate claim'; end if;
+  perform public.replace_rest_push(account_id,device_id,104,3000,'{}'::jsonb,false);
+  perform public.finish_rest_push(account_id,device_id,103,job.claim_id,false);
+  if not exists(select 1 from public.rest_push_jobs where device=device_id and revision=104 and state='pending') then raise exception 'old claim erased new timer'; end if;
+  update public.rest_push_jobs set due_at=clock_timestamp()-interval '50 seconds' where device=device_id;
+  perform public.claim_rest_push();
+  if not exists(select 1 from public.rest_push_jobs where device=device_id and state='idle' and subscription is null) then raise exception 'expired subscription retained'; end if;
+end $;
+`;
 execFileSync(
   'docker',
   [
@@ -84,6 +113,7 @@ execFileSync(
       active,
       ...migrations.slice(upgrade).map(load),
       verify,
+      verifyRestPush,
     ].join('\n'),
     maxBuffer: 16 * 1024 * 1024,
   },
