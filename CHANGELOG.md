@@ -1,5 +1,10 @@
 # Historial de versiones
 
+## 1.2.2
+
+- Inicio recomienda el entrenamiento previsto en tu calendario personal y muestra la siguiente fecha programada cuando no toca entrenar hoy.
+- Los indicadores semanales distinguen las actividades programadas de las registradas. Las sesiones activas mantienen prioridad.
+
 ## 1.2.1
 
 Fecha de lanzamiento: 2026-12-06
