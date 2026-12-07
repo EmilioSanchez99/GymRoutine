@@ -11,6 +11,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RoutineStore } from './routine-store';
+import { recommendDay } from './weekly-recommendation';
 import type { PlannedExercise } from './account-database';
 import { SetEditor } from './set-editor';
 import { SessionHistory, elapsed } from './session-history';
@@ -77,9 +78,10 @@ export class RoutinePanel {
     this.store.view()?.days.find((d) => String(d.position) === this.params()?.get('dia')),
   );
   protected readonly editDay = signal<string | null>(null);
-  protected readonly currentDate = () => localDay(new Date());
+  private readonly calendarDate = signal(new Date());
+  protected readonly currentDate = computed(() => localDay(this.calendarDate()));
   protected weekDates() {
-    const today = new Date();
+    const today = this.calendarDate();
     return Array.from({ length: 7 }, (_, i) => {
       const d = new Date(today);
       d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + i);
@@ -87,7 +89,13 @@ export class RoutinePanel {
     });
   }
   protected hasClimb(date:string){return this.store.view()?.training.some(r=>r.data.kind==='climb'&&r.data.date===date);}
-  protected hasGym(date:string){return this.store.view()?.history.some(r=>r.localDate===date&&r.status!=='cancelled');}
+  protected hasGym(date:string){
+    const view = this.store.view();
+    return view?.active?.localDate === date || view?.history.some(r=>r.localDate===date&&r.status!=='cancelled');
+  }
+  protected plannedGym(weekday: number) {
+    return this.store.visibleWeek().some(slot => slot.weekday === weekday && slot.activity === 'gym');
+  }
   protected weeklyDone() {
     const week = this.weekDates();
     return this.performedGym().filter(
@@ -138,6 +146,16 @@ export class RoutinePanel {
   });
   constructor() {
     effect((cleanup) => {
+      if (this.mode() !== 'inicio') return;
+      const refresh = () => {
+        const date = new Date();
+        this.calendarDate.update(previous => localDay(previous) === localDay(date) ? previous : date);
+      };
+      refresh();
+      const timer = setInterval(refresh, 30000);
+      cleanup(() => clearInterval(timer));
+    });
+    effect((cleanup) => {
       if (!this.startTime()) return;
       this.now.set(Date.now());
       const timer = setInterval(() => this.now.set(Date.now()), 1000);
@@ -149,11 +167,19 @@ export class RoutinePanel {
       this.closing.set('');
   }
   protected readonly weekdays = weekdays;
-  protected readonly nextDay = computed(() => {
-    const v = this.store.view();
-    if (!v?.days.length) return;
-    const last = this.performedGym().find(session => v.days.some(day => day.id === session.dayId));
-    return v.days[(v.days.findIndex((d) => d.id === last?.dayId) + 1) % v.days.length];
+  protected readonly recommendation = computed(() => {
+    const view = this.store.view();
+    if (!view) return undefined;
+    return recommendDay(view.days, view.week, this.performedGym(), this.calendarDate());
+  });
+  protected readonly nextDay = computed(() => this.recommendation()?.day);
+  protected readonly recommendationLabel = computed(() => {
+    const result = this.recommendation();
+    if (result?.kind === 'today') return 'Programado para hoy';
+    if (result?.kind === 'scheduled') return 'Programado · ' + result.date.toLocaleDateString('es-ES', {
+      weekday: 'long', day: 'numeric', month: 'long',
+    });
+    return 'Siguiente en la secuencia';
   });
   protected readonly format = prescription;
   protected readonly labels = conventionLabels;

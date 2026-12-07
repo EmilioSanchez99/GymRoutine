@@ -322,6 +322,18 @@ progress::-webkit-progress-value {
 .today .dots i {
   background: currentColor;
 }
+.dots i.registered {
+  box-sizing: border-box;
+  border: 1px solid var(--ion-color-primary);
+  background: transparent;
+}
+.dots i.climb.registered {
+  border-color: var(--warning);
+}
+.today .dots i.registered {
+  border-color: currentColor;
+  background: transparent;
+}
 .tile {
   text-decoration: none;
   color: inherit;

@@ -197,3 +197,9 @@ Esta ampliación del alcance de §39 conserva la propiedad de los datos, el regi
 Mantenimiento posterior a F5, §§19 y 23. La aceptación exige que desactivar Escalada y recuperación oculte las actividades previstas y registradas de escalada en el calendario, su editor y el resumen semanal de Inicio. Al reactivar el módulo vuelven a estar disponibles los datos de la cuenta. La corrección solo afecta a la presentación y no requiere migraciones.
 
 Se actualizaron las [capturas de Inicio y Calendario](docs/design/final/README.md) con cuentas temporales en Chromium y WebKit, en ambos temas.
+
+## Corrección 1.2.2 · recomendación semanal
+
+Mantenimiento de Inicio y planificación (§§9, 10, 19, 23). La sesión activa mantiene prioridad; después se recomienda la asignación de la fecha local o la siguiente fecha planificada. La secuencia queda como alternativa sin plan válido. Los marcadores distinguen plan y registro sin modificar datos ni migraciones.
+
+- [ ] Verificar CI, ambos temas y motores, y el manifiesto de producción.
