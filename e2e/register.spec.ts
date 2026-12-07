@@ -17,6 +17,13 @@ async function openExercise(page: Page, name: string) {
 
 test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia solo por elección', async ({ page, context }) => {
   await enter(page);
+  // La recomendación depende del plan semanal, no de la última sesión registrada.
+  await page.getByRole('link', {name:'Inicio', exact:true}).click();
+  await expect(page.locator('.hero .eyebrow')).toHaveText(/^Programado/);
+  await expect(page.locator('.hero h2')).toHaveText(/\S+/);
+  const plannedRecommendation = await page.locator('.hero h2').innerText();
+  const plannedLabel = await page.locator('.hero .eyebrow').innerText();
+  await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
@@ -66,7 +73,9 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   })).toBeVisible();
   await page.getByRole('link', {name:'Inicio', exact:true}).click();
   await expect(page.getByRole('progressbar', {name:'Progreso semanal'})).toHaveAttribute('value', '1');
-  await expect(page.locator('.hero h2')).not.toHaveText('Empuje + cuádriceps');
+  // Cerrar una sesión incompleta cuenta en el progreso, pero no sustituye el plan.
+  await expect(page.locator('.hero .eyebrow')).toHaveText(plannedLabel);
+  await expect(page.locator('.hero h2')).toHaveText(plannedRecommendation);
   await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   exercise = await openExercise(page,'Extensión de cuádriceps');
