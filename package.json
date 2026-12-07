@@ -1,7 +1,7 @@
 {
   "name": "gymroutine",
   "private": true,
-  "version": "1.2.2",
+  "version": "1.3.0",
   "packageManager": "npm@12.2.3",
   "engines": {
     "node": "24.22.x",
