@@ -43,7 +43,7 @@
   }
   @if(!preview){<details #history (toggle)="history.open && loadHistory(entry.exercise_id)">
     <summary>Historial del ejercicio</summary>
-    @for(r of histories()[entry.exercise_id];track r.id){
+    @for(r of visibleHistories()[entry.exercise_id];track r.id){
     <p>
       {{r.date}} · {{r.grams===null?'Sin lastre':r.grams/1000+' kg'}} × {{r.amount}}
       {{entry.min_seconds || entry.exercise.catalog_details?.measure === 'seconds'?'s':'reps'}}
@@ -203,7 +203,7 @@
       <select #status>
         <option value="completed" [selected]="completed() === view.exercises.length">Completada</option>
         <option value="incomplete" [selected]="completed() !== view.exercises.length">Incompleta</option>
-        <option value="cancelled">Cancelada</option>
+        <option value="cancelled">Cancelada · eliminar sesión y series</option>
       </select>
     </label>
     <button type="button" (click)="finish(active.id,status.value)">Confirmar cierre</button>

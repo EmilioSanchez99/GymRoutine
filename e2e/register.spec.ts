@@ -93,7 +93,7 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   await expect(form).toHaveCount(0);
 });
 
-test('registra segundos por lado y conserva el estado de cierre elegido', async ({ page, browser, baseURL }) => {
+test('descarta segundos por lado y descargas al cancelar sin conexión', async ({ page, browser, baseURL }) => {
   await enter(page);
   await expect(page.getByRole('button',{name:'Iniciar día 2'})).toBeVisible();
   await page.context().setOffline(true);
@@ -126,8 +126,8 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
   await page.getByLabel('Estado de cierre').selectOption('cancelled');
   await page.getByRole('button',{name:'Confirmar cierre'}).click();
   await page.getByRole('link',{name:'Calendario',exact:true}).click();
-  await page.getByRole('button',{name:/Cancelada/}).click();
-  await expect(page.getByRole('row',{name:/— 35 Completada/})).toHaveCount(2);
+  await expect(page.locator('app-session-history')).toBeVisible();
+  await expect(page.getByRole('button',{name:/Cancelada/})).toHaveCount(0);
   await page.reload();
   await page.context().setOffline(false);
   await page.getByRole('link',{name:'Perfil',exact:true}).click();
@@ -139,11 +139,9 @@ test('registra segundos por lado y conserva el estado de cierre elegido', async 
     const second = await fresh.newPage();
     await enter(second);
     await second.getByRole('link',{name:'Calendario',exact:true}).click();
-    await second.getByRole('button',{name:/Cancelada/}).click();
-    await expect(second.getByRole('button',{name:/Cancelada/})).toHaveCount(1);
-    await expect(second.getByRole('row',{name:/— 35 Completada/})).toHaveCount(2);
-    await expect(second.getByRole('row',{name:/Descarga 1.*10 kg 6 Completada/})).toHaveCount(1);
-    await expect(second.getByRole('row',{name:/12,5 kg 8 Completada/})).toHaveCount(1);
+    await expect(second.locator('app-session-history')).toBeVisible();
+    await expect(second.getByRole('button',{name:/Cancelada/})).toHaveCount(0);
+    await expect(second.getByRole('row',{name:/Descarga 1.*10 kg 6 Completada/})).toHaveCount(0);
   } finally { await fresh.close(); }
 });
 

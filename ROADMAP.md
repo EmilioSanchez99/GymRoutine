@@ -211,3 +211,7 @@ Ampliación de F2.3 (§§15, 28, 32, 35). [Contrato y pruebas físicas](docs/res
 - [ ] Verificar lint, tipos, tests, build y regresión de ambos motores.
 - [ ] Validar avisos locales en iOS y Android físicos, permiso, navegación, cancelación y aislamiento de cuenta antes de promover.
 - [ ] Evaluar Web Push para segundo plano (fuera de esta candidata).
+
+## Candidata 1.4.0 · historial
+
+Cancelación, borrado desde Calendario y sincronización de eliminaciones. Ver [preparación y recuperación](docs/history-release.md). Pendientes de validar en producción.

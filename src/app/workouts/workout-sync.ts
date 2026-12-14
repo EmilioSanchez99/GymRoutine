@@ -9,13 +9,25 @@ import type { AccountDatabase, StartOperation, EditOperation } from './account-d
 type Operation = StartOperation | EditOperation;
 const sessionOf = (op: Operation) => op.kind === 'start_session' ? op.entityId : op.payload.sessionId;
 
-async function receive(db: AccountDatabase, seq: number, op: Operation) {
-  if (op.userId !== db.owner || op.protocol !== 1) throw new Error('Operación incompatible');
+type Erased = {protocol:2; kind:'finish_session'; userId:string; sessionId:string};
+export async function receive(db: AccountDatabase, seq: number, op: Operation | Erased) {
+  if (op.userId !== db.owner || (op.protocol !== 1 && !(op.protocol === 2 && op.kind === 'finish_session'))) throw new Error('Operación incompatible');
   await db.transaction('rw',[db.meta,db.sessions,db.snapshots,db.outbox,db.sets,db.drops],async () => {
     const cursor = (await db.meta.get('sync'))?.cursor ?? 0;
     if (seq <= cursor) return;
     if (seq !== cursor + 1) throw new Error('Página incompleta');
+    const advance = () => db.meta.put({key:'sync',cursor:seq,confirmedAt:new Date().toISOString()});
+    if (op.protocol === 2) {
+      await db.eraseRows(op.sessionId,true);
+      await advance();
+      return;
+    }
     const sid = sessionOf(op);
+    if (await db.meta.get('erase:'+sid)) {
+      await db.outbox.delete(op.id);
+      await advance();
+      return;
+    }
     const local = await db.outbox.get(op.id);
     const session = await db.sessions.get(sid);
     const queued = await db.outbox.filter(item=>sessionOf(item)===sid).toArray();
@@ -49,7 +61,8 @@ async function receive(db: AccountDatabase, seq: number, op: Operation) {
         await db.outbox.put({...first,dependsOn:op.id});
       }else await db.sessions.put({...session,...op.payload.session,lastOperationId:op.id});
     }
-    await db.meta.put({key:'sync',cursor:seq,confirmedAt:new Date().toISOString()});
+    if (op.kind==='finish_session' && op.payload.session?.status==='cancelled') await db.eraseRows(sid,false);
+    await advance();
   });
 }
 
@@ -81,6 +94,7 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
       if (op.kind !== 'start_session' && pending.has(op.dependsOn)) continue;
       if (!libraryConfirmed && op.kind==='start_session' &&
         await db.libraryQueue.where('id').anyOf([op.payload.session.routineId,...op.payload.exercises.map(e=>e.exercise_id)]).count()) continue;
+      if (!await db.outbox.get(op.id)) { pending.delete(op.id); continue; }
       if (await db.meta.get('blocked-'+sessionOf(op))) continue;
       const {error} = await client.rpc('push_workout',{op:op as unknown as Json}).abortSignal(signal);
       if (error?.code === '40001') { await pull(); continue; }
@@ -90,6 +104,15 @@ export async function synchronize(db: AccountDatabase, client: SupabaseClient<Da
     if (pending.size === before) break;
   }
   await pull();
+  const deletions = await db.meta.where('key').startsWith('erase:').primaryKeys();
+  for (const key of deletions) {
+    const target = key.slice(6);
+    if (await db.outbox.filter(op=>sessionOf(op)===target).count()) continue;
+    const {data} = await client.rpc('erase_workout',{target}).abortSignal(signal).throwOnError();
+    if (data !== true) throw Error('Borrado sin confirmar');
+    await db.meta.delete(key);
+  }
+  if (deletions.length) await pull();
   let planConfirmed = true;
   try {
     await syncPlan(db, client, signal);

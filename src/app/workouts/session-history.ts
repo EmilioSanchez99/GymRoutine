@@ -1,4 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { trashOutline } from 'ionicons/icons';
+import type { SessionSnapshot } from './account-database';
 import { RouterLink } from '@angular/router';
 import { IonIcon } from '@ionic/angular';
 import { ProgressStore } from '../progress/progress-store';
@@ -10,10 +12,79 @@ import { elapsed } from './session-detail';
 export { elapsed };
 
 @Component({
+  host: {'(document:pointerdown)':'outside($event)', '(document:keydown.escape)':'closeActions()'},
   selector: 'app-session-history', imports: [RouterLink, IonIcon],
   templateUrl: './session-history.html', styleUrl: './session-history.scss',
 })
 export class SessionHistory {
+  protected readonly candidate = signal<SessionSnapshot|undefined>(undefined);
+  protected readonly message = signal('');
+  protected readonly trash = trashOutline;
+  protected readonly revealed = signal('');
+  protected readonly busy = signal('');
+  protected readonly offset = signal(0);
+  protected readonly moving = signal('');
+  private drag?: {id:string; pointer:number; x:number; y:number; base:number};
+  private suppress = '';
+  protected closeActions() {
+    this.drag=undefined;
+    this.moving.set('');
+    this.revealed.set('');
+  }
+  protected outside(event:PointerEvent) {
+    if (this.drag?.pointer===event.pointerId) return;
+    if (!(event.target instanceof Element) || event.target.closest('[data-session]')?.getAttribute('data-session')!==this.revealed()) this.closeActions();
+  }
+  protected startDrag(e:PointerEvent,id:string) {
+    this.suppress='';
+    if(!e.isPrimary || e.button!==0 || e.clientX<24 || this.busy()) return;
+    if(this.revealed()!==id)this.closeActions();
+    this.drag={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,base:this.revealed()===id?94:0};
+  }
+  protected moveDrag(e:PointerEvent) {
+    const d=this.drag;
+    if(!d || d.pointer!==e.pointerId) return;
+    const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(!this.moving()){
+      if(Math.abs(dy)>9 && Math.abs(dy)>=Math.abs(dx)){this.drag=undefined;return;}
+      if(Math.abs(dx)<10 || Math.abs(dx)<1.4*Math.abs(dy))return;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      this.moving.set(d.id);
+      this.suppress=d.id;
+    }
+    this.offset.set(Math.max(0,Math.min(94,d.base+dx)));
+  }
+  protected endDrag(e:PointerEvent) {
+    if(this.drag?.pointer!==e.pointerId)return;
+    if(this.moving())this.revealed.set(this.offset()>=46?this.moving():'');
+    this.drag=undefined;
+    this.moving.set('');
+  }
+  protected toggle(event:MouseEvent,id:string) {
+    if(event.detail && this.suppress===id){this.suppress='';return;}
+    if(this.revealed()){this.closeActions();return;}
+    void this.open(id);
+  }
+  protected ask(item:SessionSnapshot,dialog:HTMLDialogElement) {
+    this.closeActions();
+    this.message.set('');
+    this.error.set('');
+    this.candidate.set(item);
+    dialog.showModal();
+  }
+  protected async confirm(dialog:HTMLDialogElement) {
+    const item=this.candidate();
+    if(!item || this.busy())return;
+    this.busy.set(item.id);
+    try {
+      await this.store.removeHistory(item.id,item.userId);
+      if(this.selected()===item.id){this.selected.set('');this.detail.set(undefined);}
+    } catch {
+      this.error.set('No se pudo eliminar. Comprueba la sesión y los conflictos pendientes e inténtalo de nuevo.');
+      return;
+    } finally { this.busy.set(''); dialog.close(); }
+    this.message.set('Entrenamiento eliminado correctamente');
+  }
   protected readonly store = inject(RoutineStore);
   protected readonly detail = signal<Awaited<ReturnType<AccountDatabase['detail']>> | undefined>(undefined);
   protected readonly selected = signal('');

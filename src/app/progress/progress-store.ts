@@ -9,7 +9,7 @@ async function read(db: AccountDatabase) {
     'r',
     db.tables,
     async () => {
-      const sessions = (await db.sessions.toArray()).filter((s) => s.userId === db.owner);
+      const sessions = (await db.sessions.toArray()).filter((s) => s.userId === db.owner && s.status !== 'cancelled');
       const bySession = new Map(sessions.map((s) => [s.id, s]));
       const entries = new Map((await db.snapshots.toArray()).map((e) => [e.id, e]));
       const drops = groupBy(await db.drops.toArray(), (d) => d.setId);
