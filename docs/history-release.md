@@ -10,7 +10,7 @@ Verificar una copia recuperable de Supabase y ejecutar la consulta siguiente. Re
 
 ## Despliegue
 
-Coordinar la actualización de clientes y la migración 20261214000100. Los clientes anteriores detendrán la lectura ante el protocolo 2. Actualizar la PWA sin borrar IndexedDB. Conservar los cambios pendientes. Verificar el manifiesto ngsw.json, repetir la consulta y comprobar que devuelve cero. Probar con dos cuentas de ensayo y dos dispositivos, incluyendo recarga offline y reconexión.
+Coordinar la actualización de clientes y la migración 20261214173844. Los clientes anteriores detendrán la lectura ante el protocolo 2. Actualizar la PWA sin borrar IndexedDB. Conservar los cambios pendientes. Verificar el manifiesto ngsw.json, repetir la consulta y comprobar que devuelve cero. Probar con dos cuentas de ensayo y dos dispositivos, incluyendo recarga offline y reconexión.
 
 Al cancelar o borrar, la transacción local limpia sesión, ejercicios de la sesión, series, descargas y temporizador. Solo la cola de envío conserva temporalmente datos aún sin confirmar. El marcador erase: se conserva al cerrar la PWA. La RPC distingue cuentas mediante auth.uid() y comparte el bloqueo por propietario con push_workout. Cada borrado genera un cierre final y sustituye los contenidos de los recibos de esa sesión por marcadores. Las secuencias se conservan. Un marcador confirmado invalida incluso ediciones antiguas y conflictos pendientes de esa sesión. Las estadísticas se calculan sobre los registros restantes.
 
