@@ -175,7 +175,7 @@ test('crea y realiza una rutina personal offline y recupera su histórico en otr
     await next.goto('/entrenamientos?vista=rutinas');
     await expect(next.getByRole('heading', { name: 'Fuerza personal (copia)' })).toBeVisible();
     await next.goto('/calendario');
-    const history = next.locator('.history').getByRole('button', { name: /Empuje personal/ });
+    const history = next.locator('app-session-history [data-session] button.toggle').filter({ hasText: 'Empuje personal' });
     await expect(history).toBeVisible({ timeout: 30000 });
     await history.click();
     await expect(next.locator('.history table')).toContainText('Descarga 1');

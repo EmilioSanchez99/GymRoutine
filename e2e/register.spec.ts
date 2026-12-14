@@ -74,8 +74,8 @@ test('registra, edita y recupera un Drop-Set offline y reutiliza la referencia s
   await page.getByRole('link', {name:'Inicio', exact:true}).click();
   await expect(page.getByRole('progressbar', {name:'Progreso semanal'})).toHaveAttribute('value', '1');
   // Cerrar una sesión incompleta cuenta en el progreso, pero no sustituye el plan.
-  await expect(page.locator('.hero .eyebrow')).toHaveText(plannedLabel);
-  await expect(page.locator('.hero h2')).toHaveText(plannedRecommendation);
+  await expect(page.locator('.hero .eyebrow')).toHaveText(plannedLabel, { useInnerText: true });
+  await expect(page.locator('.hero h2')).toHaveText(plannedRecommendation, { useInnerText: true });
   await page.getByRole('link',{name:'Entrenamientos',exact:true}).click();
   await page.getByRole('button',{name:'Iniciar día 1'}).click();
   exercise = await openExercise(page,'Extensión de cuádriceps');

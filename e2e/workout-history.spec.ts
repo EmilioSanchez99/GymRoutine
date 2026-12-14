@@ -106,7 +106,7 @@ test('historial compacto, ejercicios y descargas con sesiones aisladas', async (
   });
   await page.goto('/calendario');
   const history=page.locator('app-session-history');
-  const cards=history.getByRole('button');
+  const cards=history.locator('[data-session] button.toggle');
   await expect(cards).toHaveCount(16);
   const root=process.env.GYM_HISTORY_REVIEW;
   for(const width of [402,360,430]) {
