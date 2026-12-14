@@ -133,7 +133,7 @@ export class AccountDatabase extends Dexie {
       const active = activeSessions.find(s=>s.id===selected) ?? activeSessions[0];
       const exercises = active ? await this.snapshots.where('sessionId').equals(active.id).sortBy('position') : [];
       const sets = active ? await this.detailSets(active.id) : [];
-      const history = (await this.sessions.where('status').anyOf('completed','incomplete','cancelled').toArray())
+      const history = (await this.sessions.where('status').anyOf('completed','incomplete').toArray())
         .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
       const finished = new Map(history.filter(s => s.status !== 'cancelled').map(s => [s.id, s.startedAt]));
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
@@ -151,7 +151,7 @@ export class AccountDatabase extends Dexie {
         const session=await this.sessions.get(key.slice(8));
         if(session?.lastOperationId)workoutConflicts.push({session,head:session.lastOperationId});
       }
-      return {programs:lib.programs, selectedProgram:lib.selected, availableExercises:lib.available, libraryRecords:lib.records, libraryConflicts:await this.libraryConflicts.toArray(), workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.libraryQueue.count() + ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week, active, exercises, sets, history, previous };
+      return {programs:lib.programs, selectedProgram:lib.selected, availableExercises:lib.available, libraryRecords:lib.records, libraryConflicts:await this.libraryConflicts.toArray(), workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.meta.where('key').startsWith('erase:').count() + await this.libraryQueue.count() + ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week, active, exercises, sets, history, previous };
     });
   }
 
@@ -167,7 +167,7 @@ export class AccountDatabase extends Dexie {
       const sessions=await this.sessions.bulkGet(rows.map(r=>r.sessionId));
       return rows.flatMap((r,i)=>{
         const s=sessions[i];
-        return s?.userId===this.owner && s.status!=='active' && r.completedAt ? [{id:r.id,date:s.localDate,grams:r.grams,amount:r.amount}] : [];
+        return s?.userId===this.owner && (s.status==='completed'||s.status==='incomplete') && r.completedAt ? [{id:r.id,sessionId:s.id,date:s.localDate,grams:r.grams,amount:r.amount}] : [];
       }).sort((a,b)=>b.date.localeCompare(a.date));
     });
   }
@@ -177,6 +177,43 @@ export class AccountDatabase extends Dexie {
       const session = await this.sessions.get(id);
       if (!session || session.userId !== this.owner) throw new RegisterError('Sesión no disponible.');
       return { session, exercises: await this.snapshots.where('sessionId').equals(id).sortBy('position'), sets: await this.detailSets(id) };
+    });
+  }
+
+  // El recibo remoto es lo único que permite retirar operaciones aún sin confirmar.
+  async eraseRows(id: string, confirmed: boolean) {
+    const keys = await this.sets.where('sessionId').equals(id).primaryKeys();
+    await this.drops.where('setId').anyOf(keys).delete();
+    await this.sets.bulkDelete(keys);
+    await this.snapshots.where('sessionId').equals(id).delete();
+    await this.sessions.delete(id);
+    if ((await this.meta.get('rest-clock'))?.timer?.session === id) await this.meta.delete('rest-clock');
+    if ((await this.meta.get('selected-session'))?.selectedSession === id) await this.meta.delete('selected-session');
+    if (!confirmed) {
+      await this.meta.put({key:'erase:'+id});
+      return;
+    }
+    await this.meta.bulkDelete(['erase:'+id,'blocked-'+id]);
+    await this.meta.where('key').startsWith('conflict-').filter(({conflict: op}) =>
+      !!op && (op.kind==='start_session' ? op.entityId : op.payload.sessionId) === id).delete();
+    await this.outbox.filter(op => (op.kind==='start_session' ? op.entityId : op.payload.sessionId) === id).delete();
+  }
+
+  async removeHistory(id: string) {
+    await this.transaction('rw',this.tables,async()=>{
+      const session = await this.sessions.get(id);
+      if (session?.userId !== this.owner || !['completed','incomplete'].includes(session.status))
+        throw new RegisterError('Solo puedes eliminar tus entrenamientos cerrados.');
+      if (await this.meta.get('blocked-'+id)) throw new RegisterError('Resuelve el conflicto antes de eliminar.');
+      await this.eraseRows(id,false);
+    });
+  }
+
+  async cleanupCancelled() {
+    await this.transaction('rw',this.tables,async()=>{
+      for (const row of await this.sessions.where('status').equals('cancelled').toArray()) {
+        if (row.userId === this.owner) await this.eraseRows(row.id,false);
+      }
     });
   }
 
@@ -193,6 +230,8 @@ export class AccountDatabase extends Dexie {
       const payload: EditOperation['payload'] = { sessionId };
       let entityId = sessionId;
       if (edit.kind === 'finish_session') {
+        if (edit.status === 'cancelled' && await this.meta.get('blocked-'+sessionId))
+          throw new RegisterError('Resuelve el conflicto antes de cancelar.');
         if (edit.status === 'completed') {
           const entries = await this.snapshots.where('sessionId').equals(sessionId).toArray();
           const sets = await this.detailSets(sessionId);
@@ -273,6 +312,7 @@ export class AccountDatabase extends Dexie {
       await this.sessions.put(session);
       await this.outbox.add({ id, userId: this.owner, entityId, protocol: 1, baseVersion: 0,
         dependsOn, kind: edit.kind, status: 'pending', attempts: 0, createdAt: now, payload });
+      if (session.status === 'cancelled') await this.eraseRows(sessionId, false);
     });
   }
 

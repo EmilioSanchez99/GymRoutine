@@ -101,6 +101,13 @@ it('requiere ambos lados y conserva las variantes de máquina',()=>{
   right.row.convention='machine';right.row.equipment='';
   expect(progression([right],plan,2.5)).toBe('');
 });
+it('recupera la marca anterior al retirar la sesión con el récord',()=>{
+  const previous=sample(8,45000,'1'),latest=sample(8,60000,'2');
+  const best=(rows:typeof previous[])=>records(rows).best.find(r=>r.label==='Carga')?.sample;
+  expect(best([previous,latest])).toBe(latest);
+  expect(best([previous])).toBe(previous);
+  expect(best([])).toBeUndefined();
+});
 it('recalcula tras editar la carga y distingue lastre ausente de cero',()=>{
   const a=sample(8),b=sample(9,52500,'2');b.row.grams=25000;
   expect(records([a,b]).best.find(r=>r.label==='Carga')?.sample).toBe(a);

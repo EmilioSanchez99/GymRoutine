@@ -1,5 +1,12 @@
 # Historial de versiones
 
+## 1.4.0
+Fecha de lanzamiento: 2026-12-14
+
+- Al cancelar un entrenamiento se eliminan sus series y descargas sin modificar la rutina.
+- En Calendario puedes deslizar una sesión hacia la derecha y confirmar su eliminación, incluso sin conexión.
+- El calendario, el progreso y los récords se recalculan con las sesiones restantes.
+
 ## 1.3.0
 
 - Consulta el siguiente ejercicio durante el descanso y activa avisos de pantalla de bloqueo desde Perfil.

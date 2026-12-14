@@ -41,3 +41,23 @@ footer a {display:inline-flex;align-items:center;gap:5px;min-height:44px;font-si
 .empty {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
 .empty footer small {display:none}
 .drop th {white-space:nowrap}
+
+.slide {position:relative;overflow:hidden;border-radius:var(--radius);min-width:0}
+.slide .card {position:relative;transition:transform .19s ease-out}
+.slide .dragging {transition:none}
+.slide button.toggle {touch-action:pan-y pinch-zoom;user-select:none;padding-right:44px}
+.slide .more,.slide .erase {position:absolute;border:0;display:grid;place-content:center;min-height:44px}
+.slide .more {right:0;top:50px;width:44px;color:var(--muted);background:transparent}
+.slide .erase {left:0;top:0;width:94px;height:100%;align-content:start;padding-top:20px;justify-items:center;gap:4px;
+ background:color-mix(in srgb,var(--danger) 45%,#790015);color:white;font-size:13px;font-weight:650}
+.erase ion-icon {font-size:22px}
+.leaving {animation:remove-card .18s ease-in both}
+@keyframes remove-card {to{opacity:0;transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.slide .card{transition:none}.leaving{animation:none}}
+
+.notice:empty{display:none}
+dialog{max-width:min(360px,92vw);background:var(--surface);color:inherit;border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+dialog::backdrop{background:#0009}
+dialog p,dialog strong{display:block;margin:12px 0;line-height:1.45}
+dialog button{width:100%;min-height:46px;color:inherit;background:var(--raised);border:0;border-radius:12px;font-weight:650;margin-top:8px}
+dialog .danger{color:white;background:color-mix(in srgb,var(--danger) 45%,#700014)}

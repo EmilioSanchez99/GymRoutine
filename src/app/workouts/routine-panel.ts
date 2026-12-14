@@ -124,7 +124,11 @@ export class RoutinePanel {
   protected readonly histories = signal<Record<string, Awaited<ReturnType<RoutineStore['exerciseHistory']>>>>(
     {},
   );
-  protected async loadHistory(id: string) {
+  protected readonly visibleHistories = computed(() => {
+    const current = new Set(this.store.view()?.history.map(s=>s.id));
+    return Object.fromEntries(Object.entries(this.histories()).map(([key,rows])=>[key,rows.filter(row=>current.has(row.sessionId))]));
+  });
+  protected async loadHistory(id:string) {
     const rows = await this.store.exerciseHistory(id);
     this.histories.update((h) => ({ ...h, [id]: rows }));
   }

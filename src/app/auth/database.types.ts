@@ -359,6 +359,7 @@ export type Database = {
             write_training:{Args:{operation:string;record:Json};Returns:number};
             edit_plan: { Args: {operation:string; change:Json}; Returns:number };
             plan_snapshot: { Args: Record<string,never>; Returns:Json };
+            erase_workout: { Args: { target: string }; Returns: boolean };
             push_workout: { Args: { op: Json }; Returns: number };
             "save_account": {
                 Args: {

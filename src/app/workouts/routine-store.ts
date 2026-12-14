@@ -109,6 +109,7 @@ export class RoutineStore {
       });
       void (async () => {
         await db.open();
+        await db.cleanupCancelled();
         if (!valid()) { db.close(); return; }
         if (!await db.meta.get('ready-v1')) {
           const client = await this.auth.client();
@@ -193,6 +194,13 @@ export class RoutineStore {
     const rows=await db.exerciseHistory(id);
     return this.db===db && db.owner===this.owner()?rows:[];
   }
+  async removeHistory(id:string, owner:string) {
+    const db=this.db;
+    if(!db || db.owner!==owner || owner!==this.owner()) throw Error('Cuenta no disponible');
+    await db.removeHistory(id);
+    if(this.db===db) this.syncNow();
+  }
+
   async detail(id: string) {
     const db = this.db;
     if (!db || db.owner !== this.owner()) return;

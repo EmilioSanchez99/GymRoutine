@@ -1,7 +1,7 @@
 import { rememberShare, validLink } from '../programs/share-destination';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { Database } from './database.types';
 
 const sessionKey = 'gymroutine-auth';
@@ -63,6 +63,7 @@ export class Auth {
     const response = await fetch('/local-config.json');
     if (!response.ok) throw new Error('Configuración de acceso pendiente.');
     const config: { url: string; key: string } = await response.json();
+    const {createClient} = await import('@supabase/supabase-js');
     const client = createClient<Database>(config.url, config.key, {
       auth: { storageKey: sessionKey, detectSessionInUrl: false },
     });
@@ -133,6 +134,7 @@ export class Auth {
   ) {
     await this.client();
     const config = this.config!;
+    const {createClient} = await import('@supabase/supabase-js');
     const recovery = createClient(config.url, config.key, {
       auth: { storageKey: 'gymroutine-recovery', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });

@@ -1,8 +1,23 @@
 <section class="history">
 <h2>Historial de gimnasio</h2>
+<p role="status" class="notice">{{message()}}</p>
+<dialog #dialog aria-labelledby="erase-title" aria-describedby="erase-description" (close)="candidate.set(undefined)">
+  <h3 id="erase-title">¿Eliminar entrenamiento?</h3>
+  @if(candidate(); as item){<strong>{{item.dayName}} · {{day(item.startedAt,item.timeZone)}} · {{time(item.startedAt,item.timeZone)}}</strong>}
+  <p id="erase-description">Este entrenamiento se eliminará permanentemente de tu historial, calendario, progreso y estadísticas. Esta acción no se puede deshacer.</p>
+  <button type="button" autofocus [disabled]="!!busy()" (click)="dialog.close()">Cancelar</button>
+  <button type="button" class="danger" [disabled]="!!busy()" (click)="confirm(dialog)">{{busy()?'Eliminando…':'Eliminar entrenamiento'}}</button>
+</dialog>
 @for (item of store.view()?.history; track item.id) {
-  <article class="card">
-    <button class="toggle" type="button" (click)="open(item.id)" [attr.aria-expanded]="selected() === item.id">
+  <div class="slide" [attr.data-session]="item.id" animate.leave="leaving">
+    <button class="erase" type="button" [disabled]="!!busy()" [attr.inert]="revealed()===item.id?null:''"
+      (click)="ask(item,dialog)"><ion-icon [icon]="trash" aria-hidden="true"/>Eliminar</button>
+  <article class="card" [class.dragging]="moving()===item.id"
+    [style.transform]="'translateX('+(moving()===item.id?offset():revealed()===item.id?94:0)+'px)'">
+    <button class="more" type="button" [attr.aria-label]="'Opciones de '+item.dayName" [attr.aria-expanded]="revealed()===item.id"
+      (click)="revealed.set(revealed()===item.id?'':item.id)">•••</button>
+    <button class="toggle" type="button" (click)="toggle($event,item.id)" (pointerdown)="startDrag($event,item.id)"
+      (pointermove)="moveDrag($event)" (pointerup)="endDrag($event)" (pointercancel)="closeActions()" [attr.aria-expanded]="selected() === item.id">
       <span class="symbol"><ion-icon name="barbell-outline" aria-hidden="true"/></span>
       <span class="title"><small>{{ day(item.startedAt,item.timeZone) }} · {{ time(item.startedAt,item.timeZone) }}</small>
         <strong>{{ item.dayName }}</strong>
@@ -57,6 +72,7 @@
       </div>
     }
   </article>
+  </div>
 } @empty { <p>Todavía no hay sesiones cerradas.</p> }
 @if(error()){<p role="alert">{{error()}}</p>}
 </section>
