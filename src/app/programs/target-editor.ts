@@ -22,7 +22,11 @@ import type { Target } from './program';
     textarea {
       width: 100%;
       min-width: 0;
-      color: var(--ion-text-color);
+      color: var(--at-foreground);
+      border-radius: var(--at-radius-control);
+      background: transparent;
+      min-height: 46px;
+      font-size: 1rem;
     }
     small,
     h3,

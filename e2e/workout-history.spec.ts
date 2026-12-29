@@ -9,8 +9,8 @@ test('historial compacto, ejercicios y descargas con sesiones aisladas', async (
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
   await page.getByRole('button',{name:'Entrar'}).click();
-  await page.getByRole('link',{name:'Ver entrenamientos'}).click();
-  await page.getByRole('button',{name:'Iniciar día 1'}).waitFor();
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
+  await page.locator('.routine-tile a').nth(0).waitFor();
   await page.goto('/entrenamientos?vista=biblioteca');
   await expect(page.locator('img.thumb')).toHaveCount(131);
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -122,11 +122,11 @@ test('historial compacto, ejercicios y descargas con sesiones aisladas', async (
         expect(await page.locator('main').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
         if(root) await page.screenshot({animations:'disabled',path:root+'/'+browserName+'-'+theme+'-'+width+'-'+state+'.png'});
       }
-      await cards.first().click();
+      await history.locator('#history-back').click();
     }
   }
-  await cards.nth(1).click();
   await expect(cards.nth(1)).toContainText('Completada');
+  await cards.nth(1).click();await expect(history).toContainText('Completada');
   await expect(history.getByRole('table')).toHaveCount(2);
   await history.getByText('Detalles de series', {exact:true}).first().click();
   await expect(history.getByText(/Rest-Pause 15 s/)).toContainText('RPE 9');

@@ -15,7 +15,7 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/gymroutine",
-            "index": "src/index.html",
+            "index": { "input": "src/index.html", "preloadInitial": true },
             "browser": "src/main.ts",
             "polyfills": [
               "zone.js"
@@ -25,11 +25,13 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              }
+              },
+              { "glob": "*.woff2", "input": "src/app/ui/atelier", "output": "fonts" }
             ],
             "styles": [
               "src/styles.scss",
-              "src/redesign.scss"
+              "src/redesign.scss",
+              "src/styles/atelier/shell.scss"
             ]
           },
           "configurations": {
@@ -66,6 +68,22 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "buildTarget": "gymroutine:build:development"
+          }
+        },
+        "atelier": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": ".local/atelier",
+            "assets": [{ "glob": "theme.js", "input": "public" }],
+            "index": "src/app/ui/atelier/index.html",
+            "browser": "src/app/ui/atelier/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "src/app/ui/atelier/tsconfig.json",
+            "styles": [
+              "src/app/ui/atelier/global.scss"
+            ]
           }
         }
       }

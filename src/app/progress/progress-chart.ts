@@ -1,72 +1,30 @@
 import { number, formatLabel } from './format';
 import { Component, ElementRef, effect, input, viewChild } from '@angular/core';
-import Chart from 'chart.js/auto';
+import type Chart from 'chart.js/auto';
 @Component({
   selector: 'app-progress-chart',
-  template: ` <figure class="panel" [class.compact]="values().length === 1">
-    <figcaption>{{ title() }}</figcaption>
-    @if (values().length) {
-      <div class="plot" [style.height]="values().length === 1 ? '4rem' : null">
-        <canvas #plot role="img" [attr.aria-label]="title()"></canvas>
-      </div>
-      <details>
-        <summary>Ver datos · {{ unit() }}</summary>
-        <dl>
-          @for (label of labels(); track $index) {
-            <dt>{{ formatLabel(label) }}</dt>
-            <dd>{{ number(values()[$index]) }} {{ unit() }}</dd>
-          }
-        </dl>
+  template: `<figure>
+    <figcaption>{{title()}}{{title().toLowerCase()===unit()?'':' · '+unit()}}</figcaption>
+    @if(values().length){
+      <div class="plot"><canvas #plot role="img" [attr.aria-label]="title()+' en '+unit()"></canvas></div>
+      <details><summary>Consultar datos del gráfico</summary>
+        <table><caption>{{title()}}</caption><thead><tr><th>Fecha o grupo</th><th>Valor ({{unit()}})</th></tr></thead>
+          <tbody>@for(label of labels();track $index){<tr><th scope="row">{{formatLabel(label)}}</th><td>{{number(values()[$index])}}</td></tr>}</tbody>
+        </table>
       </details>
-    } @else {
-      <p>Todavía no hay registros para este periodo.</p>
-    }
+    }@else{<p>Sin datos para esta selección.</p>}
   </figure>`,
   styles: `
-    summary {
-      list-style: none;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    summary::after {
-      content: ' ⌄';
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    dt {
-      overflow-wrap: anywhere;
-    }
-    figure {
-      margin: 0;
-    }
-    :host-context(.activity) figure {
-      padding: 4px;
-      border: 0;
-      background: transparent;
-    }
-    .compact .plot {
-      margin-block: 4px;
-    }
-    dl {
-      gap: 8px;
-    }
-    figcaption {
-      font-weight: 700;
-    }
-    .plot {
-      height: 10rem;
-      position: relative;
-      margin-block: 1rem;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: 1fr auto;
-    }
-    dd {
-      text-align: end;
-    }
-  `,
+    :host,figure{display:block;min-width:0;margin:0;padding:0;background:none;color:inherit}
+    figcaption,summary{font-size:.84rem;font-weight:650}
+    figcaption{margin-top:8px;color:var(--at-muted)}
+    summary{padding:14px 0;cursor:pointer}
+    .plot{position:relative;height:160px;margin-top:8px}
+    table{width:100%;border-collapse:collapse;overflow-wrap:anywhere;table-layout:fixed}
+    th,td{font-size:.88rem;text-align:left;border-bottom:var(--rule);padding:10px 0}
+    td,th:nth-child(2){text-align:right;width:36%}
+    p{color:var(--at-muted);padding:32px 0;text-align:center}
+  `
 })
 export class ProgressChart {
   protected number = number;
@@ -88,11 +46,14 @@ export class ProgressChart {
         unit = this.unit();
       if (!el) return;
       let chart: Chart<'line' | 'bar'>;
-      const draw = () => {
+      let alive = true;
+      const draw = async () => {
+        const {default: Chart} = await import('chart.js/auto');
+        if(!alive) return;
         chart?.destroy();
-        const css = getComputedStyle(document.documentElement),
-          color = css.getPropertyValue('--ion-color-primary').trim(),
-          text = css.getPropertyValue('--ion-text-color').trim();
+        const css = getComputedStyle(el),
+          color = css.getPropertyValue('--at-accent').trim(),
+          text = css.getPropertyValue('--at-muted').trim();
         chart = new Chart(el, {
           type,
           data: {
@@ -101,13 +62,13 @@ export class ProgressChart {
               {
                 label: unit,
                 data: values,
-                cubicInterpolationMode: 'monotone',
+                tension: 0, fill: type === 'line', borderWidth: 2, pointRadius: 3, pointBackgroundColor:color,
                 borderColor: color,
                 backgroundColor:
                   type === 'bar'
                     ? values.map((_, i) => (i === values.length - 1 ? color : color + '88'))
-                    : color,
-                borderRadius: 6,
+                    : color+'25',
+                borderRadius: 0,
                 maxBarThickness: 36,
               },
             ],
@@ -134,9 +95,9 @@ export class ProgressChart {
                 },
               },
               y: {
-                grid: { color: css.getPropertyValue('--border').trim() },
+                grid: { color: css.getPropertyValue('--at-line').trim() },
                 beginAtZero: zeroBaseline,
-                ticks: { color: text, precision: 0, maxTicksLimit: 4 },
+                ticks: { color: text,  maxTicksLimit: 4 },
               },
             },
           },
@@ -150,7 +111,8 @@ export class ProgressChart {
       clean(() => {
         observer.disconnect();
         media.removeEventListener('change', draw);
-        chart.destroy();
+        alive = false;
+        chart?.destroy();
       });
     });
   }

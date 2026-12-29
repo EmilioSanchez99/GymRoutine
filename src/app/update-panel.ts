@@ -19,7 +19,7 @@ import { Updates } from './updates';
   ) {
     <section class="panel update-card" aria-label="Actualizaciones">
       <div class="leading">
-        <span class="glyph"
+        <span class="glyph" aria-hidden="true"
           ><ion-icon
             [icon]="
               updates.problem()

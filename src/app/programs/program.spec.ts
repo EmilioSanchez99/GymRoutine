@@ -1,8 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { newProgram, newDay, newTarget, orderedProgram, duplicateProgram, validateProgram } from './program';
+import { mixedWeek, newProgram, newDay, newTarget, orderedProgram, duplicateProgram, validateProgram } from './program';
 import { privateExercise } from './program-repository';
 
 describe('plantillas de entrenamiento', () => {
+  it('conserva la asignación heredada al duplicar sin habilitar la semana mixta', () => {
+    const { program, owner } = example();
+    expect(mixedWeek([{activity:'gym'},{activity:'rest'}])).toBe(false);
+    program.week.push({id:crypto.randomUUID(),day_id:null,weekday:2,position:1,activity:'climbing',user_id:owner,detail:'Técnica'});
+    const copy = duplicateProgram(program);
+    expect(mixedWeek(copy.week)).toBe(true);
+    expect(copy.week[0]).toMatchObject({activity:'climbing',day_id:null,detail:'Técnica',weekday:2});
+    expect(copy.week[0].id).not.toBe(program.week[0].id);
+  });
   function example() {
     const owner = crypto.randomUUID(),
       program = newProgram(),

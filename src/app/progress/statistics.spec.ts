@@ -116,3 +116,25 @@ it('recalcula tras editar la carga y distingue lastre ausente de cero',()=>{
   b.row.grams=0;expect(measures(b)).toEqual({amount:9,kg:0});
   b.session.status='cancelled';expect(records([b]).best).toHaveLength(0);
 });
+
+it('conserva segundos sin crear ni desplazar récords con convención desconocida', () => {
+  function timed(id: string, seconds: number, known = true) {
+    const s = sample(seconds, 0, id);
+    s.entry.min_seconds = 20;
+    s.row.convention = known ? 'bodyweight' : '';
+    s.row.grams = null;
+    return s;
+  }
+  const unknown = timed('1', 45, false);
+  const a = timed('2', 30), b = timed('3', 30), c = timed('4', 90, false), d = timed('5', 40);
+  const snapshot = structuredClone([unknown, a, b, c, d]);
+  expect([unknown].filter(effective)).toHaveLength(1);
+  expect(measures(unknown)).toEqual({amount:45,kg:null});
+  expect.soft(records([unknown])).toEqual({hits:[],best:[]});
+  const result = records([d,c,b,a,unknown]);
+  expect(result.hits.map(h=>[h.label,h.value,h.previous,h.sample.session.id]))
+    .toEqual([['Duración',30,null,'2'],['Duración',40,30,'5']]);
+  expect(result.best).toEqual([result.hits[1]]);
+  expect(records([a,b,c]).best[0].value).toBe(30);
+  expect([unknown,a,b,c,d]).toEqual(snapshot);
+});

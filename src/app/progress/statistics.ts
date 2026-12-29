@@ -13,7 +13,7 @@ export function variant({ row, entry, session }: Sample) {
   const equipment = row.equipment.trim().toLocaleLowerCase();
   return JSON.stringify([
     entry.exercise_id,
-    row.convention,
+    row.convention || session.id,
     equipment,
     row.convention === 'per_dumbbell' ? row.dumbbells : 0,
     row.side,
@@ -100,6 +100,7 @@ export function records(samples: Sample[]) {
   for (const group of groupBy(ordered, (s) => variant(s) + s.session.id).values()) {
     let volume: number | null = null;
     for (const s of group) {
+      if (!s.row.convention) continue;
       const { kg } = measures(s);
       if (s.entry.min_seconds !== null) {
         update(s, 'Duración', 's', s.row.amount);
@@ -127,7 +128,7 @@ export function progression(
 ) {
   const eligible = samples.filter((s) => closed(s.session) && effective(s));
   const latest = eligible.slice().sort((a, b) => b.session.startedAt.localeCompare(a.session.startedAt))[0];
-  if (!latest || (latest.row.convention === 'machine' && !latest.row.equipment.trim())) return '';
+  if (!latest?.row.convention || (latest.row.convention === 'machine' && !latest.row.equipment.trim())) return '';
   const valid = samples.filter(
     (s) =>
       closed(s.session) &&

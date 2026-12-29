@@ -1,6 +1,19 @@
-<section class="history">
-<h2>Historial de gimnasio</h2>
-<p role="status" class="notice">{{message()}}</p>
+<section class="history" [class.report]="expanded()">
+@if(expanded()){
+  <button id="history-back" (click)="back()">← Historial</button>
+}@else{
+  <header><h2 tabindex="-1" id="history-title">Historial de gimnasio</h2>
+    <button aria-label="Cambiar orden por fecha" (click)="newest.set(!newest())">Fecha {{newest()?'↓':'↑'}}</button></header>
+}
+<dialog #menu aria-labelledby="history-actions">
+  <h2 id="history-actions">Entrenamiento</h2>
+  @if(menuItem();as item){
+    @if(!expanded()){<button (click)="menu.close();open(item.id)">Ver detalle</button>}
+    <button class="danger" (click)="menu.close();ask(item,dialog)">Eliminar entrenamiento</button>
+  }
+  <button (click)="menu.close()">Cerrar</button>
+</dialog>
+@if(!store.view()?.pendingErasures){<p role="status" class="notice">{{message()}}</p>}
 <dialog #dialog aria-labelledby="erase-title" aria-describedby="erase-description" (close)="candidate.set(undefined)">
   <h3 id="erase-title">¿Eliminar entrenamiento?</h3>
   @if(candidate(); as item){<strong>{{item.dayName}} · {{day(item.startedAt,item.timeZone)}} · {{time(item.startedAt,item.timeZone)}}</strong>}
@@ -8,17 +21,22 @@
   <button type="button" autofocus [disabled]="!!busy()" (click)="dialog.close()">Cancelar</button>
   <button type="button" class="danger" [disabled]="!!busy()" (click)="confirm(dialog)">{{busy()?'Eliminando…':'Eliminar entrenamiento'}}</button>
 </dialog>
-@for (item of store.view()?.history; track item.id) {
-  <div class="slide" [attr.data-session]="item.id" animate.leave="leaving">
+@for (item of visible(); track item.id) {
+  <div class="slide" [attr.data-session]="item.id" [class.expanded]="expanded()">
     <button class="erase" type="button" [disabled]="!!busy()" [attr.inert]="revealed()===item.id?null:''"
       (click)="ask(item,dialog)"><ion-icon [icon]="trash" aria-hidden="true"/>Eliminar</button>
   <article class="card" [class.dragging]="moving()===item.id"
     [style.transform]="'translateX('+(moving()===item.id?offset():revealed()===item.id?94:0)+'px)'">
-    <button class="more" type="button" [attr.aria-label]="'Opciones de '+item.dayName" [attr.aria-expanded]="revealed()===item.id"
-      (click)="revealed.set(revealed()===item.id?'':item.id)">•••</button>
+    <button class="more" type="button" [attr.aria-label]="'Opciones de '+item.dayName" aria-haspopup="dialog"
+      (click)="$any($event.currentTarget).focus();menuItem.set(item);menu.showModal()">•••</button>
+    @if(expanded()){
+      <small>{{day(item.startedAt,item.timeZone)}}</small>
+      <h1>{{item.dayName}}.</h1>
+      <p>{{labels[item.status]}} @if(item.durationSeconds!==undefined){ · {{elapsed(item.durationSeconds)}} }</p>
+    }@else{
     <button class="toggle" type="button" (click)="toggle($event,item.id)" (pointerdown)="startDrag($event,item.id)"
       (pointermove)="moveDrag($event)" (pointerup)="endDrag($event)" (pointercancel)="closeActions()" [attr.aria-expanded]="selected() === item.id">
-      <span class="symbol"><ion-icon name="barbell-outline" aria-hidden="true"/></span>
+
       <span class="title"><small>{{ day(item.startedAt,item.timeZone) }} · {{ time(item.startedAt,item.timeZone) }}</small>
         <strong>{{ item.dayName }}</strong>
         <small>@if(item.durationSeconds !== undefined){ {{ duration(item.durationSeconds) }} }
@@ -27,6 +45,7 @@
       <span class="end"><span class="badge" [attr.data-state]="item.status">{{ labels[item.status] }}</span>
         <ion-icon class="chevron" name="chevron-forward-outline" aria-hidden="true"/></span>
     </button>
+    }
     @if (selected() === item.id && detail(); as record) {
       <div class="body">
         <p class="context">{{ record.session.routineName }} @if(item.finishedAt){ · Fin @if(day(item.finishedAt,item.timeZone) !== day(item.startedAt,item.timeZone)){ {{ day(item.finishedAt,item.timeZone) }} · } {{ time(item.finishedAt,item.timeZone) }} }</p>
@@ -35,8 +54,6 @@
         @for(g of groups(); track g.entry.id){
           <section class="exercise" [class.empty]="!g.rows.length">
             <div class="heading">
-              @if(photos()[g.entry.exercise_id]; as photo){<img [src]="photo" alt="" loading="lazy">}
-              @else{<span class="symbol"><ion-icon name="barbell-outline" aria-hidden="true"/></span>}
               <div><h3>{{ g.entry.exercise.name }}</h3>
               <small>{{ g.rows.length ? g.equipment : 'Sin series registradas.' }}</small></div>
             </div>

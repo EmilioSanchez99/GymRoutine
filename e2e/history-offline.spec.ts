@@ -39,7 +39,7 @@ test('historial sin conexión, gesto, cancelación, confirmación y recarga', as
   await page.getByRole('button',{name:'Cancelar',exact:true}).click();
   await expect(target).toBeVisible();
   await target.locator('.more').click();
-  await target.locator('.erase').click();
+  await page.locator('dialog[open] .danger').click();
   await page.getByRole('button',{name:'Eliminar entrenamiento',exact:true}).click();
   await expect(page.locator('.slide')).toHaveCount(1);
   await page.reload();

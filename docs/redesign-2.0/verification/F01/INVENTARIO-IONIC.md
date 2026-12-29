@@ -1,0 +1,17 @@
+# Inventario Ionic · 1.4.0
+
+Inspección del árbol en 712fb2a y de los cambios de F01. Desde la raíz, repetir con `rg -n '@ionic/angular|ionicons|Ion[A-Z]|<ion-|--ion-|::part|safe-area|ionKeyboard|router-outlet' src e2e`. Las rutas de componentes de la tabla son relativas a src/app. Las fases propuestas se refieren al roadmap de rediseño.
+
+| Componente o infraestructura actual | Archivos consumidores | Función | Alternativa propuesta | Dependencias | Riesgo | Pruebas necesarias | Equivalencia | Fase futura |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| provideIonicAngular, IonApp | src/main.ts, app.ts, routes.spec.ts | Bootstrap, shell y desbloqueo de audio al tocar | 4 · conservar temporalmente | Angular, Zone.js, preferencias | Alto | Arranque, avisos de descanso, rutas y scroll | Pendiente | F04 y F11 |
+| RouterOutlet, RouterLink y RouterLinkActive | app.ts, src/main.ts | Router Angular sobre ion-app | 1 · mantener Router y shell propio | Guards de cuenta | Alto | Enlaces profundos, recarga, atrás, rutas privadas | Router ya nativo Angular | F04 |
+| IonButton | section-page.ts | Abrir y cerrar Acerca de | 1 · button | Foco y modal | Bajo | Enter, espacio, toque, etiqueta | Parcial en QA | F03 y F11 |
+| IonModal | section-page.ts, src/styles.scss | isOpen, didDismiss, título, ancho y alto | 2 · CDK Dialog o dialog modal nativo | Overlay, foco, scroll | Alto | Escape, Atrás, devolución de foco y teclado real | Ensayo A, paridad móvil pendiente | F03 y F11 |
+| Menús de acciones y controles de formulario | programs/program-manager.html, workouts/routine-panel.html | Acciones de rutina y registro | 3 · Aria para menú compuesto, 1 para select e inputs simples | Forms, CDK Overlay | Medio | Flechas, selección, anunciar estado, borrador | Ensayos B y C | F06 y F07 |
+| IonIcon y addIcons | app.ts, auth/profile-panel.ts, training/training-links.ts, update-panel.ts, programs/program-manager.ts y .html, progress/progress-page.ts y .html, workouts/routine-panel.ts y .html, workouts/session-history.ts y .html | Iconografía de acciones, navegación y estado | 4 · mantener iconos hasta validar sustitutos | ionicons e Ionic | Medio | Nombres, decoración aria-hidden, carga offline | Pendiente | F03 a F11 |
+| CSS core, normalize y structure | src/styles.scss, src/redesign.scss | Variables de color y fuente, dimensionado de ion-app, controles | 4 · mantener durante convivencia | Cascada global | Alto | Temas, contraste, tamaños y regresión de todas las vistas | Pendiente | F02 a F12 |
+| Áreas seguras y scroll | src/redesign.scss, src/styles.scss y app.ts | Márgenes env, cabecera y navegación | 5 · investigar teclado real y visualViewport | Navegador móvil | Alto | Landscape, bloqueo de fondo, zoom, dispositivo | Parcial en E | F04, F06, F12 |
+| Dependencias de pruebas | routes.spec.ts, e2e/design.spec.ts, programs.spec.ts, catalog.spec.ts, training.spec.ts, shell.spec.ts | Providers, aserciones de ion-app y recorrido modal | 4 · conservar mientras exista el shell actual | Vitest y Playwright | Medio | Misma cobertura y expectativas al migrar | Regresión de 1.4.0 | F04 y F13 |
+
+La búsqueda no identificó ion-router-outlet, ion-content, selectores ::part ni eventos ionKeyboard en los consumidores. El scroll y el foco requieren validación propia incluso cuando se retire Ionic. La prueba de menú propone una primitiva para interacciones compuestas. La aplicación actual concentra las referencias Ionic en shell, iconos, botón y modal.

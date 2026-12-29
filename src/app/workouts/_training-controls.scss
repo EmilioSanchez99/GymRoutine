@@ -1,0 +1,43 @@
+
+:host {
+  display:block; min-width:0; color:var(--at-foreground);
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+button {border:0;background:transparent;color:inherit;min-height:48px;min-width:48px;border-radius:0;padding:0;font:700 .83rem/1.35 var(--at-font-functional-family);white-space:normal}
+.line,.topline {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.topline {margin:0 -10px 10px;gap:4px}
+.topline b {font-size:1rem}
+.topline small {margin-left:auto;text-align:right}
+.topline button {font-size:1.35rem}
+.topline button:last-child {font-size:.9rem;letter-spacing:2px}
+small,.kicker {display:block;font:500 .775rem/1.4 var(--at-font-functional-family);color:var(--at-muted)}
+.kicker {font-size:.7rem;letter-spacing:.11em;font-weight:800;text-transform:uppercase;margin:0}
+.right {text-align:right}
+h1,h2,time {font:400 2.2rem/1.06 var(--at-font-editorial-family);letter-spacing:-.05em;margin:8px 0}
+h2,time {font-size:1.55rem}
+.training-dock {
+  background:var(--at-background);position:fixed;inset:auto 0 var(--keyboard,0px);
+  z-index:4;margin:auto;max-width:var(--page);border-top:var(--rule);
+  padding:12px max(var(--edge),env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+  text-align:center;
+  small {margin:8px 0}
+  div button {padding:0 6px}
+}
+footer.training-dock button[data-action=primary],dialog.session-menu button[data-action=primary] {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:54px;padding:12px 16px;
+  background:var(--at-accent);color:var(--at-on-accent);width:100%;border:0;border-radius:var(--at-radius-control);font-size:.95rem;font-weight:750;
+  span {font-size:1.4rem;line-height:1}
+}
+dialog.session-menu {
+  &::before {content:'';display:block;margin:0 auto 12px;width:32px;height:5px;border-radius:4px;background:var(--at-line)}
+  header {margin-bottom:12px}
+  header button {display:grid;place-items:center;flex:0 0 48px;padding:0;text-align:center;font-size:1.5rem;line-height:1;border:var(--rule)}
+  a {display:flex;align-items:center;min-height:48px}
+  button[data-action] {margin-top:8px;text-align:center;border:var(--rule)}
+  button[data-action=danger],button.remove {color:var(--at-danger)}
+  button[data-action=primary] {text-align:left}
+}
+@media(max-height:500px){
+  .training-dock {padding-block:4px max(4px,env(safe-area-inset-bottom))}
+  .training-dock small {display:none}
+}

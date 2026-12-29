@@ -14,10 +14,10 @@ describe('Navegación principal', () => {
   it.each(sections)('abre $title mediante /$path', async ({ path, title }) => {
     TestBed.configureTestingModule({
       providers: [provideRouter(routes, withComponentInputBinding()), provideIonicAngular(),
-        { provide: RoutineStore, useValue: { moduleEnabled:()=>false, syncState: () => 'Sincronizado', view: () => undefined, error: () => undefined } },
-        { provide: Auth, useValue: { restorePreparedAccount: async () => false, client: async () => ({}), user: () => ({ id: 'fixture' }) } }],
+        { provide: RoutineStore, useValue: { moduleEnabled:()=>false, syncState: () => 'Sincronizado', accountForTraining:()=>null,view: () => ['entrenamientos','calendario'].includes(path)?{days:[],programs:[],week:[],history:[],activeSessions:[],sets:[],exercises:[],availableExercises:[]}:undefined, error: () => undefined } },
+        { provide: Auth, useValue: { restorePreparedAccount: async () => false, client: async () => ({}), ownerId: () => 'fixture', user: () => ({ id: 'fixture' }) } }],
     });
     const harness = await RouterTestingHarness.create('/' + path);
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(path==='inicio'?'Tu entrenamiento':path==='progreso'?'Tu progreso':title);
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe(path==='entrenamientos'?'Plan.':path==='calendario'?'Diario.':path==='inicio'?'Tu entrenamiento':path==='progreso'?'Evolución.':title);
   });
 });

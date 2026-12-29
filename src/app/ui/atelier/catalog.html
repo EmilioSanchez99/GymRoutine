@@ -1,0 +1,70 @@
+<main class="proof">
+  <gr-header [back]="true" (previous)="go('?catalog=loading')" (profile)="message.set('Perfil seleccionado')"/>
+  <gr-nav [links]="links" [active]="'?catalog='+view()" (navigate)="go($event)" label="Catálogo"/>
+  @switch (view()) {
+    @case ('validation') {
+      <h1>Registrar serie.</h1>
+      <gr-field idFor="load" label="Carga (kg)" hint="El peso introducido se conserva.">
+        <input id="load" inputmode="decimal" value="60" aria-describedby="load-help">
+      </gr-field>
+      <gr-field idFor="count" label="Repeticiones" [error]="+reps() > 0 ? '' : 'Introduce al menos 1 repetición.'">
+        <input id="count" inputmode="numeric" [value]="reps()" (input)="reps.set($any($event.target).value)"
+          [attr.aria-invalid]="+reps() > 0 ? null : true" aria-describedby="count-help">
+      </gr-field>
+      @for (type of fields; track type) {
+        <gr-field [idFor]="type" [label]="labels[$index]">
+          <input [id]="type" [type]="type" [readOnly]="type==='text'" min="0" max="10" step="1">
+        </gr-field>
+      }
+      <gr-field idFor="unit" label="Unidad"><select id="unit"><option>kg</option><option>lb</option></select></gr-field>
+      <gr-field idFor="notes" label="Notas"><textarea id="notes"></textarea></gr-field>
+      <div class="choices">
+        <label><input type="checkbox"> Al fallo</label>
+        <label><input type="checkbox" role="switch"> Temporizador</label>
+        <label><input type="radio" name="side"> Izquierda</label>
+        <label><input type="radio" name="side"> Derecha</label>
+      </div>
+    }
+    @case ('syncError') {
+      <h1>Sincronización.</h1>
+      <gr-state kind="error" message="Guardado en este dispositivo." action="Reintentar ahora"
+        (request)="message.set('Reintento solicitado')">
+        <p>No se pudo sincronizar. Conserva los datos locales.</p>
+      </gr-state>
+      <button grButton="tertiary" (click)="message.set('Cambios pendientes')">Ver cambios pendientes</button>
+    }
+    @case ('set') {
+      <h1>Series.</h1>
+      <gr-metric label="Últimos 7 días" [value]="2" unit="sesiones"/>
+      <div class="filters">
+        @for (name of ['Todo','Actual','Pendiente']; track name) {
+          <button grButton="tertiary" [attr.aria-pressed]="filter()===name" (click)="filter.set(name)">{{ name }}</button>
+        }
+      </div>
+      <gr-row title="Jalón al pecho" detail="Espalda · Máquina" (choose)="message.set('Ejercicio seleccionado')"/>
+      <gr-sets caption="Jalón al pecho" [current]="current()" [rows]="filter()==='Todo' ? rows : filtered()"
+        (selectSet)="current.set($event)" (edit)="message.set('Editar serie '+$event)"/>
+      <gr-dock action="Continuar sesión" status="Ejemplo de minisesión" (continueSession)="message.set('Continuar')"
+        (list)="message.set('Ejercicios')" (menu)="message.set('Opciones')"/>
+    }
+    @default {
+      <h1>Hoy.</h1>
+      <gr-state kind="loading" message="Recuperando tu plan y tus registros guardados…"/>
+      <gr-state kind="empty" message="Sin registros." action="Ver ejercicios" (request)="go('?catalog=set')"/>
+      <button grButton="primary" [busy]="locked()" (click)="locked.set(true)">Confirmar</button>
+      <button grButton="secondary" [disabled]="!locked()" (click)="locked.set(false)">Restablecer ejemplo</button>
+      <button grButton="danger" (click)="layers.open(confirm, $event)">Eliminar</button>
+      <dialog #confirm (cancel)="$event.preventDefault(); layers.close()" aria-label="Confirmar eliminación">
+        <button grButton="secondary" autofocus (click)="layers.close()">Cancelar</button>
+        <button grButton="secondary" (click)="layers.open(detail, $event)">Ver detalles</button>
+        <button grButton="danger" (click)="layers.close();message.set('Eliminación solicitada')">Confirmar eliminación</button>
+      </dialog>
+      <dialog #detail aria-label="Detalles" (cancel)="$event.preventDefault(); layers.close()">
+        <p>Esta acción requiere confirmación.</p>
+        <button grButton="secondary" autofocus (click)="layers.close()">Volver a la confirmación</button>
+      </dialog>
+    }
+  }
+  <gr-notice [message]="message()"/>
+  <a href="./">Registro, diálogo, menú y orden</a>
+</main>

@@ -177,3 +177,7 @@ export function withExercises(
     }),
   }));
 }
+
+export function mixedWeek(slots: readonly {activity: string}[]): boolean {
+  return slots.some(slot => slot.activity === 'climbing');
+}

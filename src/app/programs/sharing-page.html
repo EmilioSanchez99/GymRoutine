@@ -7,7 +7,7 @@
     <section class="panel"><h2>{{ p.name }}</h2>
       <p>{{ totals(p.days) }}</p>
       <p>Quien tenga el enlace y una cuenta podrá copiar las sesiones, los objetivos de series y las fichas de ejercicios personales. Las cargas y el historial son privados.</p>
-      <label><input type="checkbox" [checked]="week()" (change)="week.set(!week())">Incluir planificación semanal</label>
+      @if (mixedWeek(p.week)) { <p>Las rutinas mixtas se comparten sin semana.</p> } @else { <label><input type="checkbox" [checked]="week()" (change)="week.set(!week())">Incluir planificación semanal</label> }
       @if (conflict()) { <p role="status">Resuelve las ediciones pendientes de esta rutina en Mis rutinas antes de compartirla.</p> }
       <button class="cta" [disabled]="busy() || conflict()" (click)="create()">Generar enlace</button>
     </section>
@@ -18,14 +18,15 @@
       <section class="panel"><h3>{{ link.revoked_at ? 'Revocado' : 'Activo' }} · revisión {{ link.revision }}</h3>
         <small>{{ link.created_at | date:'dd/MM/yyyy' }} · {{ link.with_week ? 'Con planificación' : 'Sin planificación' }}</small>
         @if (!link.revoked_at) {
+          @if(link.with_week && program() && mixedWeek(program()!.week)){<p>Enlace anterior con semana. Puedes revocarlo y generar otro sin semana.</p>} @else {
           <label>Enlace <input readonly [value]="url(link.token)" aria-label="Enlace de la rutina"></label>
           <div class="actions"><button [disabled]="busy()" (click)="send(link.token,true)">Compartir enlace</button>
             <button [disabled]="busy()" (click)="send(link.token,false)">Copiar enlace</button></div>
-          @if (confirm()===link.token) {
+          } @if (confirm()===link.token) {
             <p>Las copias ya importadas se conservarán.</p>
-            <button [disabled]="busy()" (click)="revoke(link.token)">Confirmar revocación</button>
+            <button class="revoke" [disabled]="busy()" (click)="revoke(link.token)">Confirmar revocación</button>
             <button (click)="confirm.set('')">Cancelar</button>
-          } @else { <button (click)="confirm.set(link.token)">Revocar enlace</button> }
+          } @else { <button class="revoke" (click)="confirm.set(link.token)">Revocar enlace</button> }
         }
       </section>
     } @empty { <p class="panel">Todavía no has creado enlaces para esta rutina.</p> }
@@ -50,10 +51,10 @@
         </li> }</ul>
       </details>
     }
-    @if (info.snapshot.week.length) {
+    @if (mixedWeek(info.snapshot.week)) {<p>La copia de esta rutina mixta se guardará sin semana.</p>} @else if (info.snapshot.week.length) {
       <section class="panel"><h2>Planificación semanal</h2>
         @for (slot of info.snapshot.week; track $index) {
-          <p>{{ weekdays[slot.weekday-1] }} · {{ slot.day ? info.snapshot.days[slot.day-1].name : slot.activity==='rest' ? 'Descanso' : 'Escalada' }}</p>
+          <p>{{ weekdays[slot.weekday-1] }} · {{ slot.day ? info.snapshot.days[slot.day-1].name : 'Descanso' }}</p>
         }
         <label><input type="checkbox" [checked]="week()" (change)="week.set(!week())">Incluir esta semana en mi copia</label>
       </section>

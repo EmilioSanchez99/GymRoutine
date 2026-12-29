@@ -125,6 +125,10 @@ export class RoutineStore {
           await syncLibrary(db,client,abort);
           await db.install({ routine: routine.data, days: days.data, entries: entries.data, catalog: catalog.data, week: week.data });
         }
+        if (valid()) subscription = liveQuery(() => db.view()).subscribe({
+          next: view => { if (valid()) this.result.set({ owner, view }); },
+          error: failed,
+        });
         if (valid()) {
           catalogSubscription = liveQuery(() => db.catalog.toArray()).subscribe({
             next: rows => { if (valid()) this.catalog.set(rows); }, error: failed,
@@ -135,10 +139,7 @@ export class RoutineStore {
           for (const event of ['online','offline','focus']) window.addEventListener(event,wake,{signal:controller.signal});
           schedule();
         }
-        if (valid()) subscription = liveQuery(() => db.view()).subscribe({
-          next: view => { if (valid()) this.result.set({ owner, view }); },
-          error: failed,
-        });
+
       })().catch(failed);
     });
   }
@@ -171,15 +172,20 @@ export class RoutineStore {
     });
     this.syncNow();
   }
-  async selectSession(id:string){
+  async selectSession(id:string):Promise<boolean>{
     const db=this.db;
-    if(!db || db.owner!==this.owner())return;
+    if(!db || db.owner!==this.owner())return false;
     try{
       await db.transaction('rw',[db.sessions,db.meta],async()=>{
         const session=await db.sessions.get(id);
-        if(session?.userId===db.owner && session.status==='active')await db.meta.put({key:'selected-session',selectedSession:id});
+        if(session?.userId!==db.owner || session.status!=='active') throw Error('Sesión no disponible');
+        await db.meta.put({key:'selected-session',selectedSession:id});
       });
-    }catch{if(this.db===db)this.failure.set({owner:db.owner,message:'No se pudo seleccionar la sesión.'});}
+      return this.db===db && db.owner===this.owner();
+    }catch{
+      if(this.db===db)this.failure.set({owner:db.owner,message:'No se pudo seleccionar la sesión.'});
+      return false;
+    }
   }
   retry() {
     const failure = this.failure();
@@ -248,31 +254,35 @@ export class RoutineStore {
     catch { if (this.db===db) this.failure.set({owner:db.owner,message:'No se pudo guardar el cambio de planificación.'}); }
   }
 
-  async record(sessionId: string, edit: Edit) {
+  async record(sessionId: string, edit: Edit, committed?:(id:string)=>void) {
     const db = this.db;
     if (!db || db.owner !== this.owner()) return false;
     try {
-      await db.record(sessionId, edit);
+      const entityId=await db.record(sessionId, edit);
       if (this.db === db) this.syncNow();
       if (this.db !== db || db.owner !== this.owner()) return false;
       this.failure.set(null);
+      committed?.(entityId);
       return true;
     } catch (error) {
       if (this.db === db && db.owner === this.owner()) this.failure.set({ owner: db.owner,
         message: error instanceof RegisterError ? error.message : 'No se pudo guardar el cambio en este dispositivo. Reintenta antes de salir.',
-        retry: error instanceof RegisterError ? undefined : () => void this.record(sessionId, edit) });
+        retry: error instanceof RegisterError || edit.kind==='remove_set' || edit.kind==='toggle_set' || edit.kind==='toggle_drop' ? undefined : () => void this.record(sessionId, edit) });
       return false;
     }
   }
 
-  async start(dayId: string) {
+  async start(dayId: string): Promise<boolean> {
     const db = this.db;
-    if (!db || db.owner !== this.owner()) return;
+    if (!db || db.owner !== this.owner()) return false;
     try {
       await db.start(dayId);
-      if (this.owner() === db.owner) this.failure.set(null);
+      if (this.db !== db || this.owner() !== db.owner) return false;
+      this.failure.set(null);
+      return true;
     } catch {
       if (this.owner() === db.owner) this.failure.set({ owner: db.owner, message: 'No se pudo guardar la sesión en este dispositivo.', retry: () => void this.start(dayId) });
+      return false;
     }
   }
 }

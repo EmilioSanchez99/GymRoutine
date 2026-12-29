@@ -1,0 +1,70 @@
+<app-updates/>
+<h1 class="day-description">Tu entrenamiento</h1>
+<time class="kicker" [attr.datetime]="currentDate()">{{ date() }}</time>
+@if (store.error(); as error) {
+  <gr-state kind="error" [message]="error" [action]="store.canRetry()?'Reintentar':''" (request)="store.retry()" />
+}
+@if (store.view(); as view) {
+  <section aria-label="Esta semana" class="week">
+    @for (d of weekDates(); track d.key; let i=$index) {
+      <a routerLink="/calendario" [queryParams]="{fecha:d.key}" [attr.aria-current]="d.key===currentDate()?'date':null">
+        <small>{{ i===2?'X':weekdays[i][0] }}</small>
+        <b>{{ d.number }}</b>
+        <span class="marks" aria-hidden="true" [class.plan]="plannedGym(i+1)" [class.done]="hasGym(d.key)"></span>
+        <span class="day-description">{{weekdays[i]}}{{plannedGym(i+1)?', gimnasio programado':''}}{{hasGym(d.key)?', gimnasio registrado':''}}</span>
+      </a>
+    }
+  </section>
+  @if (view.activeSessions.length>1) {
+    <section class="choice hero">
+      <h2>Continuar sesión</h2>
+      <p>Hay varios entrenamientos en curso. Elige cuál continuar.</p>
+      @for(session of view.activeSessions;track session.id){
+        <button class="row" grButton="tertiary" [busy]="busy()" (click)="begin(session.id,true)">
+          <strong>{{session.dayName}}</strong><small>{{session.startedAt | date:'dd/MM · HH:mm'}}</small>
+        </button>
+      }
+      <p>Puedes finalizar la otra como incompleta para conservar sus series. Cancelarla elimina sus registros.</p>
+    </section>
+  } @else if (view.active || nextDay()) {
+    <section class="feature hero">
+      <div>
+        <small class="eyebrow kicker">{{view.active?'Sesión en curso':recommendationLabel()}}</small>
+        <h2>{{view.active?.dayName || nextDay()?.name}}</h2>
+        <span>{{view.active ? view.exercises.length : nextDay()?.entries?.length}} ejercicios · {{minimum()}} series mín.</span>
+      </div>
+      <aside aria-label="Sesiones de gimnasio esta semana">
+        <small>Semana</small><strong>{{weeklyDone()}}</strong>
+        @if (weeklyGoal()) { <strong><span class="day-description">de </span>{{weeklyGoal()}}</strong> }
+        <small>Sesiones</small>
+      </aside>
+    </section>
+    @if (view.active) {
+      <a class="cta" routerLink="/entrenamientos" [queryParams]="{vista:'sesion'}">Continuar entrenamiento<span aria-hidden="true">→</span></a>
+    } @else if (nextDay();as day) {
+      <button class="cta" grButton="primary" [busy]="busy()" (click)="begin(day.id)">Iniciar entrenamiento<span aria-hidden="true">→</span></button>
+      @for (other of plannedToday();track other.id) {
+        @if(other.id!==day.id){
+          <button class="row" grButton="tertiary" [busy]="busy()" (click)="begin(other.id)">También hoy · {{other.name}}</button>
+        }
+      }
+    }
+  } @else {
+    <section class="hero choice">
+      <h2>Sin rutina</h2>
+      <a class="cta" routerLink="/entrenamientos" [queryParams]="{vista:'rutinas'}">Mis rutinas<span aria-hidden="true">→</span></a>
+    </section>
+  }
+  <section aria-label="Actividad de gimnasio" class="metrics-home">
+    <div><small class="kicker">Esta semana</small><strong>{{weeklyDone()}}</strong><small>{{weeklyDone()===1?'entrenamiento':'entrenamientos'}}</small>
+      @if(weeklyGoal()){<progress aria-label="Progreso semanal" [value]="weeklyDone()" [max]="weeklyGoal()"></progress>}
+    </div>
+    <div><small class="kicker">Este mes</small><strong>{{monthCount()}}</strong><small>{{monthCount()===1?'entrenamiento':'entrenamientos'}}</small></div>
+  </section>
+  @if(offline() || store.syncState()!=='Sincronizado'){
+    <p role="status">{{offline()?'Sin conexión':store.syncState()}} @if(view.pending){ · {{view.pending}} pendientes }</p>
+  }
+  @if (store.moduleEnabled()) { <app-training-links place="inicio"/> }
+} @else if(!store.error()) {
+  <gr-state kind="loading" message="Preparando tu rutina…" />
+}

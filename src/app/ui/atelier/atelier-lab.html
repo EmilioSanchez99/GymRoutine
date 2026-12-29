@@ -1,0 +1,109 @@
+@if (catalog) { <app-atelier-catalog/> } @else if (foundations) {
+  <main class="proof">
+    <header>
+      <span class="eyebrow">Form Atelier / Demo</span>
+      <button (click)="theme.setTheme(dark() ? 'light' : 'dark')">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          @if (dark()) {
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>
+          } @else {
+            <path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/>
+          }</svg>
+        {{ dark() ? 'Claro' : 'Oscuro' }}
+      </button>
+    </header>
+    <div class="bar brand">GymRoutine.
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 21c0-8 14-8 14 0"/></svg>
+    </div>
+    <div>
+      <span class="eyebrow">Lunes / 14 dic 2026</span>
+      <h1>Hoy.</h1>
+    </div>
+    <section class="summary" aria-label="Sesión prevista">
+      <div>
+        <span class="eyebrow">Sesión prevista</span>
+        <h2>Pull.</h2>
+        Espalda y bíceps
+        <small>6 ejercicios · 18 series</small>
+      </div>
+      <div class="index"><small>Últ. 7 días</small><span>02</span><span>03</span><small>Sesiones</small></div>
+    </section>
+    <a class="primary" href="./">Iniciar entrenamiento
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
+    <section aria-label="Muestras de color">
+      <h2>Estados</h2>
+      <p class="success">✓ Serie confirmada</p>
+      <p class="warning">Sin conexión · Pendiente de sincronizar</p>
+      <p class="error">Error al guardar · Reintenta</p>
+      <label>Peso (kg) <input inputmode="decimal" value="57,5"></label>
+    </section>
+    <button (click)="theme.setTheme('system')">Usar tema del sistema</button>
+  </main>
+} @else {
+<main [style.height.px]="viewportHeight()">
+  <div class="content">
+    <header>
+      <span class="eyebrow">Form Atelier / Demo</span>
+      <button (click)="theme.setTheme(dark() ? 'light' : 'dark')">{{ dark() ? 'Tema claro' : 'Tema oscuro' }}</button>
+    </header>
+    <div class="bar title">
+      <div><p class="eyebrow">Jalón al pecho</p><h1>Registrar serie.</h1></div>
+      <div class="counter"><small>Serie</small><strong>02/03</strong></div>
+    </div>
+    <div class="bar previous">
+      <div><small>Serie anterior</small><strong>57,5 kg × 10</strong></div>
+      <div><small>Objetivo</small><strong>10 reps</strong></div>
+    </div>
+    <app-quantity field="weight" [error]="invalidWeight()" label="Peso (kg)" name="peso" [value]="weight()" [step]="step()"
+      [disabled]="locked()" (edit)="weight.set($event)" (adjust)="adjust('weight', $event)" />
+    <app-quantity field="reps" [error]="invalidReps()" label="Repeticiones" name="repeticiones" [value]="reps()" [step]="1"
+      [disabled]="locked()" (edit)="reps.set($event)" (adjust)="adjust('reps', $event)" />
+    <app-set-row [weight]="weight()" [reps]="reps()" [state]="state()" [error]="error()">
+        <button type="button" #origin #trigger="ngMenuTrigger" ngMenuTrigger [menu]="seriesMenu()">Acciones de serie</button>
+        <ng-template
+          [cdkConnectedOverlayOpen]="trigger.expanded()"
+          [cdkConnectedOverlay]="{origin, usePopover: 'inline'}"
+          [cdkConnectedOverlayPositions]="[{originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4}]"
+          (attach)="menuAttached(trigger)" (detach)="menuDetached()"
+          cdkAttachPopoverAsChild>
+          <div class="menu" ngMenu #seriesMenu="ngMenu" (itemSelected)="selectAction($event, options)">
+            <ng-template ngMenuContent>
+              <button type="button" ngMenuItem value="options">Opciones de serie</button>
+              <button type="button" ngMenuItem value="confirm" [disabled]="locked()">Confirmar serie</button>
+            </ng-template>
+          </div>
+        </ng-template>
+    </app-set-row>
+    <section aria-labelledby="orden">
+      <div class="bar"><h2 id="orden">Ejercicios</h2><button type="button" #techniqueButton (click)="openCdk(technique, techniqueButton)">Técnica</button></div>
+      <app-exercise-order [exercises]="exercises()" [announcement]="announcement()" (move)="move($event)" />
+    </section>
+    <ng-template #technique let-ref="dialogRef">
+      <section class="technique">
+        <div class="bar">
+          <h2>Técnica del jalón</h2>
+          <button type="button" (click)="ref.close()">Cerrar</button>
+        </div>
+        <p>Carga de referencia de la máquina · 57,5 kg. Objetivo de la serie · 10 repeticiones.</p>
+      </section>
+    </ng-template>
+    <dialog #options aria-labelledby="options-title" closedby="closerequest" (close)="origin.focus()">
+      <div class="bar">
+        <h2 id="options-title">Opciones de serie</h2>
+        <button type="button" autofocus (click)="options.close()">Cerrar</button>
+      </div>
+      <label for="increment">Incremento de peso</label>
+      <select id="increment" [ngModel]="step()" (ngModelChange)="step.set($event)">
+        <option [ngValue]="0.5">0,5 kg</option>
+        <option [ngValue]="2.5">2,5 kg</option>
+        <option [ngValue]="5">5 kg</option>
+      </select>
+      <label class="bar"><input type="checkbox" [ngModel]="failNext()" (ngModelChange)="failNext.set($event)"> Simular fallo al guardar</label>
+    </dialog>
+  </div>
+
+  <app-session-dock [disabled]="locked()" [minimized]="minimized()" (minimizeChange)="toggleDock()" (register)="confirm()" />
+</main>
+}

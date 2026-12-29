@@ -41,16 +41,9 @@ export class TrainingIndex {
       );
     }),
   );
-  readonly climbs = computed(() => ofKind(this.rows(), "climb"));
+
   readonly recoveries = computed(() => ofKind(this.rows(), "recovery"));
   readonly bodies = computed(() => ofKind(this.rows(), "body"));
-  readonly weekly = computed(() => {
-    const [a, b] = weekRange();
-    return this.climbs().filter((r) => r.data.date >= a && r.data.date <= b);
-  });
-  readonly minutes = computed(() =>
-    this.weekly().reduce((n, r) => n + r.data.minutes, 0),
-  );
   readonly unit = computed(() =>
     this.store.view()?.weightUnit === "lb" ? "lb" : "kg",
   );

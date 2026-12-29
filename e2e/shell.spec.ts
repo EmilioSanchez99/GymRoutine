@@ -10,10 +10,11 @@ test('navega, abre y cierra el modal y recupera el shell sin conexión', async (
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu entrenamiento');
-  for (const title of ['Entrenamientos', 'Calendario', 'Progreso', 'Perfil']) {
-    await page.getByRole('navigation').getByRole('link', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title==='Progreso'?'Tu progreso':title);
-    await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveText(['Hoy','Plan','Diario','Evolución']);
+  for (const [title,label] of [['Entrenamientos','Plan'], ['Calendario','Diario'], ['Progreso','Evolución'], ['Perfil','Perfil']]) {
+    await page.getByRole('link', { name: label, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title==='Entrenamientos'?'Plan.':title==='Calendario'?'Diario.':title==='Progreso'?'Tu progreso':title);
+    await expect(page.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page');
   }
   await page.getByRole('button', { name: 'Acerca de GymRoutine' }).click();
   const modal = page.getByRole('dialog');
@@ -25,9 +26,25 @@ test('navega, abre y cierra el modal y recupera el shell sin conexión', async (
     await fetch('/ngsw/state');
   });
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect.poll(()=>page.evaluate(async()=>{
+    const owner=localStorage.getItem('gymroutine-last-account');
+    if(!owner || !localStorage.getItem('gymroutine-auth'))return false;
+    const db=await new Promise<IDBDatabase>((ok,fail)=>{
+      const req=indexedDB.open('gymroutine-'+owner);
+      req.onsuccess=()=>ok(req.result);
+      req.onerror=()=>fail(req.error);
+    });
+    try {
+      return await new Promise<boolean>((ok,fail)=>{
+        const req=db.transaction('meta').objectStore('meta').get('ready-v1');
+        req.onsuccess=()=>ok(!!req.result);
+        req.onerror=()=>fail(req.error);
+      });
+    } finally {db.close();}
+  }),{timeout:30000}).toBe(true);
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Perfil');
-  await page.getByRole('link', { name: 'Inicio', exact: true }).click();
+  await page.getByRole('link', { name: 'Hoy', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu entrenamiento');
 });

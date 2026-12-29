@@ -1,0 +1,95 @@
+@let x=exercise();
+@let info=x.catalog_details;
+@let last=sessions()[0];
+<button class="back" (click)="layers.close()">
+  <ion-icon name="arrow-back-outline" aria-hidden="true"/>Ficha de ejercicio
+</button>
+<div class="content">
+  <div>
+    @if(heading().label){<div class="caption">{{heading().label}}</div>}
+    <h1>{{heading().name}}</h1>
+  </div>
+  @if(image();as src){
+    <button class="plate" (click)="layers.open(viewer,$event)" [attr.aria-label]="'Ampliar imagen de '+x.name">
+      <img [src]="src" [alt]="'Demostración de '+x.name" (error)="failed.set(failed()+1)"/>
+      <ion-icon [icon]="icons.expandOutline" aria-hidden="true"/>
+    </button>
+  } @else {
+    <div class="missing"><ion-icon name="barbell-outline" aria-hidden="true"/>
+      {{info?.personal?'Ejercicio personal · Sin imagen':'Imagen no disponible'}}</div>
+  }
+  @if(last){
+    <div class="metrics">
+      <div><div class="caption">Último registro</div><strong>{{last.rows[0].work}}</strong></div>
+      <div><div class="caption">Fecha</div><strong>{{last.date}}</strong></div>
+      <small>{{last.rows[0].equipment}}</small>
+    </div>
+  }
+  @if(x.technique.trim()){
+    <section><h2>Técnica</h2><p>{{x.technique}}</p></section>
+  }
+  @if(x.muscles.trim()||info?.primary_muscles?.length||info?.secondary_muscles?.length){
+    <section><h2>Músculos implicados</h2>
+      @if(info?.primary_muscles?.length){
+        <div class="muscle"><small>Principales</small>{{info?.primary_muscles?.join(', ')}}</div>
+        @if(info?.secondary_muscles?.length){
+          <div class="muscle"><small>Secundarios</small>{{info?.secondary_muscles?.join(', ')}}</div>
+        }
+      } @else {<p>{{x.muscles}}</p>}
+    </section>
+  }
+  @if(x.common_errors?.trim()){
+    <section class="caution"><h2><ion-icon [icon]="icons.warningOutline" aria-hidden="true"/>Errores frecuentes</h2>
+      <p>{{x.common_errors}}</p></section>
+  }
+  @if(!failed() && (info?.source_id==='Dumbbell_Lying_Pronation'||info?.source_id==='Dumbbell_Lying_Supination')){
+    <section><h2>Variantes</h2><p>La lámina muestra el giro con el antebrazo apoyado. En esta variante se realiza tumbado de lado.</p></section>
+  }
+  @if((entry().targetGrams??null)!==null||entry().notes||entry().dropCount){
+    <section><h2>En tu rutina</h2>
+      @if((entry().targetGrams??null)!==null){<p>Peso objetivo · {{entry().targetGrams!/1000}} kg</p>}
+      @if(entry().dropCount){<p>Descargas por serie · {{entry().dropCount}}</p>}
+      @if(entry().notes){<p>{{entry().notes}}</p>}
+    </section>
+  }
+  @if(last){
+    <section><h2>Últimas sesiones</h2>
+      <ng-container *ngTemplateOutlet="records;context:{$implicit:false}"/>
+      <button class="link" (click)="showHistory(history,$event)">Ver historial completo
+        <ion-icon name="chevron-forward-outline" aria-hidden="true"/></button>
+    </section>
+  } @else if(progress.error()){<small>Historial no disponible.</small>}
+  <a class="link evolution" routerLink="/progreso" [queryParams]="{ejercicio:entry().exercise_id}">
+    <span>Ver evolución<small>Histórico de cargas y rendimiento</small></span>
+    <ion-icon [icon]="icons.arrowUpOutline" aria-hidden="true"/>
+  </a>
+</div>
+
+<ng-template #records let-full>
+  @for(group of full?sessions():sessions().slice(0,3);track group.session.id;let i=$index){
+    <div class="record">
+      @if(!i || sessions()[i-1].date!==group.date){<b>{{group.date}}</b>}
+      <div class="line"><small>{{group.session.dayName}}</small><small>{{group.rows.length}} {{group.rows.length===1?'serie':'series'}}</small></div>
+      @for(r of full?group.rows:group.rows.slice(0,2);track r.row.id){
+        <div class="line"><small>{{r.equipment}}</small><b>{{r.work}}</b></div>
+        @if(full){
+          @for(d of r.row.drops;track d.id){@if(d.completedAt){<small>Descarga · {{workLabel(r,d)}}</small>}}
+          @for(part of r.row.pauses;track $index){<small>Pausa de {{part.seconds}} s · {{part.amount}}{{r.entry.min_seconds!==null?' s':' rep.'}}</small>}
+        }
+      }
+      @if(!full&&group.rows.length>2){<small>+ {{group.rows.length-2}} más</small>}
+    </div>
+  }
+</ng-template>
+<dialog #history class="history" aria-label="Historial completo" (cancel)="$event.preventDefault();layers.close()" (close)="history.scrollTop=0;!history.open&&fullHistory.set(false)">
+  <button class="back" (click)="layers.close()"><ion-icon name="arrow-back-outline" aria-hidden="true"/>Historial completo</button>
+  <h2>{{x.name}}</h2>
+  @if(fullHistory()){<ng-container *ngTemplateOutlet="records;context:{$implicit:true}"/>}
+</dialog>
+<dialog #viewer class="viewer" aria-label="Imagen ampliada" (cancel)="$event.preventDefault();layers.close()" (close)="!viewer.open&&zoom.set(false)">
+  <div class="tools">
+    <button aria-label="Cerrar imagen" (click)="layers.close()"><ion-icon name="close-outline" aria-hidden="true"/></button>
+    <button (click)="zoom.set(!zoom());canvas.scrollTo(0,0)" [attr.aria-pressed]="zoom()">2×</button>
+  </div>
+  <div #canvas class="canvas">@if(image();as src){<img [class.zoom]="zoom()" [src]="src" [alt]="x.name"/>}</div>
+</dialog>

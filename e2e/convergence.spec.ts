@@ -1,3 +1,4 @@
+import * as ui from './session-ui';
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -25,12 +26,13 @@ test('dos instalaciones resuelven una corrección incompatible y restauran el mi
     );
   }
   await enter(page);
-  await page.getByRole('switch', { name: 'Escalada y recuperación' }).check();
+  await page.getByRole('switch', { name: 'Recuperación y mediciones' }).check();
   await page.getByText('Salud y recuperación').waitFor();
-  await page.goto('/entrenamientos?modulo=registro');
-  await page.getByLabel('Duración (minutos)').fill('30');
-  await page.getByRole('button', { name: 'Guardar sesión' }).click();
-  await page.getByText('Corregir sesión').waitFor();
+  await page.goto('/perfil?modulo=medicion');
+  await page.getByLabel(/Peso \(kg/).fill('30');
+  await page.getByLabel('Altura (cm)').fill('172');
+  await page.locator('form button[type=submit]').click();
+  await page.locator('app-training-page button.item').waitFor();
   const detail = page.url();
   await synced(page);
   const second = await browser.newContext({ baseURL });
@@ -40,17 +42,17 @@ test('dos instalaciones resuelven una corrección incompatible y restauran el mi
     await synced(b);
     for (const p of [page, b]) {
       await p.goto(detail);
-      await p.getByText('Corregir sesión').click();
-      await p.getByLabel('Duración (minutos)').waitFor();
+      await p.locator('app-training-page button.item').click();
+      await p.getByLabel('Peso (kg)').waitFor();
     }
     await second.setOffline(true);
     for (const [p, value] of [
       [page, '40'],
       [b, '50'],
     ] as const) {
-      await p.getByLabel('Duración (minutos)').fill(value);
-      await p.getByRole('button', { name: 'Guardar sesión' }).click();
-      await p.getByText('Corregir sesión').waitFor();
+      await p.getByLabel('Peso (kg)').fill(value);
+      await p.locator('form button[type=submit]').click();
+      await p.locator('app-training-page button.item').waitFor();
     }
     await synced(page);
     await second.setOffline(false);
@@ -74,11 +76,11 @@ test('dos instalaciones resuelven una corrección incompatible y restauran el mi
         await p.locator('.sync summary').click();
         await p.getByRole('button', { name: 'Sincronizar ahora' }).click();
         await p.goto(detail);
-        await expect(p.getByText('50 min', { exact: true })).toBeVisible({
+        await expect(p.locator('app-training-page button.item').filter({hasText:'50 kg'})).toBeVisible({
           timeout: 30000,
         });
-        await p.goto('/entrenamientos?modulo=escalada');
-        await expect(p.locator('app-training-page a.tile')).toHaveCount(1);
+
+        await expect(p.locator('app-training-page button.item')).toHaveCount(1);
       }
     } finally {
       await fresh.close();
@@ -105,9 +107,9 @@ test('dos gimnasios offline conservan sus sesiones y una edición concurrente se
       await p.getByLabel('Correo electrónico').fill(account.email);
       await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
       await p.getByRole('button', { name: 'Entrar' }).click();
-      await p.getByRole('link', { name: 'Ver entrenamientos' }).click();
+      await p.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
       await expect(
-        p.getByRole('button', { name: 'Iniciar día 1' }),
+        p.locator('.routine-tile a').nth(0),
       ).toBeVisible();
       await p.evaluate(() => navigator.serviceWorker.ready);
       await p.context().setOffline(true);
@@ -116,7 +118,7 @@ test('dos gimnasios offline conservan sus sesiones y una edición concurrente se
       [page, 1],
       [b, 2],
     ] as const) {
-      await p.getByRole('button', { name: 'Iniciar día ' + day }).click();
+      await p.locator('.routine-tile a').nth(day-1).click();await p.locator('.day-actions .cta').click();
       await p.locator('.active-session').waitFor();
       await p.context().setOffline(false);
       await p.goto('/perfil');
@@ -131,19 +133,15 @@ test('dos gimnasios offline conservan sus sesiones y una edición concurrente se
         .getByRole('heading', { name: 'Sesiones en curso' })
         .waitFor({ timeout: 30000 });
       await p.getByRole('button', { name: /Empuje.*cuádriceps/ }).click();
-      await expect(p.locator('.active-session h1')).toContainText('Empuje');
-      await p.locator('ol li').first().locator('summary').first().click();
+      await expect(p.locator('.overview > .kicker')).toContainText('Empuje');
       await p.context().setOffline(true);
-      await p
-        .locator('ol li')
-        .first()
-        .getByText('Añadir serie', { exact: true })
-        .click();
-      await expect(p.locator('ol li').first().locator('form')).toHaveCount(1);
+      await ui.register(p,0);
+      await expect(ui.editor(p)).toHaveCount(1);
     }
-    await page.getByRole('button', { name: 'Finalizar entrenamiento' }).click();
-    await page.getByRole('button', { name: 'Confirmar cierre' }).click();
-    await expect(page.locator('.active-session h1')).toContainText('Pierna');
+    await ui.overview(page);
+    await ui.button(page,'Finalizar sesión').click();
+    await ui.button(page,'Guardar como incompleto').click();
+    await expect(page.locator('.overview > .kicker')).toContainText('Pierna');
     for (const p of [page, b]) {
       await p.context().setOffline(false);
       await p.goto('/perfil');
@@ -181,7 +179,7 @@ test('dos instalaciones corrigen la planificación y una instalación nueva rest
     await p.getByLabel('Correo electrónico').fill(account.email);
     await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await p.getByRole('link', { name: 'Ver entrenamientos' }).waitFor();
+    await p.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).waitFor();
     await p.goto('/calendario');
     await p.getByText('Editar distribución semanal').click();
     return p.locator('app-routine-panel select').first();
@@ -244,15 +242,14 @@ test('una descarga offline sobre una serie eliminada se recupera en otra sesión
     await p.getByLabel('Correo electrónico').fill(account.email);
     await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await p.getByRole('link', { name: 'Entrenamientos', exact: true }).click();
+    await p.getByRole('link', { name: 'Plan', exact: true }).click();
   }
   async function firstExercise(p: Page) {
-    const exercise = p.locator('.active-session ol li').first();
-    await exercise.locator('summary').first().click();
-    return exercise;
+    await ui.register(p,0);
+    return p.locator('app-set-editor');
   }
   async function synced(p: Page) {
-    await p.getByRole('link', { name: 'Perfil', exact: true }).click();
+    await p.goto('/perfil');
     await expect(p.locator('.sync summary')).toContainText(
       'Sincronizado · 0 pendientes',
       { timeout: 30000 },
@@ -285,9 +282,8 @@ test('una descarga offline sobre una serie eliminada se recupera en otra sesión
     });
   }
   await login(page);
-  await page.getByRole('button', { name: 'Iniciar día 1' }).click();
+  await page.locator('.routine-tile a').nth(0).click();await page.locator('.day-actions .cta').click();
   const exercise = await firstExercise(page);
-  await exercise.getByRole('button', { name: 'Añadir serie' }).click();
   await expect(exercise.locator('form')).toHaveCount(1);
   await synced(page);
   const original = await contents(page);
@@ -299,13 +295,16 @@ test('una descarga offline sobre una serie eliminada se recupera en otra sesión
     const other = await firstExercise(b);
     await expect(other.locator('form')).toHaveCount(1);
     await second.setOffline(true);
-    await other.getByRole('button', { name: 'Añadir descarga' }).click();
+    await ui.options(b);
+    await b.getByRole('button',{name:/^Descargas/}).click();
+    await other.getByRole('button',{name:/Añadir descarga/}).click();
     await expect(
       other.locator('fieldset legend').filter({ hasText: 'Descarga 1' }),
     ).toBeVisible();
     await page.goto('/entrenamientos');
     const remote = await firstExercise(page);
-    await remote.getByRole('button', { name: 'Eliminar serie' }).click();
+    await ui.options(page);
+    await ui.button(page,'Eliminar serie').click();
     await remote.getByRole('button', { name: 'Confirmar eliminación' }).click();
     await expect(remote.locator('form')).toHaveCount(0);
     await synced(page);
@@ -400,10 +399,10 @@ test('fusiona sin intervención series distintas de una misma sesión', async ({
     await p.getByLabel('Correo electrónico').fill(account.email);
     await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await p.getByRole('link', { name: 'Entrenamientos', exact: true }).click();
+    await p.getByRole('link', { name: 'Plan', exact: true }).click();
   }
   async function sync(p: Page) {
-    await p.getByRole('link', { name: 'Perfil', exact: true }).click();
+    await p.goto('/perfil');
     await expect(p.locator('.sync summary')).toContainText(
       'Sincronizado · 0 pendientes',
       { timeout: 30000 },
@@ -412,7 +411,7 @@ test('fusiona sin intervención series distintas de una misma sesión', async ({
   const second = await browser.newContext({ baseURL });
   try {
     await enter(page);
-    await page.getByRole('button', { name: 'Iniciar día 1' }).click();
+    await page.locator('.routine-tile a').nth(0).click();await page.locator('.day-actions .cta').click();
     await page.locator('.active-session').waitFor();
     await sync(page);
     const b = await second.newPage();
@@ -423,14 +422,12 @@ test('fusiona sin intervención series distintas de una misma sesión', async ({
       [page, 0],
       [b, 1],
     ] as const) {
-      const exercise = p.locator('.active-session ol li').nth(index);
-      await exercise.locator('summary').first().click();
       await p.context().setOffline(true);
-      await exercise.getByRole('button', { name: 'Añadir serie' }).click();
+      const exercise=await ui.register(p,index);
       await exercise
         .getByLabel('Repeticiones', { exact: true })
         .fill(String(7 + index));
-      await exercise.getByRole('button', { name: 'Añadir serie' }).focus();
+      await exercise.locator('.confirm-set').focus();
     }
     for (const p of [page, b]) {
       await p.context().setOffline(false);
@@ -439,8 +436,13 @@ test('fusiona sin intervención series distintas de una misma sesión', async ({
     for (const p of [page, b]) {
       await p.goto('/entrenamientos');
       for (const index of [0, 1]) {
-        const exercise = p.locator('.active-session ol li').nth(index);
-        await exercise.locator('summary').first().click();
+        await ui.overview(p);
+        await ui.selectExercise(p,index);
+        await ui.button(p,'Menú de sesión').click();
+        await ui.button(p,'Tabla de series').click();
+        await expect(p.locator('dialog[open] tbody tr')).toHaveCount(1);
+        await ui.button(p,'Editar serie 1').click();
+        const exercise=p.locator('app-set-editor');
         await expect(exercise.locator('form')).toHaveCount(1, {
           timeout: 30000,
         });

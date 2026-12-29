@@ -1,3 +1,4 @@
+import * as ui from './session-ui';
 import { expect, test } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 
@@ -7,11 +8,11 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', {exact:true}).fill(account.password);
   await page.getByRole('button', {name:'Entrar'}).click();
-  await page.getByRole('link', {name:'Ver entrenamientos'}).click();
-  await expect(page.getByRole('button', {name:'Iniciar día 1'})).toBeVisible();
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
+  await expect(page.locator('.routine-tile a').nth(0)).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await page.getByRole('link',{name:/Explorar ejercicios/}).click();
-  const thumbnails = page.locator('.exercise-card img.thumb');
+  const thumbnails = page.locator('.exercise-link img.thumb');
   await expect(thumbnails).toHaveCount(131);
   const coverage = await thumbnails.evaluateAll(async elements => {
     const urls = elements.map(el => (el as HTMLImageElement).src);
@@ -27,14 +28,14 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   });
   expect(coverage).toBe(131);
   await page.getByRole('searchbox').fill('Pallof');
-  const pallof = page.locator('.exercise-card > summary').filter({hasText:'Press Pallof'});
-  await expect(page.locator('.exercise-card')).toHaveCount(1);
+  const pallof = page.locator('.exercise-link').filter({hasText:'Press Pallof'});
+  await expect(page.locator('.exercise-link')).toHaveCount(1);
   await pallof.click();
-  const plate = page.locator('.catalog-demonstration img');
+  const plate = page.locator('.plate img');
   await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
-  await page.locator('app-routine-panel>a').click();
+  await page.keyboard.press('Escape');await page.locator('.plan-detail>a:first-child').click();
   await context.setOffline(true);
-  await page.getByRole('button', {name:'Iniciar día 1'}).click();
+  await page.locator('.routine-tile a').nth(0).click();await page.locator('.day-actions .cta').click();
   await expect(page.locator('ol > li')).toHaveCount(7);
   // Reproduce el contenido de la réplica v1.0.0 con el protocolo y el esquema Dexie vigentes.
   const sessionId = await page.evaluate(async () => {
@@ -79,30 +80,29 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('ol > li')).toHaveCount(7);
-  await page.getByRole('button',{name:'Finalizar entrenamiento'}).click();
-  await page.getByRole('button',{name:'Confirmar cierre'}).click();
+  await ui.finishIncomplete(page);
   await page.getByRole('link',{name:/Explorar ejercicios/}).click();
-  await expect(page.locator('.exercise-card')).toHaveCount(131);
+  await expect(page.locator('.exercise-link')).toHaveCount(131);
   const search = page.getByRole('searchbox');
   await search.fill('gemelos sentado');
-  await expect(page.locator('.exercise-card')).toHaveCount(1);
-  await expect(page.locator('.exercise-card summary').first()).toContainText('Elevaciones de gemelos');
+  await expect(page.locator('.exercise-link')).toHaveCount(1);
+  await expect(page.locator('.exercise-link').first()).toContainText('Elevaciones de gemelos');
   await search.fill('dumbbell bench press');
-  await expect(page.locator('.exercise-card')).toHaveCount(1);
-  await expect(page.locator('.exercise-card summary').first()).toContainText('Press de banca plano con mancuernas');
+  await expect(page.locator('.exercise-link')).toHaveCount(1);
+  await expect(page.locator('.exercise-link').first()).toContainText('Press de banca plano con mancuernas');
   await page.getByRole('searchbox').fill('Pallof');
-  const card = page.locator('.exercise-card').filter({hasText:'Press Pallof'});
+  const card = page.locator('.exercise-link').filter({hasText:'Press Pallof'});
   await expect(card).toHaveCount(1);
   await pallof.press('Enter');
-  await expect(plate).toBeVisible();
+  await expect(plate).toBeVisible();await page.locator('.plate').click();await expect(page.locator('.viewer[open] img')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('.plate')).toBeFocused();
   await expect.poll(() => plate.evaluate(el => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(500);
   for (const width of [360,402,430]) {
     for (const theme of ['light','dark'] as const) {
       await page.setViewportSize({width,height:874});
       await page.emulateMedia({colorScheme:theme, reducedMotion:'reduce'});
-      await expect(page.locator('ion-app')).toHaveCSS('color', theme === 'dark' ? 'rgb(245, 245, 245)' : 'rgb(21, 25, 21)');
+      await expect(page.locator('ion-app')).toHaveCSS('color', theme === 'dark' ? 'rgb(240, 237, 228)' : 'rgb(37, 42, 37)');
       await expect(page.getByRole('navigation',{name:'Navegación principal'})).toBeVisible();
-      expect((await card.locator('summary').first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await expect.poll(() => page.locator('main').evaluate(el => el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
       const directory = process.env.GYMROUTINE_SCREENSHOTS;
       if (directory && width === 402) {
@@ -111,7 +111,7 @@ test('actualiza el catálogo de una instalación preparada y conserva la sesión
         await page.screenshot({path:folder+'/catalog.png'});
         await search.fill('');
         await search.blur();
-        await expect(page.locator('.exercise-card')).toHaveCount(131);
+        await expect(page.locator('.exercise-link')).toHaveCount(131);
         await expect(page.locator('img.thumb')).toHaveCount(131);
         await page.screenshot({path:folder+'/library.png'});
         await search.fill('Pallof');

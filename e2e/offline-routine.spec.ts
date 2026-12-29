@@ -1,3 +1,4 @@
+import * as ui from './session-ui';
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -12,8 +13,8 @@ async function login(page: Page, account: { email: string; password: string }) {
 
 test('fallo atómico, inicio offline, reanudación y cambio de cuenta', async ({ page, context }) => {
   await login(page,a);
-  await page.getByRole('link',{name:'Ver entrenamientos'}).click();
-  await expect(page.getByRole('button',{name:'Iniciar día 2'})).toBeVisible();
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
+  await expect(page.locator('.routine-tile a').nth(1)).toBeVisible();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.evaluate(() => {
@@ -26,13 +27,14 @@ test('fallo atómico, inicio offline, reanudación y cambio de cuenta', async ({
       return add.apply(this,args);
     };
   });
-  await page.getByRole('button',{name:'Iniciar día 2'}).click();
+  await page.locator('.routine-tile a').nth(1).click();await page.locator('.day-actions .cta').click();
   await expect(page.getByRole('alert')).toContainText('No se pudo guardar');
   await page.reload();
-  await page.getByRole('button',{name:'Iniciar día 2'}).click();
-  await expect(page.getByText('Sesión activa · Pendiente de sincronizar')).toBeVisible();
+  await page.locator('.day-actions .cta').click();
+  await expect(page.locator('.overview:visible').last()).toContainText('Pendiente de sincronizar');
   await expect(page.locator('li')).toHaveCount(7);
-  await expect(page.getByText('2 × 30–45 s por lado · Descanso 60 s')).toBeVisible();
+  await ui.selectExercise(page,'Plancha lateral');
+  await expect(page.locator('.signature')).toContainText('2 × 30–45 s por lado · 60 s');
 
   // Cambiar la fuente local tras iniciar prueba la independencia del snapshot.
   const counts = await page.evaluate(async () => {
@@ -57,15 +59,16 @@ test('fallo atómico, inicio offline, reanudación y cambio de cuenta', async ({
   await page.goto('/inicio');
   await page.getByRole('link',{name:'Continuar entrenamiento'}).click();
   await expect(page.getByText('Plancha lateral',{exact:true})).toBeVisible();
+  await ui.minimize(page);
   await page.getByRole('link',{name:'Perfil',exact:true}).click();
   await page.getByRole('button',{name:'Cerrar sesión'}).click();
   await page.goto('/entrenamientos');
   await expect(page).toHaveURL(/\/acceso$/);
   await context.setOffline(false);
   await login(page,b);
-  await page.getByRole('link',{name:'Ver entrenamientos'}).click();
-  await expect(page.getByRole('button',{name:'Iniciar día 2'})).toBeVisible();
-  await expect(page.getByText('Sesión activa · Pendiente de sincronizar')).toHaveCount(0);
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
+  await expect(page.locator('.routine-tile a').nth(1)).toBeVisible();
+  await expect(page.locator('.active-session')).toHaveCount(0);
 });
 
 test('reintenta una descarga incompleta y evita dos sesiones desde pestañas simultáneas', async ({ page, context }) => {
@@ -81,18 +84,19 @@ test('reintenta una descarga incompleta y evita dos sesiones desde pestañas sim
   await expect(page.getByRole('alert')).toContainText('No se pudo preparar');
   await page.evaluate(() => sessionStorage.setItem('qa-retry','1'));
   await page.getByRole('button', { name: 'Reintentar' }).click();
-  await page.getByRole('link', { name: 'Ver entrenamientos' }).click();
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
   const other = await context.newPage();
   await other.goto('/entrenamientos');
-  const first = page.getByRole('button', { name: 'Iniciar día 1' });
-  const second = other.getByRole('button', { name: 'Iniciar día 3' });
+  const first = page.locator('.routine-tile a').nth(0);
+  const second = other.locator('.routine-tile a').nth(2);
   await expect(first).toBeVisible();
   await expect(second).toBeVisible();
-  await Promise.all([first.evaluate(button => (button as HTMLButtonElement).click()),
-    second.evaluate(button => (button as HTMLButtonElement).click())]);
+  await Promise.all([first.click(),second.click()]);await Promise.all([page.locator('.day-actions .cta').evaluate(button => (button as HTMLButtonElement).click()),
+    other.locator('.day-actions .cta').evaluate(button => (button as HTMLButtonElement).click())]);
   for (const tab of [page, other]) {
-    await expect(tab.getByText(/^Sesión activa · (Pendiente de sincronizar|Sincronizado)$/)).toBeVisible();
+    await expect(tab.locator('.overview > .kicker')).toContainText('Sesión activa');
+    await expect(tab.locator('.overview').last()).toContainText(/Pendiente de sincronizar|Sincronizado/);
   }
-  const title = await page.locator('.active-session h1').innerText();
-  await expect(other.locator('.active-session h1')).toHaveText(title);
+  const title = await page.locator('.active-session .overview > .kicker').textContent();
+  await expect(other.locator('.active-session .overview > .kicker')).toHaveText(title!);
 });

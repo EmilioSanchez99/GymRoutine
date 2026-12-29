@@ -77,3 +77,5 @@ button,select,input:not([type=checkbox]),summary {min-height:44px;}
 app-routine-panel label{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-block:.5rem;}
 app-routine-panel input,app-routine-panel select{max-width:100%;}
 app-month-plan button,app-rest-panel button{min-height:44px;color:var(--ion-text-color);background:var(--surface);border:1px solid var(--border);border-radius:.5rem;}
+
+main:has(app-program-manager dialog[open]){overflow:hidden;overscroll-behavior:none}

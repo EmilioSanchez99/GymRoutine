@@ -1,0 +1,151 @@
+{
+  "$schemaVersion": "1.0",
+  "name": "GymRoutine / FORM Atelier",
+  "status": "stage-5-approved-visual-specification",
+  "source": "references/prototype/GymRoutine_2_0_FORM_Atelier.html",
+  "color": {
+    "light": {
+      "background": "#ECE8DD",
+      "foreground": "#252A25",
+      "accent": "#344733",
+      "onAccent": "#FFFFFF",
+      "muted": "#596054",
+      "surface": "#E0DBCD",
+      "selected": "#D4DAC8",
+      "line": "#C3BFB1",
+      "warning": "#79583D",
+      "danger": "#A12C32",
+      "controlBorder": "#777D70",
+      "focus": "#344733",
+      "success": "#344733",
+      "onDanger": "#FFFFFF"
+    },
+    "dark": {
+      "background": "#1C211D",
+      "foreground": "#F0EDE4",
+      "accent": "#B9C9AD",
+      "onAccent": "#202A20",
+      "muted": "#B0B9A8",
+      "surface": "#292F28",
+      "selected": "#384638",
+      "line": "#444D42",
+      "warning": "#D1B08A",
+      "danger": "#FFA3A2",
+      "controlBorder": "#879480",
+      "focus": "#B9C9AD",
+      "success": "#B9C9AD",
+      "onDanger": "#202A20"
+    }
+  },
+  "brand": {
+    "sage": "#B8BCA7",
+    "earth": "#A08B70"
+  },
+  "font": {
+    "editorial": {
+      "family": "Fraunces, Georgia, Times New Roman, serif",
+      "weight": 400
+    },
+    "functional": {
+      "family": "Manrope, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif",
+      "weights": [
+        400,
+        500,
+        600,
+        700,
+        750
+      ]
+    },
+    "size": {
+      "eyebrow": 11,
+      "caption": 13,
+      "body": 15,
+      "bodyWorkout": 16,
+      "section": 23,
+      "metric": 30,
+      "title": 42,
+      "setTitle": 38,
+      "serifMetric": 48,
+      "numeric": 60,
+      "timer": 62
+    },
+    "lineHeight": {
+      "body": 1.4,
+      "title": 1.04,
+      "section": 1.15,
+      "numeric": 1
+    },
+    "numericVariant": "tabular-nums"
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "page": 22,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 40,
+    "4xl": 48
+  },
+  "radius": {
+    "control": 3,
+    "sheet": 14,
+    "desktopDialog": 8,
+    "dot": 999
+  },
+  "stroke": {
+    "separator": 1,
+    "focus": 2,
+    "selected": 2,
+    "notice": 3
+  },
+  "size": {
+    "tapMin": 44,
+    "tapWorkout": 48,
+    "primary": 54,
+    "field": 46,
+    "stepper": 48,
+    "nav": 52,
+    "icon": 21,
+    "index": 105,
+    "indexCompact": 88,
+    "sheetMaxHeight": "90%"
+  },
+  "elevation": {
+    "none": "none",
+    "sheet": "0 -4px 30px #0002",
+    "toast": "0 4px 14px #0002",
+    "scrim": "#10150F88"
+  },
+  "motion": {
+    "fast": 120,
+    "sheet": 180,
+    "standard": 220,
+    "slow": 260,
+    "easing": "ease-out",
+    "reduced": "none"
+  },
+  "layout": {
+    "reference": [
+      402,
+      874
+    ],
+    "compactMax": 360,
+    "tabletMin": 600,
+    "desktopMin": 1024,
+    "mobileMaxWidth": 480,
+    "tabletMaxWidth": 820,
+    "desktopMaxWidth": 1200,
+    "desktopSidebar": 220,
+    "readingMaxWidth": 900,
+    "focusMaxWidth": 560,
+    "dialogMaxWidth": 560,
+    "safeArea": "env(safe-area-inset-*)"
+  },
+  "notes": [
+    "Tokens adicionales, breakpoints y motion de etapa 4 aprobados visualmente el 15-12-2026; validar contratos técnicos, fuentes, contraste y dispositivos antes de publicar.",
+    "No fonts embedded; self-host licensed fonts and verify metrics before release.",
+    "line is decorative, not a sufficient contrast boundary for interactive controls."
+  ]
+}

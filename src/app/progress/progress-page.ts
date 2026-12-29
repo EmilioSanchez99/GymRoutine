@@ -1,12 +1,11 @@
-import {TrainingProgress} from '../training/training-progress';
 import { SessionDetail } from '../workouts/session-detail';
 import { number, formatLabel } from './format';
 import { localDay } from '../workouts/month-plan';
-import { IonIcon } from '@ionic/angular';
-import { trophyOutline, barbellOutline, layersOutline, trendingUpOutline, timeOutline } from 'ionicons/icons';
+
+import { Notice } from '../ui/atelier/primitives';
 import { RoutineStore } from '../workouts/routine-store';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ProgressStore } from './progress-store';
 import { ProgressChart } from './progress-chart';
@@ -26,36 +25,62 @@ import { muscleGroups } from './muscles';
 
 @Component({
   selector: 'app-progress',
-  imports: [TrainingProgress,ProgressChart, IonIcon, SessionDetail],
+  imports: [RouterLink,ProgressChart, SessionDetail,Notice],
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.scss',
 })
 export class ProgressPage {
-  protected readonly metricIcons = {
-    sessions: barbellOutline,
-    sets: layersOutline,
-    volume: trendingUpOutline,
-    duration: timeOutline,
-  };
+
   private routine = inject(RoutineStore);
   protected enabled=this.routine.moduleEnabled;
-  protected scope=signal('Resumen');
-  protected scopes=['Resumen','Gimnasio','Escalada'];
-  protected setScope(value:string){this.scope.set(value);if(value!=='Gimnasio'&&this.id())this.choose('');}
+  protected tab = signal('Resumen');
+  protected focusExercise = signal('');
+  protected search = signal('');
+  protected findExercises = computed(() => {
+    const normalize = (v:string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const list = new Map(this.data()?.catalog.map(e=>[e.id,e.name]));
+    for (const s of this.all()) if(!list.has(s.entry.exercise_id)) list.set(s.entry.exercise_id,s.entry.exercise.name);
+    return [...list].filter(([,n])=>normalize(n).includes(normalize(this.search().trim())));
+  });
+  protected section = computed(()=>this.id()?'Ejercicio':this.tab());
+  protected switchTab(tab:string) {
+    this.tab.set(tab);
+    if(this.id()) this.focusExercise.set(this.id());
+    this.mode.set(0);
+    void this.router.navigate([], {queryParams:{ejercicio:tab==='Ejercicio'?this.focusExercise()||null:null}});
+  }
+  protected pick(id:string) {
+    this.focusExercise.set(id);
+    this.selection.set('');
+    this.step.set(NaN);
+    this.mode.set(0);
+    if(this.section()==='Ejercicio') this.choose(id);
+  }
+  protected focusId = computed(()=>this.id()||this.focusExercise());
+  protected focusVariants = computed(()=>[...groupBy(this.all().filter(s=>s.entry.exercise_id===this.focusId()),variant)]);
+  protected focusKey = computed(()=>this.focusVariants().some(([k])=>k===this.selection())?this.selection():this.focusVariants()[0]?.[0]);
+  protected focal = computed(()=>this.focusVariants().find(([k])=>k===this.focusKey())?.[1]??[]);
+  protected focusName = computed(()=>this.data()?.catalog.find(e=>e.id===this.focusId())?.name??this.focal()[0]?.entry.exercise.name);
+  protected focalChart = computed(()=>{
+    const points=this.sessionTrends(this.focal().filter(s=>s.session.localDate>=this.interval().start&&s.session.localDate<=this.interval().end));
+    return points[0].values.length ? points[0] : points[1];
+  });
+  protected durationCount = computed(()=>this.sessions().filter(s=>s.durationSeconds!=null).length);
+  protected periodLabel = computed(()=>this.days()?formatLabel(this.interval().start)+' — '+formatLabel(this.interval().end):'Todo el historial');
   protected routineError = this.routine.error;
   protected store = inject(ProgressStore);
   protected data = this.store.data;
   private router = inject(Router);
   private params = toSignal(inject(ActivatedRoute).queryParamMap);
   protected id = computed(() => this.params()?.get('ejercicio') ?? '');
-  protected days = signal(30);
+  protected days = signal([0,7,30,90,180,365].find(n=>String(n)===this.params()?.get('dias'))??30);
   protected ranges = [
-    [7, 'Semana'],
-    [30, 'Mes'],
-    [90, '3 meses'],
-    [180, '6 meses'],
-    [365, 'Año'],
+    [7, '7 días'],
+    [30, '30 días'],
+    [90, '90 días'],
     [0, 'Todo'],
+    [180, '180 días'],
+    [365, '365 días'],
   ] as const;
   protected selection = signal('');
   protected step = signal(NaN);
@@ -63,6 +88,11 @@ export class ProgressPage {
     return formatLabel(variantLabel(sample).slice(sample.entry.exercise.name.length + 3));
   }
   protected round = (v: number) => Math.round(v * 100) / 100;
+  protected selectVariant(key:string){this.selection.set(key);this.step.set(NaN);}
+  protected openRecord(s: Parameters<typeof variant>[0]) {
+    this.choose(s.entry.exercise_id);
+    this.selection.set(variant(s));
+  }
   protected choose(id: string) {
     this.mode.set(0);
     this.selection.set('');
@@ -105,7 +135,7 @@ export class ProgressPage {
       ).length,
   );
   protected name = computed(
-    () => this.data()?.catalog.find((e) => e.id === this.id())?.name ?? 'Tu entrenamiento',
+    () => this.focusName() ?? 'Ejercicio no disponible',
   );
   protected reps = computed(() =>
     this.rows().reduce((n, s) => n + (s.entry.min_seconds === null ? measures(s).amount : 0), 0),
@@ -159,17 +189,22 @@ export class ProgressPage {
         .filter((r) => r.unit === 'kg' || this.volumes().length === 0)
         .sort((a, b) => b.value - a.value)[0],
   );
-  protected trends = computed(() => {
-    const groups = [...groupBy(this.rows(), (s) => s.session.id).values()];
+  private pointLabel(session: {id:string;localDate:string}, groups: ReturnType<typeof this.history>) {
+    const same=groups.filter(g=>g[0].session.localDate===session.localDate).sort((a,b)=>a[0].session.startedAt.localeCompare(b[0].session.startedAt));
+    return session.localDate+(same.length>1?' · sesión '+(same.findIndex(g=>g[0].session.id===session.id)+1):'');
+  }
+  protected trends = computed(()=>this.sessionTrends(this.rows()));
+  private sessionTrends(rows: ReturnType<typeof this.rows>) {
+    const groups = [...groupBy(rows, (s) => s.session.id).values()];
     return ['Carga máxima', 'Trabajo total', 'Volumen por sesión'].map((title, i) => {
       const points = groups.flatMap((g) => {
         const valid = g.filter((s) =>
-          i === 0 ? s.row.grams !== null : i === 2 ? measures(s).kg !== null : true,
+          i === 0 ? !!s.row.convention && s.row.grams !== null : i === 2 ? measures(s).kg !== null : true,
         );
         return valid.length
           ? [
               {
-                date: g[0].session.localDate,
+                date: this.pointLabel(g[0].session, groups),
                 value: this.round(
                   i === 0
                     ? Math.max(...valid.map((s) => s.row.grams! / 1000))
@@ -187,7 +222,7 @@ export class ProgressPage {
         values: points.map((p) => p.value),
       };
     });
-  });
+  }
   protected muscles = computed(() => {
     const m = new Map<string, { name: string; main: number; secondary: number; sessions: Set<string> }>();
     for (const e of this.data()?.catalog ?? [])
@@ -243,9 +278,9 @@ export class ProgressPage {
   protected groups(id: string) {
     return muscleGroups(id, this.data()?.catalog.find(exercise => exercise.id === id)?.catalog_details);
   }
-  protected trophy = trophyOutline;
+
   protected mode = signal(0);
-  protected detailsOpen = signal(false);
+
   protected photo = computed(() => this.routine.photos()[this.id()]);
   protected history = computed(() => [...groupBy(this.rows(), (s) => s.session.id).values()].reverse());
   protected hits = computed(() =>
@@ -257,6 +292,7 @@ export class ProgressPage {
       )
       .sort((a, b) => b.sample.session.startedAt.localeCompare(a.sample.session.startedAt)),
   );
+  protected primaryMuscles = computed(()=>this.muscles().filter(m=>m.main>0));
   protected activeMuscles = computed(() => this.muscles().filter((m) => m.main + m.secondary > 0));
   protected zones = [
     ['Pectoral', 34, 36, 7, 5],
@@ -284,8 +320,8 @@ export class ProgressPage {
   }
   protected modes = computed(() =>
     this.id()
-      ? ['Peso', this.rows()[0]?.entry.min_seconds ? 'Segundos' : 'Reps', 'Volumen', '1RM']
-      : ['Sesiones', 'Series', 'Volumen', 'Tiempo'],
+      ? ['Peso', this.focal()[0]?.entry.min_seconds != null ? 'Segundos' : 'Reps', 'Volumen', '1RM']
+      : ['Sesiones', 'Series', 'Volumen conocido', 'Tiempo'],
   );
   protected detailCharts = computed(() => [
     { title: 'Frecuencia semanal', unit: 'sesiones', ...this.weeks() },
@@ -314,7 +350,7 @@ export class ProgressPage {
         .reverse()
         .flatMap((g) => {
           const values = g.map(estimatedMax).filter((v) => v !== null);
-          return values.length ? [{ date: g[0].session.localDate, value: Math.max(...values) }] : [];
+          return values.length ? [{ date: this.pointLabel(g[0].session, this.history()), value: Math.max(...values) }] : [];
         });
       return {
         title: '1RM estimado',
@@ -357,19 +393,17 @@ export class ProgressPage {
     };
   });
   protected summary = computed(() => {
-    const icons = this.metricIcons,
-      volume = this.volumes(),
+    const volume = this.volumes(),
       best = this.best(),
-      loads = this.rows().flatMap((s) => (s.row.grams === null ? [] : [s.row.grams / 1000])),
+      loads = this.rows().flatMap((s) => (!s.row.convention || s.row.grams === null ? [] : [s.row.grams / 1000])),
       max = this.rows()
         .map(estimatedMax)
         .filter((v) => v !== null);
     const v = {
-      title: 'Volumen externo',
+      title: this.rows().some(s=>measures(s).kg===null)?'Volumen externo conocido':'Volumen externo',
       value: volume.length === 1 ? number(volume[0][1]) : '—',
       unit: 'kg',
-      note: volume.length > 1 ? 'Detalle por equipo' : 'Carga acumulada',
-      icon: icons.volume,
+      note: volume.length > 1 ? 'Detalle por equipo' : volume.length ? 'Carga acumulada' : 'Sin volumen calculable',
     };
     return this.id()
       ? [
@@ -378,10 +412,9 @@ export class ProgressPage {
             value: loads.length ? number(Math.max(...loads)) : '—',
             unit: 'kg',
             note: 'Variante seleccionada',
-            icon: icons.sessions,
           },
           {
-            title: 'Mejor serie',
+            title: this.focal()[0]?.row.convention?'Mejor serie':'Trabajo registrado',
             value: best ? number(best.value) : '—',
             unit: best?.unit ?? '',
             note: best
@@ -389,7 +422,6 @@ export class ProgressPage {
                 number(best.s.row.amount ?? 0) +
                 (best.s.entry.min_seconds ? ' s' : ' reps')
               : 'Sin registros',
-            icon: icons.sets,
           },
           v,
           {
@@ -397,7 +429,6 @@ export class ProgressPage {
             value: max.length ? number(Math.max(...max)) : '—',
             unit: 'kg',
             note: max.length ? 'Estimación' : 'Sin estimación',
-            icon: icons.volume,
           },
         ]
       : [
@@ -408,22 +439,19 @@ export class ProgressPage {
             note: this.days()
               ? (this.delta() >= 0 ? '+' : '') + this.delta() + ' frente al anterior'
               : 'Todo el historial',
-            icon: icons.sessions,
           },
           {
             title: 'Series efectivas',
             value: number(this.rows().length),
             unit: '',
             note: 'Series confirmadas',
-            icon: icons.sets,
           },
           v,
           {
             title: 'Tiempo entrenado',
-            value: number(Math.round(this.minutes())),
+            value: this.durationCount()?number(Math.round(this.minutes())):'—',
             unit: 'min',
-            note: 'Tiempo total',
-            icon: icons.duration,
+            note: this.durationCount()===this.sessions().length?'Tiempo total':'Solo tiempos registrados',
           },
         ];
   });

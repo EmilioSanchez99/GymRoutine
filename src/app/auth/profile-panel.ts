@@ -30,15 +30,15 @@ import { Auth } from './auth';
         ><b>{{ name || 'Mi perfil' }}</b
         ><small>Cuenta privada</small></span
       ><button (click)="toggleEditor()" [attr.aria-expanded]="edit()" aria-label="Editar perfil">
-        <ion-icon name="pencil-outline" />
+        <ion-icon aria-hidden="true" name="pencil-outline" />
       </button>
     </div>
-    <section><h2>Módulos de entrenamiento</h2><div class="settings"><label><ion-icon name="trending-up-outline"/>Escalada y recuperación<input type="checkbox" role="switch" [checked]="routines.moduleEnabled()" [disabled]="!routines.view() || switching()" (change)="toggleTraining($event)"></label></div>
+    <section><h2>Módulos de entrenamiento</h2><div class="settings"><label><ion-icon aria-hidden="true" name="trending-up-outline"/>Recuperación y mediciones<input type="checkbox" role="switch" [checked]="routines.moduleEnabled()" [disabled]="!routines.view() || switching()" (change)="toggleTraining($event)"></label></div>
     @if(moduleError()){<p role="alert">{{moduleError()}}</p>}</section>
     @if(routines.moduleEnabled()){<app-training-links place="perfil"/>}
     <details class="panel sync">
       <summary>
-        <span class="number"><ion-icon name="cloud-done-outline" /></span
+        <span class="number"><ion-icon aria-hidden="true" name="cloud-done-outline" /></span
         ><span
           ><b role="status">{{ routines.syncState() }} · {{ routines.view()?.pending ?? 0 }} pendientes</b>
           @if (routines.view()?.confirmedAt; as stamp) {

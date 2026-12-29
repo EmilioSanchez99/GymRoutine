@@ -60,14 +60,14 @@ test('dos invitaciones privadas, enlace caducado y rechazo de reutilización', a
       await page.getByLabel('Correo electrónico').fill(account.email);
       await page.getByLabel('Contraseña', { exact: true }).fill(password);
       await page.getByRole('button', { name: 'Entrar' }).click();
-      await page.getByRole('link', { name: 'Ver entrenamientos' }).click();
-      await expect(page.getByText('Elige una rutina',{exact:false})).toBeVisible();
+      await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
+      await expect(page.getByText('Elige o crea una',{exact:false})).toBeVisible();
       await page.getByRole('link',{name:/Mis rutinas/}).click();
       await page.getByRole('button',{name:'Acciones de Gimnasio + escalada'}).click();
       await page.getByRole('button',{name:'Activar rutina',exact:true}).click();
-      await expect(page.getByRole('button',{name:'Desactivar rutina',exact:true})).toBeVisible();
+      await page.getByRole('button',{name:'Acciones de Gimnasio + escalada'}).click();await expect(page.getByRole('button',{name:'Desactivar rutina',exact:true})).toBeVisible();
       await page.getByRole('button',{name:'Cerrar acciones'}).click();
-      await page.getByRole('link',{name:'‹ Entrenamientos'}).click();
+      await page.getByRole('link',{name:'← Plan'}).click();
       await expect(page.locator('.routine-tile')).toHaveCount(3);
       const client = localClient(stack.API_URL, stack.PUBLISHABLE_KEY || stack.ANON_KEY);
       const login = await client.auth.signInWithPassword({ email: account.email, password });
@@ -77,7 +77,7 @@ test('dos invitaciones privadas, enlace caducado y rechazo de reutilización', a
       expect(profiles.data).toEqual([{ user_id: account.id }]);
       await page.getByRole('link', { name: 'Perfil', exact: true }).click();
       await page.getByRole('button', { name: 'Cerrar sesión' }).click();
-      await expect(page).toHaveURL(/\/acceso$/);
+      await expect(page).toHaveURL(/\/acceso$/);await page.getByLabel('Correo electrónico').waitFor();await page.waitForLoadState('domcontentloaded');
     }
 
     const expired = await invite();

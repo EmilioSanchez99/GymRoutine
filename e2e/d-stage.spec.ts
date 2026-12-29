@@ -1,0 +1,74 @@
+import {test, expect} from '@playwright/test';
+import {readFileSync,mkdirSync} from 'node:fs';
+test('D · Biblioteca, créditos, PWA preparada y comprobación responsive',async({page,browserName,context})=>{
+ test.setTimeout(180000);
+ const account=JSON.parse(readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!,'utf8'))[15];
+ const dir='.local/gallery';mkdirSync(dir,{recursive:true});
+ await page.goto('/acceso');
+ await page.getByLabel('Correo electrónico').fill(account.email);
+ await page.getByLabel('Contraseña',{exact:true}).fill(account.password);
+ await page.getByRole('button',{name:'Entrar',exact:true}).click();
+ await page.getByRole('link',{name:'Plan',exact:true}).click();
+ const first=(s:string)=>page.locator(s).first();
+ const screen=async(id:string)=>{
+  for(const colorScheme of ['light','dark'] as const){
+   await page.emulateMedia({colorScheme,reducedMotion:'reduce'});
+   for(const width of [320,360,390,430,768,1024,402]){
+    await page.setViewportSize({width,height:width===1024?600:874});
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const over=await page.evaluate(()=>[...document.querySelectorAll('main,dialog[open]')].filter(e=>e.scrollWidth-e.clientWidth>1).map(e=>e.tagName));
+    expect.soft(over,id+width).toEqual([]);
+   }
+   await page.screenshot({path:dir+'/D-'+browserName+'-'+id+'-'+colorScheme+'.png'});
+   await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+   const issues=await page.evaluate(async()=> (await (window as any).axe.run()).violations.map((v:any)=>[v.id,v.impact,v.nodes[0].target]));
+   console.log(id,colorScheme,JSON.stringify(issues));expect.soft(issues.filter((v:string[])=>['serious','critical'].includes(v[1]))).toEqual([]);
+  }
+ };
+ await first('.routine-tile a').waitFor();
+ await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBe(true);
+ await screen('plan');
+ await page.getByRole('link',{name:/Mis rutinas/}).click();
+ await first('.routine-name').waitFor();
+ await screen('routines');
+ await first('[aria-label^="Acciones de"]').click();await screen('routineMenu');
+ await page.getByRole('button',{name:'Compartir rutina'}).click();await first('app-quick-share input[readonly]').waitFor();await screen('shareLink');
+ await page.goto('/entrenamientos?vista=rutinas');
+ await first('.routine-name').waitFor();await first('.routine-actions button:last-child').click();await first('.item-line .grow').waitFor();
+ await screen('editRoutine');await first('.item-line .grow').click();await screen('target');await page.keyboard.press('Escape');
+ await first('.week-button').click();await screen('weeklyEdit');await first('.week-done').click();
+ await page.getByText(/Añadir ejercicio/).first().click();await screen('pickExercise');await page.keyboard.press('Escape');
+ await page.getByLabel('Nombre de la rutina').fill('Revisión de la sesión');await first('app-program-manager header button').click();await first('.exit-sheet[open]').waitFor();await screen('routineDirty');
+ await page.goto('/entrenamientos?vista=rutinas&nuevo=1');await page.getByLabel('Nombre del ejercicio').waitFor();await screen('newExercise');
+ await page.goto('/entrenamientos');
+ await page.getByRole('link',{name:/Explorar ejercicios/}).click();
+ await expect(page.locator('.exercise-link')).toHaveCount(131);
+ await screen('library');
+ const search=page.getByRole('searchbox');
+ await search.fill('dumbbell bench press');
+ await expect(first('.exercise-link')).toContainText('Press de banca plano');
+ await search.fill('');await page.getByLabel('Grupo muscular',{exact:true}).selectOption({label:'Pecho'});
+ await expect.poll(()=>page.locator('.exercise-link').count()).toBeLessThan(131);
+ await page.getByLabel('Grupo muscular',{exact:true}).selectOption({index:0});
+ await page.getByLabel('Equipo',{exact:true}).selectOption({label:'Mancuerna'});
+ await expect(first('.exercise-link')).toBeVisible();
+ await page.getByLabel('Equipo',{exact:true}).selectOption({index:0});
+ await first('.library-row a').click();await page.getByLabel('Rutina de destino').waitFor();await screen('quickAdd');
+ await page.goto('/perfil');await page.getByText('Acerca de GymRoutine',{exact:true}).first().click();
+ await expect(page.locator('a[href="/exercise-media/creditos.html"]')).toBeVisible();
+ await expect(page.locator('a[href="https://repdb.co"]')).toBeVisible();
+ const [credits]=await Promise.all([page.waitForEvent('popup'),page.locator('a[href="/exercise-media/creditos.html"]').click()]);
+ await credits.waitForLoadState();expect(await credits.locator('body').innerText()).toContain('RepDB');await credits.close();
+ await expect.poll(()=>page.evaluate(async()=>!!await caches.match('/exercise-media/creditos.html'))).toBe(true);
+ await page.goto('/entrenamientos?vista=biblioteca');
+ await first('.exercise-link').click();await first('.plate img').evaluate((i:HTMLImageElement)=>i.decode());
+ const url=await first('.plate img').getAttribute('src');
+ await expect.poll(()=>page.evaluate(async u=>!!await caches.match(new URL(u!,location.origin).href),url)).toBe(true);
+ await context.setOffline(true);
+ await page.reload();await first('.exercise-link').click();await first('.plate img').evaluate((i:HTMLImageElement)=>i.decode());
+ await first('.plate').click();await first('.viewer[open] img').evaluate((i:HTMLImageElement)=>i.decode());
+ await page.keyboard.press('Escape');await expect(first('.plate')).toBeFocused();
+ await page.keyboard.press('Escape');await expect(first('.exercise-link')).toBeFocused();
+ const count=await page.evaluate(async()=>{const r=await fetch('/exercise-media/creditos.html');return (await r.text()).match(/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/g)?.length});
+ expect(count).toBeGreaterThanOrEqual(131);console.log('PWA sin red + créditos',count);
+});

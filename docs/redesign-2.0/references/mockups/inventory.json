@@ -1,0 +1,536 @@
+[
+  {
+    "key": "home",
+    "title": "Hoy",
+    "kind": "screen",
+    "view": "home"
+  },
+  {
+    "key": "session",
+    "title": "Entrenamiento activo",
+    "kind": "screen",
+    "view": "session"
+  },
+  {
+    "key": "set",
+    "title": "Registro de serie",
+    "kind": "screen",
+    "view": "set"
+  },
+  {
+    "key": "plan",
+    "title": "Plan",
+    "kind": "screen",
+    "view": "plan"
+  },
+  {
+    "key": "day",
+    "title": "Detalle del día",
+    "kind": "screen",
+    "view": "day"
+  },
+  {
+    "key": "routines",
+    "title": "Mis rutinas",
+    "kind": "screen",
+    "view": "routines"
+  },
+  {
+    "key": "editRoutine",
+    "title": "Editor de rutina",
+    "kind": "screen",
+    "view": "editRoutine"
+  },
+  {
+    "key": "library",
+    "title": "Biblioteca",
+    "kind": "screen",
+    "view": "library"
+  },
+  {
+    "key": "exercise",
+    "title": "Ficha de ejercicio",
+    "kind": "screen",
+    "view": "exercise"
+  },
+  {
+    "key": "sharing",
+    "title": "Compartir rutina",
+    "kind": "screen",
+    "view": "sharing"
+  },
+  {
+    "key": "import",
+    "title": "Importar rutina",
+    "kind": "screen",
+    "view": "import"
+  },
+  {
+    "key": "diary",
+    "title": "Diario y calendario",
+    "kind": "screen",
+    "view": "diary"
+  },
+  {
+    "key": "history",
+    "title": "Historial: detalle",
+    "kind": "screen",
+    "view": "history"
+  },
+  {
+    "key": "summary",
+    "title": "Resumen de sesión",
+    "kind": "screen",
+    "view": "summary"
+  },
+  {
+    "key": "progress",
+    "title": "Evolución",
+    "kind": "screen",
+    "view": "progress"
+  },
+  {
+    "key": "climbing",
+    "title": "Escalada",
+    "kind": "screen",
+    "view": "climbing"
+  },
+  {
+    "key": "recovery",
+    "title": "Recuperación",
+    "kind": "screen",
+    "view": "recovery"
+  },
+  {
+    "key": "body",
+    "title": "Mediciones",
+    "kind": "screen",
+    "view": "body"
+  },
+  {
+    "key": "profile",
+    "title": "Perfil",
+    "kind": "screen",
+    "view": "profile"
+  },
+  {
+    "key": "settings",
+    "title": "Ajustes",
+    "kind": "screen",
+    "view": "settings"
+  },
+  {
+    "key": "access",
+    "title": "Acceso",
+    "kind": "screen",
+    "view": "access"
+  },
+  {
+    "key": "recoveryAccess",
+    "title": "Recuperar acceso",
+    "kind": "screen",
+    "view": "recoveryAccess"
+  },
+  {
+    "key": "invite",
+    "title": "Activación",
+    "kind": "screen",
+    "view": "invite"
+  },
+  {
+    "key": "sessionMenu",
+    "title": "Menú de sesión",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "finishMenu",
+    "title": "Finalización",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "cancel",
+    "title": "Cancelar sesión",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "allExercises",
+    "title": "Recorrido de ejercicios",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "tableSets",
+    "title": "Tabla de series",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "tech",
+    "title": "Técnicas avanzadas",
+    "kind": "modal",
+    "view": "set"
+  },
+  {
+    "key": "restSettings",
+    "title": "Ajuste de descanso",
+    "kind": "modal",
+    "view": "session"
+  },
+  {
+    "key": "routineMenu",
+    "title": "Acciones de rutina",
+    "kind": "modal",
+    "view": "routines"
+  },
+  {
+    "key": "pickExercise",
+    "title": "Seleccionar ejercicio",
+    "kind": "modal",
+    "view": "editRoutine"
+  },
+  {
+    "key": "target",
+    "title": "Objetivos de ejercicio",
+    "kind": "modal",
+    "view": "editRoutine"
+  },
+  {
+    "key": "quickAdd",
+    "title": "Añadir a rutina",
+    "kind": "modal",
+    "view": "exercise"
+  },
+  {
+    "key": "importPreview",
+    "title": "Previsualizar copia",
+    "kind": "modal",
+    "view": "import"
+  },
+  {
+    "key": "historyMenu",
+    "title": "Opciones de historial",
+    "kind": "modal",
+    "view": "diary"
+  },
+  {
+    "key": "delete",
+    "title": "Confirmar eliminación",
+    "kind": "modal",
+    "view": "diary"
+  },
+  {
+    "key": "climb",
+    "title": "Registrar escalada",
+    "kind": "modal",
+    "view": "climbing"
+  },
+  {
+    "key": "recoveryForm",
+    "title": "Registrar sensaciones",
+    "kind": "modal",
+    "view": "recovery"
+  },
+  {
+    "key": "measure",
+    "title": "Registrar medición",
+    "kind": "modal",
+    "view": "body"
+  },
+  {
+    "key": "profileForm",
+    "title": "Editar perfil",
+    "kind": "modal",
+    "view": "profile"
+  },
+  {
+    "key": "sync",
+    "title": "Sincronización",
+    "kind": "modal",
+    "view": "profile"
+  },
+  {
+    "key": "update",
+    "title": "Actualizaciones",
+    "kind": "modal",
+    "view": "profile"
+  },
+  {
+    "key": "recoveryCode",
+    "title": "Código de recuperación",
+    "kind": "modal",
+    "view": "recoveryAccess"
+  },
+  {
+    "key": "offline",
+    "title": "Sin conexión · cambios pendientes",
+    "kind": "state",
+    "view": "session"
+  },
+  {
+    "key": "resume",
+    "title": "Continuar sesión desde Hoy",
+    "kind": "state",
+    "view": "home"
+  },
+  {
+    "key": "restPaused",
+    "title": "Descanso pausado",
+    "kind": "state",
+    "view": "session"
+  },
+  {
+    "key": "restEnded",
+    "title": "Descanso finalizado",
+    "kind": "state",
+    "view": "session"
+  },
+  {
+    "key": "completed",
+    "title": "Ejercicio completado",
+    "kind": "state",
+    "view": "session"
+  },
+  {
+    "key": "drops",
+    "title": "Serie con descargas",
+    "kind": "state",
+    "view": "set"
+  },
+  {
+    "key": "emptyProgress",
+    "title": "Progreso sin datos",
+    "kind": "state",
+    "view": "progress"
+  },
+  {
+    "key": "emptyDiary",
+    "title": "Diario sin actividad",
+    "kind": "state",
+    "view": "diary"
+  },
+  {
+    "key": "emptyLibrary",
+    "title": "Búsqueda sin resultados",
+    "kind": "state",
+    "view": "library"
+  },
+  {
+    "key": "emptyPlan",
+    "title": "Sin rutina",
+    "kind": "state",
+    "view": "plan"
+  },
+  {
+    "key": "moduleOff",
+    "title": "Módulo escalada desactivado",
+    "kind": "state",
+    "view": "profile"
+  },
+  {
+    "key": "incomplete",
+    "title": "Sesión incompleta",
+    "kind": "state",
+    "view": "history"
+  },
+  {
+    "key": "records",
+    "title": "Récords personales",
+    "kind": "state",
+    "view": "progress"
+  },
+  {
+    "key": "exerciseProgress",
+    "title": "Evolución por ejercicio",
+    "kind": "state",
+    "view": "progress"
+  },
+  {
+    "key": "emptyMeasurements",
+    "title": "Mediciones sin datos",
+    "kind": "state",
+    "view": "body"
+  },
+  {
+    "key": "storageUnavailable",
+    "title": "Almacenamiento no disponible",
+    "kind": "state",
+    "view": "home"
+  },
+  {
+    "key": "loading",
+    "title": "Carga inicial",
+    "kind": "new",
+    "view": "home"
+  },
+  {
+    "key": "saveError",
+    "title": "Error de guardado local",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "validation",
+    "title": "Validación de campo",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "syncConflict",
+    "title": "Conflicto de sincronización",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "twoSessions",
+    "title": "Dos sesiones activas",
+    "kind": "new",
+    "view": "session"
+  },
+  {
+    "key": "expired",
+    "title": "Sesión de cuenta caducada",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "updateDeferred",
+    "title": "Actualización aplazada",
+    "kind": "new",
+    "view": "session"
+  },
+  {
+    "key": "updateReady",
+    "title": "Actualización disponible",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "updateFailure",
+    "title": "Actualización fallida",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "shareLink",
+    "title": "Compartir por enlace real",
+    "kind": "new",
+    "view": "plan"
+  },
+  {
+    "key": "importInvalid",
+    "title": "Enlace inválido o revocado",
+    "kind": "new",
+    "view": "plan"
+  },
+  {
+    "key": "noPrevious",
+    "title": "Sin serie anterior comparable",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "notifications",
+    "title": "Permisos de notificación",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "syncError",
+    "title": "Error de sincronización",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "newExercise",
+    "title": "Ejercicio personal",
+    "kind": "new",
+    "view": "plan"
+  },
+  {
+    "key": "unit",
+    "title": "Unidad y modalidad",
+    "kind": "new",
+    "view": "profile"
+  },
+  {
+    "key": "authError",
+    "title": "Acceso inválido",
+    "kind": "new",
+    "view": "access"
+  },
+  {
+    "key": "weeklyEdit",
+    "title": "Editar distribución semanal",
+    "kind": "new",
+    "view": "plan"
+  },
+  {
+    "key": "historyDeletePending",
+    "title": "Eliminación pendiente de sincronizar",
+    "kind": "new",
+    "view": "diary"
+  },
+  {
+    "key": "superset",
+    "title": "Superserie · alternar ejercicios",
+    "kind": "new",
+    "view": "session"
+  },
+  {
+    "key": "restPause",
+    "title": "Rest-Pause · tramos",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "dropEditor",
+    "title": "Drop-Set · editor de descargas",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "keyboard",
+    "title": "Registro · teclado abierto (simulado)",
+    "kind": "new",
+    "view": "set"
+  },
+  {
+    "key": "permissionDenied",
+    "title": "Notificación denegada",
+    "kind": "new",
+    "view": "session"
+  },
+  {
+    "key": "historyEmptyDay",
+    "title": "Día sin actividad",
+    "kind": "new",
+    "view": "diary"
+  },
+  {
+    "key": "photoUnavailable",
+    "title": "Fotografía no disponible offline",
+    "kind": "new",
+    "view": "exercise"
+  },
+  {
+    "key": "routineDirty",
+    "title": "Edición sin guardar",
+    "kind": "new",
+    "view": "editRoutine"
+  },
+  {
+    "key": "authOffline",
+    "title": "Acceso sin conexión",
+    "kind": "new",
+    "view": "access"
+  },
+  {
+    "key": "finishEmpty",
+    "title": "Finalización sin series",
+    "kind": "new",
+    "view": "session"
+  }
+]

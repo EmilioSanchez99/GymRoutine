@@ -1,0 +1,8 @@
+# GymRoutine QA · iPhone 16 Pro
+La prueba personal corresponde a V2.2. La compilación de verificación del marcado (main-3K64E3MP.js) no se ha activado en el servidor privado. Estas instrucciones son para una actualización futura autorizada. El identificador del paquete QA preparado se deberá contrastar con su propio ngsw.json.
+
+1. Usar la red privada autorizada y únicamente la instalación GymRoutine QA del origen https://192.168.1.131:8443, identidad /qa-f04, ámbito /. El PC, proxy y backend local deben estar disponibles. No hay acceso público previsto.
+2. Verificar previamente la vigencia de la credencial local y de TLS. La evidencia de V2.2 indica vencimiento del certificado el 23/12/2026 a las 00:29:26 hora local del PC. Detenerse ante advertencias de confianza o certificado caducado. No modificar confianza ni firewall.
+3. Con cuenta sintética, comprobar que no haya operaciones pendientes y terminar normalmente la sesión si corresponde. En Perfil buscar actualización y pulsar «Actualizar ahora» al ofrecerse. Cerrar y abrir de nuevo con red si hace falta. Conservar almacenamiento y PWA.
+4. Comprobar la identidad del build servido. En claro y oscuro registrar dos series seguidas, revisar una completada, comprobar histórico, cero, variante sin equipo, lado y teclado. Pausar descanso, recargar sin conexión, verificar con VoiceOver el tiempo, estado y acción. Comprobar nivel de ejercicios en resumen.
+5. Probar bloqueo, retorno y permiso de avisos si procede. Reconectar y verificar cola a cero y ausencia de duplicados. Si falla, conservar los datos, anotar hora y versión y detener la actualización. No desinstalar ni borrar cachés, IndexedDB o históricos.

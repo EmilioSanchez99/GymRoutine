@@ -1,0 +1,8 @@
+{
+  "index": "/index.html",
+  "assetGroups": [{
+    "name": "atelier-qa",
+    "installMode": "prefetch",
+    "resources": {"files": ["/index.html", "/*.js", "/*.css", "/media/*.woff2", "!/ngsw-worker.js"]}
+  }]
+}

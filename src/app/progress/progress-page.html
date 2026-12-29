@@ -1,132 +1,73 @@
-@if (routineError() || store.error()) {
-  <p role="alert">No se pudo leer el historial del dispositivo.</p>
-}
-@if (data(); as d) {
-  <div class="periods">
-    @for (p of ranges; track p[0]) {
-      <button [attr.aria-pressed]="days() === p[0]" (click)="days.set(p[0])">{{ p[1] }}</button>
-    }
-  </div>
-  @if(enabled()){<div class="periods" aria-label="Actividad">@for(s of scopes;track s){<button [attr.aria-pressed]="(id()?'Gimnasio':scope())===s" (click)="setScope(s)">{{s}}</button>}</div>}
-  @if(enabled()&&!id()&&scope()!=='Gimnasio'){<app-training-progress [days]="days()" [scope]="scope()"/>}@else{
-  <button class="pick" (click)="picker.showModal()">
-    <ion-icon [icon]="metricIcons.sessions" />{{ id() ? name() : "Todos los ejercicios" }} <span>⌄</span>
-  </button>
-  <dialog #picker aria-label="Seleccionar ejercicio">
-    <header>
-      <h2>Ejercicio</h2>
-      <button (click)="picker.close()">Cerrar</button>
-    </header>
-    <button (click)="choose(''); picker.close()">Todos los ejercicios</button>
-    @for (e of d.catalog; track e.id) {
-      <button (click)="choose(e.id); picker.close()">{{ e.name }}</button>
-    }
-  </dialog>
-  @if (id()) {
-    <section class="panel exercise">
-      @if (photo()) {
-        <img [src]="photo()" alt="" />
-      }
-      <div>
-        <small>PROGRESO INDIVIDUAL</small>
-        <h2>{{ name() }}</h2>
-        <p>{{ groups(id()).join(" · ") }}</p>
-      </div>
-    </section>
-    @if (variants().length) {
-      <fieldset class="variants"><legend>Equipo y lado</legend>
-        @for (pair of variants(); track pair[0]) {
-          <label><input type="radio" name="equipment" [checked]="key()===pair[0]" (change)="selection.set(pair[0])">
-            {{ variantText(pair[1][0]) }}</label>
-        }
-      </fieldset>
-    }
+@if (routineError() || store.error()) { <gr-notice [critical]="true" message="No se pudo leer el historial del dispositivo."/> }
+@if (data()) {
+<small class="cap">{{periodLabel()}}</small><h1>Evolución.</h1>
+<div class="tabs" aria-label="Periodo">
+  @for(p of ranges.slice(0,4); track p[0]){<button [attr.aria-pressed]="days()===p[0]" (click)="days.set(p[0])">{{p[1]}}</button>}
+  <button [attr.aria-pressed]="days()>90" (click)="period.showModal()">{{days()>90? days()+' días':'Más'}} ⌄</button>
+</div>
+<dialog #period aria-label="Periodo"><button class="close" (click)="period.close()">Cerrar</button><h2>Periodo</h2>
+  @for(p of ranges;track p[0]){<button class="item" (click)="days.set(p[0]);period.close()">{{p[1]}} {{days()===p[0]?'✓':''}}</button>}
+</dialog>
+<div class="tabs" aria-label="Vistas">
+  @for(t of ['Resumen','Récords','Ejercicio'];track t){<button [attr.aria-pressed]="section()===t" (click)="switchTab(t)">{{t}}</button>}
+</div>
+@if(section()!=='Récords'){
+  @if(section()==='Resumen'||id()){
+    @let primary=summary()[0];
+    <div class="signature">
+      <div><small class="cap">{{id() && primary.value==='—'?'Trabajo · '+name():id()?'Mejor carga · '+name():'Sesiones'}}</small>
+      @if(id() && primary.value==='—'){
+        <strong>{{trends()[1].values.at(-1)??'—'}} <small>{{trends()[1].values.length?trends()[1].unit:''}}</small></strong><small>{{trends()[1].values.length?'Última sesión del periodo':'Sin registros'}}</small>
+      }@else{
+        <strong>{{primary.value}} <small>{{primary.unit}}</small></strong><small>{{primary.note}}</small>
+      }</div>
+      <aside><small>Periodo</small><b>{{id()?sessions().length:rows().length}}</b><small>{{id()?'sesiones':'series efectivas'}}</small></aside>
+    </div>
   }
-  <section class="cards">
-    @for (card of summary(); track card.title) {
-      <article>
-        <ion-icon [icon]="card.icon" /><span>{{ card.title }}</span
-        ><strong
-          >{{ card.value }} <small>{{ card.unit }}</small></strong
-        ><small>{{ card.note }}</small>
-      </article>
+  <button class="picker" (click)="search.set('');picker.showModal()"><small>Ejercicio</small><b>{{focusName() || (focusId()?'Ejercicio no disponible':'Seleccionar ejercicio')}}</b></button>
+  <dialog #picker aria-label="Seleccionar ejercicio">
+    <button class="close" (click)="picker.close()">Cerrar</button><h2>Ejercicio</h2>
+    <input autofocus type="search" aria-label="Buscar ejercicio" placeholder="Buscar ejercicio" [value]="search()" (input)="search.set($any($event.target).value)">
+    @if(section()==='Resumen'){<button class="item" (click)="pick('');picker.close()">Actividad general</button>}
+    @for(e of findExercises();track e[0]){<button class="item" (click)="pick(e[0]);picker.close()">{{e[1]}}</button>}@empty{<p>Sin coincidencias.</p>}
+  </dialog>
+  @if(focal().length){
+    <button class="variant" (click)="equipment.showModal()">{{variantText(focal()[0])}} ⌄</button>
+    <dialog #equipment aria-label="Equipo y lado"><button class="close" (click)="equipment.close()">Cerrar</button><h2>Equipo y lado</h2>
+    @for(pair of focusVariants();track pair[0]){<button class="item" [attr.aria-pressed]="focusKey()===pair[0]" (click)="selectVariant(pair[0]);equipment.close()">{{variantText(pair[1][0])}} · {{formatLabel(pair[1][0].session.localDate)}} · {{ $index+1 }}</button>}</dialog>
+  }
+  @if(section()==='Ejercicio'&&!id()){<p>Selecciona un ejercicio para consultar sus series y marcas.</p>}@else{
+    @if(!focusId()||id()){
+      <div class="tabs">@for(m of modes();track m;let i=$index){<button [attr.aria-pressed]="mode()===i" (click)="mode.set(i)">{{m}}</button>}</div>
     }
-  </section>
-  @if (!sessions().length) {
-    <p class="panel">Todavía no hay entrenamientos registrados para esta selección.</p>
-  } @else {
-    <section>
-      <h2>{{ id() ? "Evolución del ejercicio" : "Actividad y evolución" }}</h2>
-      <div class="panel activity">
-        <div class="periods">
-          @for (m of modes(); track m; let i = $index) {
-            <button [attr.aria-pressed]="mode() === i" (click)="mode.set(i)">{{ m }}</button>
-          }
-        </div>
-        <app-progress-chart
-          [title]="current().title"
-          [labels]="current().labels"
-          [unit]="current().unit"
-          [values]="current().values"
-          [type]="id() ? 'line' : 'bar'"
-        />
-      </div>
-    </section>
-    @if (id()) {
-      <section class="panel">
-        <h2>Próximo objetivo</h2>
-        <p>{{ advice() || "Aún no hay datos suficientes para recomendar una carga." }}</p>
-        @if (rows().at(-1); as latest) {
-          <small
-            >{{ latest.entry.min_sets }} series objetivo · Última carga:
-            {{ latest.row.grams === null ? "—" : number(latest.row.grams / 1000) + " kg" }}</small
-          >
-        }
-        <label
-          >Escalón disponible en este equipo (kg)<input
-            #inc
-            type="number"
-            min="0.001"
-            step="any"
-            (input)="step.set(inc.valueAsNumber)"
-        /></label>
-        <p>{{ performanceDelta() }}</p>
-      </section>
-      <dialog #workout aria-label="Entrenamiento completo">
-        <header>
-          <h2>Entrenamiento completo</h2>
-          <button (click)="workout.close()">Cerrar</button>
-        </header>
-        @if (full(); as record) {
-          <app-session-detail [detail]="record" />
-        } @else {
-          <p>{{ readError() ? "No se pudo leer la sesión." : "Leyendo sesión…" }}</p>
-        }
-      </dialog>
-      <details class="panel">
-        <summary>Historial cronológico de series</summary>
-        @for (g of history(); track g[0].session.id) {
-          <article>
-            <small>{{ formatLabel(g[0].session.localDate) }}</small>
-            <h3>{{ g[0].session.dayName }}</h3>
-            @for (s of g; track s.row.id) {
-              <p>
-                Serie {{ s.row.position }} ·
-                {{ s.row.grams === null ? "Sin carga" : number(s.row.grams / 1000) + " kg" }} ×
-                {{ s.row.amount }} {{ s.entry.min_seconds ? "s" : "reps" }}
-              </p>
-            }
-            <button (click)="openSession(g[0].session.id); workout.showModal()">
-              Ver entrenamiento completo
-            </button>
-          </article>
-        }
-      </details>
-    } @else {
-      <section>
-        <h2>Grupos musculares</h2>
-        <div class="panel">
-          <div class="maps">
+    @let chart=(!id()&&focusId())?focalChart():current();
+    <app-progress-chart [title]="chart.title" [unit]="chart.unit" [labels]="chart.labels" [values]="chart.values" [type]="focusId()&&(!id()||mode()!==2)?'line':'bar'" [zeroBaseline]="!focusId()||!!id()&&mode()===2"/>
+    @if(!sessions().length){<p>{{all().length?'Prueba otro periodo.':'Todavía no hay sesiones para esta selección.'}} <a routerLink="/calendario">Ver Diario</a></p>}
+    @if(mode()===2 && volumes().length>1){<p>Volúmenes separados por equipo en el detalle.</p>}
+    @if(id() && !chart.values.length && rows().length){
+      <small>{{mode()===3?'Estimación solo para series dinámicas compatibles de 1 a 10 repeticiones, sin AMRAP ni Rest-Pause.':'Sin carga comparable. Consulta el trabajo registrado.'}}</small>
+    }
+    @if(id()){
+      <h2>Historial de series</h2>
+      @if(performanceDelta()){<p>{{performanceDelta()}}</p>}
+      @for(g of history();track g[0].session.id){
+        <button class="item" (click)="openSession(g[0].session.id);workout.showModal()">
+          <small>{{formatLabel(g[0].session.localDate)}} · {{g[0].session.dayName}} ↗</small>
+          @for(s of g;track s.row.id){<span>{{s.row.position}} · {{s.row.grams===null?'Sin carga':number(s.row.grams/1000)+' kg'}} × {{s.row.amount}} {{s.entry.min_seconds!==null?'s':'reps'}} {{s.row.side}} {{s.row.drops.length?' · Descargas':''}}{{s.row.pauses?.length?' · Rest-Pause':''}}{{s.row.amrap?' · AMRAP':''}}{{s.row.partner?' · Superserie':''}}</span>}
+        </button>
+      }
+      <details><summary>Próximo objetivo</summary>
+      @if(photo()){<img [src]="photo()" alt="" width="90">}
+      <p>{{groups(id()).join(' · ')}}</p><small>Según todo el historial y el plan actual</small>
+      <p>{{advice()||'Sin datos suficientes para recomendar una carga.'}}</p>
+      <label>Incremento disponible (kg)<input #inc type="number" step="any" min="0" [value]="step()||''" (input)="step.set(inc.valueAsNumber)"></label></details>
+    }@else{
+      <h2>Distribución de series</h2>
+      <small>Series por grupo principal</small>
+      @for(m of primaryMuscles();track m.name){
+        <div class="bar"><span>{{m.name}}<small>{{m.sessions.size}} {{m.sessions.size===1?'sesión':'sesiones'}}</small></span><span class="track"><i [style.width.%]="100*m.main/(rows().length||1)"></i></span><b>{{m.main}}</b></div>
+      }@empty{<small>Sin series en este periodo.</small>}
+      <details><summary>Mapa y participación secundaria</summary><div class="maps">
             @for (back of [false, true]; track back) {
               <figure>
                 <svg viewBox="0 0 84 142" aria-hidden="true">
@@ -153,82 +94,30 @@
             }
           </div>
           <div class="map-key"><span>Principal</span><span>Secundaria</span></div><small>Participación según el catálogo de ejercicios</small>
-          @for (m of activeMuscles(); track m.name) {
-            <div class="muscle">
-              <b>{{ m.name }}</b
-              ><small>{{ m.main }} principales · {{ m.secondary }} secundarias</small
-              ><meter min="0" [max]="rows().length || 1" [value]="m.main + m.secondary"></meter>
-            </div>
-          }
-          <details>
-            <summary>Ver detalle muscular</summary>
-            @for (m of muscles(); track m.name) {
-              <div class="line">
-                <b>{{ m.name }}</b
-                ><small
-                  >{{ m.main }} principales · {{ m.secondary }} secundarias ·
-                  {{ m.sessions.size }} sesiones</small
-                >
-              </div>
-            }
-          </details>
-        </div>
-      </section>
+
+        @for(m of muscles();track m.name){<p>{{m.name}}<small>{{m.main}} principales · {{m.secondary}} secundarias · {{m.sessions.size}} sesiones</small></p>}
+      </details>
+      <button class="item" (click)="switchTab('Récords')">Récords personales ↗<small>{{hits().length}} marcas en el periodo</small></button>
     }
-    <section>
-      <h2>Récords personales</h2>
-      @for (r of hits().slice(0, 2); track $index) {
-        <article class="record">
-          <ion-icon [icon]="trophy" />
-          <div>
-            <small>{{ r.label }}</small
-            ><strong
-              >{{ number(r.value) }} <small>{{ r.unit }}</small></strong
-            >
-            <p>{{ r.sample.entry.exercise.name }}</p>
-            <small
-              >{{ formatLabel(r.sample.session.localDate) }}
-              @if (r.previous !== null) {
-                · +{{ number(r.value - r.previous) }} {{ r.unit }}
-              }
-            </small>
-          </div>
-        </article>
-      } @empty {
-        <p class="panel">Sin récords en el periodo.</p>
-      }
-      @if (hits().length) {
-        <details class="panel">
-          <summary>Ver todos los récords</summary>
-          @for (r of hits(); track $index) {
-            <div class="line">
-              <b>{{ r.label }} · {{ number(r.value) }} {{ r.unit }}</b
-              ><span>{{ r.sample.entry.exercise.name }}</span
-              ><small
-                >{{ variantText(r.sample) }} · {{ formatLabel(r.sample.session.localDate) }}
-                @if (r.previous !== null) {
-                  · Anterior {{ number(r.previous) }} {{ r.unit }}
-                }
-              </small>
-            </div>
-          }
-        </details>
-      }
-    </section>
+    <details><summary>Métricas y gráficas</summary>
+      @for(c of summary();track c.title){<p>{{c.title}} · <b>{{c.value}} {{c.unit}}</b><small>{{c.note}}</small></p>}
+      <p>{{reps()}} repeticiones dinámicas</p>
+      @if(sessions().length && durationCount()===sessions().length){<p>{{number(minutes()/sessions().length)}} min por sesión completa</p>}
+      @for(c of detailCharts();track c.title){<app-progress-chart [title]="c.title" [unit]="c.unit" [labels]="c.labels" [values]="c.values"/>}
+    </details>
   }
-  <details #stats (toggle)="detailsOpen.set(stats.open)" class="panel">
-    <summary>Estadísticas detalladas</summary>
-    @if (stats.open || detailsOpen()) {
-      <p>
-        {{ number(reps()) }} repeticiones ·
-        {{ sessions().length ? number(minutes() / sessions().length) : "—" }} min por sesión
-      </p>
-      @for (c of detailCharts(); track c.title) {
-        <app-progress-chart [title]="c.title" [unit]="c.unit" [labels]="c.labels" [values]="c.values" />
-      }
-    }
-  </details>
-  }
-} @else {
-  <p role="status">Leyendo el historial local…</p>
 }
+@if(section()==='Récords'||hits().length){
+  @if(section()!=='Récords'){<h2>Últimas marcas</h2>}
+  @for(r of hits().slice(0,section()==='Récords'?hits().length:2);track $index){
+    <div class="record"><button class="item" (click)="openRecord(r.sample)">{{r.sample.entry.exercise.name}} ↗
+      <small>{{r.label}} · {{number(r.value)}} {{r.unit}} · {{formatLabel(r.sample.session.localDate)}}</small>
+      <small>{{variantText(r.sample)}} · {{r.previous===null?'Primera marca':'+'+number(r.value-r.previous)+' '+r.unit}}</small></button>
+      <button (click)="openSession(r.sample.session.id);workout.showModal()">Sesión</button></div>
+  }@empty{<p>{{all().length?'Sin marcas en este periodo.':'Aún no hay registros.'}}</p>}
+}
+@if(enabled()){<a class="item" routerLink="/progreso" [queryParams]="{modulo:'cuerpo',ejercicio:id()||null,dias:days()}">Composición corporal ↗<small>Peso y mediciones</small></a>}
+<dialog #workout aria-label="Historial"><button class="close" (click)="workout.close()">Cerrar</button>
+  @if(full();as record){<app-session-detail (click)="$any($event.target).closest('a') && workout.close()" [detail]="record" [summary]="true"/>}@else{<p>{{readError()?'No se pudo leer la sesión.':'Leyendo sesión…'}}</p>}
+</dialog>
+}@else if(!store.error()){<p role="status">Preparando tu historial…</p>}

@@ -13,7 +13,7 @@ test('dos instalaciones conservan una edición de rutina incompatible hasta eleg
     await p.getByLabel('Correo electrónico').fill(account.email);
     await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await p.getByRole('link', { name: 'Ver entrenamientos' }).click();
+    await p.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
     await p.getByRole('link', { name: /Mis rutinas/ }).click();
   };
   const confirmed = async (p: Page) => {
@@ -25,9 +25,8 @@ test('dos instalaciones conservan una edición de rutina incompatible hasta eleg
   const rename = async (p: Page, name: string) => {
     const original = card(p, 'Gimnasio + escalada (copia)');
     await original.getByRole('button',{name:/Acciones de /}).click();
-    await original.getByRole('button', { name: 'Editar rutina' }).click();
+    await original.locator('[popover]').getByRole('button', { name: 'Editar rutina' }).click();
     await p.getByLabel('Nombre de la rutina').fill(name);
-    await p.getByRole('button', { name: '5. Resumen' }).click();
     await p.getByRole('button', { name: 'Guardar rutina', exact: true }).click();
     await expect(card(p, name)).toBeVisible();
   };

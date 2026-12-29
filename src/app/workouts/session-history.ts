@@ -83,7 +83,8 @@ export class SessionHistory {
       this.error.set('No se pudo eliminar. Comprueba la sesión y los conflictos pendientes e inténtalo de nuevo.');
       return;
     } finally { this.busy.set(''); dialog.close(); }
-    this.message.set('Entrenamiento eliminado correctamente');
+    this.message.set('Entrenamiento eliminado en este dispositivo.');
+    requestAnimationFrame(()=>document.getElementById('history-title')?.focus());
   }
   protected readonly store = inject(RoutineStore);
   protected readonly detail = signal<Awaited<ReturnType<AccountDatabase['detail']>> | undefined>(undefined);
@@ -133,14 +134,31 @@ export class SessionHistory {
     return h ? h+' h '+m+' min' : m ? m+' min' : seconds+' s';
   }
   protected partner(id:string) { return this.groups().find(g=>g.entry.id===id)?.entry.exercise.name; }
-  protected async open(id: string) {
+  protected readonly menuItem=signal<SessionSnapshot|undefined>(undefined);
+  protected readonly newest=signal(true);
+  protected readonly history=computed(()=>{
+    const rows=(this.store.view()?.history??[]).filter(s=>s.status==='completed'||s.status==='incomplete');
+    return rows.sort((a,b)=>(this.newest()?1:-1)*b.startedAt.localeCompare(a.startedAt));
+  });
+  readonly expanded=computed(()=>!!this.detail()&&this.history().some(s=>s.id===this.selected()));
+  protected readonly visible=computed(()=>this.expanded()?this.history().filter(s=>s.id===this.selected()):this.history());
+  protected back(){
+    const id=this.selected();
+    this.selected.set('');
+    this.detail.set(undefined);
+    requestAnimationFrame(()=>document.querySelector<HTMLElement>('[data-session="'+CSS.escape(id)+'"] .toggle')?.focus());
+  }
+  async open(id: string) {
     this.error.set('');
     this.detail.set(undefined);
     if (this.selected() === id) { this.selected.set(''); return; }
     this.selected.set(id);
     try {
       const details = await this.store.detail(id);
-      if (this.selected() === id) this.detail.set(details);
+      if (this.selected() === id && details && this.history().some(s=>s.id===id)) {
+        this.detail.set(details);
+        requestAnimationFrame(()=>document.getElementById('history-back')?.focus());
+      }
     } catch {
       if (this.selected() === id) this.error.set('No se pudo leer el detalle de esta sesión.');
     }

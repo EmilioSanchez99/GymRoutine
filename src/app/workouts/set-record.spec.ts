@@ -18,12 +18,58 @@ describe('registro de series', () => {
     })) };
     validateSet(row,machine,true);
     expect(totals(row,false)).toEqual({ amount:34,kg:1350 });
-    for (const grams of [60000, 90000, 0, parseWeight('-3')!]) {
+    for (const grams of [60000, 90000, 0, -3000]) {
       row.drops[0].grams = grams;
       row.drops[0].amount = 0;
-      validateSet(row,machine,true);
+      validateSet(row,machine,false);
+      expect(()=>validateSet(row,machine,true)).toThrow();
+      row.drops[0].amount = 9;
+      if (grams >= 0) validateSet(row,machine,true);
+      else {
+        expect(()=>validateSet(row,machine,true)).toThrow();
+        expect(totals(row,false).kg).toBe(918);
+      }
     }
-    validateSet({...row, grams:null, amount:null},machine,true);
+    validateSet({...row, grams:null, amount:null},machine,false);
+  });
+  it('distingue texto parcial, gramos exactos y ausencias',()=>{
+    for(const text of ['-3','12,','12.','1e2','9007199254740.992','1.2,0']) expect(()=>parseWeight(text)).toThrow();
+    expect(parseWeight('9007199254740.991')).toBe(Number.MAX_SAFE_INTEGER);
+    expect(parseWeight('12,500')).toBe(12500);
+    expect(parseWeight('  ')).toBeNull();
+  });
+  for (const min_seconds of [null,30]) for(const convention of ['machine','per_dumbbell','bar','bodyweight'] as const) {
+    it('valida serie y descargas de '+convention+' en '+(min_seconds?'segundos':'repeticiones'),()=>{
+      for(const weight_convention of [convention,'variant']) {
+        const entry={...machine,min_seconds,exercise:{weight_convention}};
+        const row={...base,convention,grams:0,amount:1};
+        validateSet(row,entry,true);
+        if(weight_convention==='variant'){
+          validateSet({...row,convention:''},entry,true);
+          expect(()=>validateSet({...row,convention:'',grams:null},entry,true)).toThrow();
+          expect(totals({...row,convention:''},!!min_seconds).kg).toBeNull();
+        }
+        for(const patch of [{grams:null},{grams:-1},{grams:0.1},{grams:Infinity},
+            ...[null,0,-1,1.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1].map(amount=>({amount}))]){
+          const drop={...row,...patch,setId:row.id};
+          for(const data of [{...row,...patch},{...row,drops:[drop]}]){
+            if(convention==='bodyweight' && 'grams' in patch && patch.grams===null)validateSet(data,entry,true);
+            else expect(()=>validateSet(data,entry,true)).toThrow();
+          }
+        }
+        for(const patch of [{rir:1.5},{rpe:1.1},{dumbbells:3},{pauses:[{seconds:15,amount:0}]}])
+          expect(()=>validateSet({...row,...patch},entry,true)).toThrow();
+        validateSet({...row,rir:0,rpe:9.5,pauses:[{seconds:15,amount:3}]},entry,true);
+        expect(()=>validateSet(row,{...entry,per_side:'lado'},true)).toThrow();
+        validateSet({...row,side:'derecho'},{...entry,per_side:'lado'},true);
+      }
+    });
+  }
+  it('no altera la lectura de marcas antiguas',()=>{
+    const old={...base,grams:null,amount:null,rpe:7.3};
+    validateSet(old,machine,false);
+    expect(totals(old,false).kg).toBeNull();
+    expect(old.completedAt).toBe(base.completedAt);
   });
   it('admite borradores, exige magnitud y lado al completar y separa segundos de volumen', () => {
     const row: SetDetail = { ...base,convention:'bodyweight',grams:null,amount:null };

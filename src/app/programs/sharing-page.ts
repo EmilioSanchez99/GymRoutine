@@ -1,3 +1,4 @@
+import { mixedWeek } from './program';
 import { Component, computed, inject, input, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -21,9 +22,21 @@ import { validLink } from './share-destination';
     .action {display:block;text-align:center} label {display:flex;align-items:center;gap:10px}
     details p,details li {margin-block:8px} li+li {border-top:1px solid var(--border);padding-top:8px}
     ul {padding-inline-start:20px} :focus-visible {outline:2px solid var(--ion-color-primary);outline-offset:2px}
+    :host h1,:host h2 {font:400 2.3rem/1.1 var(--at-font-editorial-family)}
+    :host h2{font-size:1.55rem}
+    :host .panel {background:transparent;border:0;border-radius:0;border-top:1px solid var(--at-line);padding:12px 0}
+    :host button,:host input{min-width:0;border-radius:var(--at-radius-control)}
+    :host button.revoke:not(.cta){color:var(--at-danger);border-color:currentColor;margin-top:8px}
+    summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:'＋';color:var(--at-accent)}
+    details[open]>summary::after{content:'−'}
+    :host input[readonly]{width:100%;background:none}
+    :host button:not(.cta){background:none;border:1px solid var(--at-line);color:inherit}
   `,
 })
 export class ShareContent implements OnInit {
+  protected readonly mixedWeek = mixedWeek;
   readonly id = input.required<string|null>();
   readonly token = input.required<string|null>();
   protected readonly store = inject(RoutineStore);
@@ -71,9 +84,9 @@ export class ShareContent implements OnInit {
   protected create() {
     const id=this.id();
     const version=this.store.view()?.libraryRecords.find(r=>r.id===id)?.version;
-    if (!id || !this.program()) return;
+    if (!id || !this.program() || this.conflict()) return;
     return this.run(async()=>{
-      await this.service.create(id,version ?? 0,this.week());
+      await this.service.create(id,version ?? 0,this.week() && !mixedWeek(this.program()!.week));
       this.links.set(await this.service.list(id));
       this.message.set('Enlace disponible.');
     },'No se pudo crear el enlace. Sincroniza los cambios desde Perfil y comprueba el tamaño de la rutina.');
@@ -92,7 +105,7 @@ export class ShareContent implements OnInit {
   protected url(token:string) { return location.origin+'/r#'+token; }
   protected async add(another:boolean) {
     await this.run(async()=>{
-      const id=await this.service.import(this.token()!,this.request,this.week(),another);
+      const id=await this.service.import(this.token()!,this.request,this.week() && !mixedWeek(this.preview()!.snapshot.week),another);
       this.saved.set(id);
       this.request=crypto.randomUUID();
       this.store.syncNow();

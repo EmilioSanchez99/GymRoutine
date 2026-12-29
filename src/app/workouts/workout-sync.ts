@@ -54,7 +54,11 @@ export async function receive(db: AccountDatabase, seq: number, op: Operation | 
           const {drops: _drops,...row} = set;
           void _drops;
           await db.sets.put(row);
-        } else await db.sets.delete(op.entityId);
+        } else {
+          const clock=(await db.meta.get('rest-clock'))?.timer;
+          if(clock?.session===sid && clock.setId===op.entityId) await db.meta.delete('rest-clock');
+          await db.sets.delete(op.entityId);
+        }
       }
       if(first && first.kind!=='start_session'){
         // El servidor ya aceptó otra operación contra esta misma base, por lo que esta cadena local aún no tiene recibo.

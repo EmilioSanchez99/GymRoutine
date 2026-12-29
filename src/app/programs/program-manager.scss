@@ -540,3 +540,90 @@ progress {
   background: var(--raised);
   text-decoration: none;
 }
+
+:host{--accent:var(--at-accent);overflow-wrap:anywhere}
+:host h1,:host h2{font:400 1.6rem/1.15 var(--at-font-editorial-family)}
+:host h1{font-size:2.25rem}
+.program-row{border-top:1px solid var(--at-line);padding:16px 0;min-width:0}
+.item-line{gap:4px;border-bottom:1px solid var(--at-line)}
+.item-line button,.edit-link{background:none;color:inherit;min-width:44px;min-height:48px;padding:0;border:0;text-align:left}
+.item-line button:not(.grow){text-align:center}
+.item-line small{display:block}
+:host summary{min-height:44px;align-content:center}
+:host .routine-menu{inset:auto 0 0;margin:auto;max-height:85dvh;border-radius:0;background:var(--at-background);color:var(--at-foreground);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+
+:host article.program-row,:host section.program-row{background:none;border-radius:0;box-shadow:none;padding-inline:0}
+:host .menu-items button,:host .item-line button,:host .edit-link,:host header>button{background:transparent;color:inherit;border:0;border-bottom:1px solid var(--at-line);border-radius:0;text-align:left;min-height:48px}
+:host .item-line button{border:0}
+:host .menu-items{gap:0}
+:host button.cta,:host input:not([type=checkbox]),:host select,:host textarea{border-radius:var(--at-radius-control);min-height:48px;min-width:0}
+:host input:not([type=checkbox]),:host select,:host textarea{background:transparent;border:1px solid var(--at-line);font-size:1rem}
+:host dialog{margin:auto auto 0;max-width:100%;width:min(100%,520px);border-radius:0;background:var(--at-background);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+:host dialog.full-form{height:100dvh;max-height:100dvh;padding-top:calc(16px + env(safe-area-inset-top))}
+:host .dialog-body>header{background:var(--at-background)}
+:host .grow{min-width:0;overflow-wrap:anywhere}
+:host .item-line button:not(.grow){min-width:44px;text-align:center}
+
+:host {gap:16px; --accent:var(--at-accent)}
+:host button, :host article.routine-block {border-radius:var(--at-radius-control)}
+:host button.cta,:host [data-action=primary]{background:var(--at-accent);color:var(--at-on-accent)}
+:host .return,.route-row,.routine-name{background:transparent;padding:0;border:0;text-align:left;overflow-wrap:anywhere}
+:host .return{justify-self:start;color:var(--at-accent)}
+.manage,.routine-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.manage{padding-bottom:10px;border-bottom:1px solid var(--at-line)}
+.manage .route-row{grid-column:1/-1}
+:host article.routine-block{display:grid;gap:8px;min-width:0;padding:10px 16px 16px;background:var(--at-surface);border:0;border-inline-start:4px solid transparent;box-shadow:none}
+:host article.current-plan{background:var(--at-selected);border-inline-start-color:var(--at-accent)}
+.routine-top,.route-row,.routine-name,.sheet-heading,.week-button,.week-option,.training-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0
+}
+.routine-name,.route-row{width:100%}
+.routine-name{font:inherit;line-height:1.16}
+.routine-block p{font-size:.875rem}
+.routine-block .iconbtn,.sheet-heading button,.day-title button,.training-row .iconbtn{
+  background:none;border:1px solid currentColor;width:46px;height:46px;padding:0;display:grid;place-items:center;flex:none;color:var(--at-accent)
+}
+.routine-top .iconbtn{border:none;margin-right:-8px}
+.state,.index{color:var(--at-accent);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.73rem}
+.index{font:400 1.4rem var(--at-font-editorial-family)}
+.routine-actions{margin-top:8px}
+.routine-actions button,.manage button:not(.cta,.route-row),.week-done{background:none;border:1px solid var(--at-accent);color:var(--at-accent)}
+.routine-actions button:only-child{grid-column:1/-1}
+.training-row{border-bottom:1px solid var(--at-line);padding-bottom:12px}
+.training-row small,.route-row small{display:block;margin-top:3px;font-weight:500}
+:host .day-title{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:end;gap:10px}
+:host .day-title label{display:grid;gap:6px;margin:0}
+:host .day-title input,:host .day-title button{width:100%;height:48px;margin:0}
+:host .day-title button{border:1px solid var(--at-line)}
+.week-select{border:1px solid var(--at-line);border-radius:var(--at-radius-control)}
+.week-select button{width:100%;padding:10px 14px;text-align:left;min-height:46px}
+.week-button,.week-option{background:transparent}
+.week-button small{display:block;font-weight:500;margin-bottom:3px}
+.week-button[aria-expanded=true] ion-icon{transform:rotate(180deg)}
+.week-option{border-top:1px solid var(--at-line)}
+.week-option[aria-pressed=true]{color:var(--at-foreground);background:var(--at-selected)}
+.week-select .week-done{color:var(--at-accent);text-align:center}
+:host .destructive,:host .menu-items .destructive{color:var(--at-danger)}
+:host summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'＋';color:var(--at-accent)}
+details[open]>summary::after{content:'−'}
+:host dialog.exit-sheet{padding:12px 20px max(24px,env(safe-area-inset-bottom));border:0;max-height:92dvh;background:var(--at-surface)}
+.exit-sheet::before{content:'';display:block;margin:0 auto 12px;width:40px;height:4px;background:var(--at-control-border)}
+.exit-sheet::backdrop{background:rgb(0 0 0 / 55%)}
+.exit-sheet p{margin:12px 0 18px;font-size:.95rem;line-height:1.5}
+.sheet-heading button{font-size:1.5rem;line-height:1}
+:host .exit-sheet [data-action]{display:block;width:100%;margin-top:10px;min-height:52px;font-weight:750}
+:host .exit-sheet [data-action=secondary]{border:1px solid var(--at-accent);color:var(--at-accent);background:transparent}
+:host .exit-sheet [data-action=danger]{background:transparent;color:var(--at-danger);margin-top:20px;border-top:1px solid var(--at-line)}
+@media(min-width:700px){:host dialog.exit-sheet{margin:auto;padding:28px}.exit-sheet::before{display:none}}
+
+:host .week-select [role=group]:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+.week-select .week-option{border:1px solid var(--at-line);padding:10px;overflow-wrap:anywhere}
+.week-option[aria-pressed=true]{border-color:var(--at-accent)}
+.week-option span{flex:none}
+:host .week-select .week-done{color:var(--at-on-accent);background:var(--at-accent)}
+:host .day-title input{box-sizing:border-box}
+:host .routine-name{letter-spacing:-.03em}
+:host .routine-block p,:host .routine-block small{color:var(--at-foreground)}
+:host .actions:has(.destructive){flex-wrap:wrap}

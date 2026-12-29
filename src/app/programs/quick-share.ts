@@ -13,11 +13,11 @@ import { RoutineSharing } from './routine-sharing';
     p {margin:0}
   `,
   template: `
-    @if (hasWeek()) {
+    @if (mixed()) { <p>Las rutinas mixtas se comparten sin semana.</p> } @else if (hasWeek()) {
       <label><input type="checkbox" [checked]="week()" [disabled]="busy()"
         (change)="generate(!week())">Incluir planificación semanal</label>
     }
-    @if (token(); as link) {
+    @if ((!week() || !mixed()) && token(); as link) {
       <input readonly aria-label="Enlace de la rutina" [value]="origin + '/r#' + link">
       <button class="cta" (click)="send(link, true)">Compartir enlace</button>
       <button (click)="send(link, false)">Copiar enlace</button>
@@ -33,6 +33,7 @@ import { RoutineSharing } from './routine-sharing';
 export class QuickShare implements OnInit {
   readonly id = input.required<string>();
   readonly version = input.required<number>();
+  readonly mixed = input.required<boolean>();
   readonly hasWeek = input.required<boolean>();
   readonly conflict = input.required<boolean>();
   private readonly sharing = inject(RoutineSharing);
@@ -46,6 +47,7 @@ export class QuickShare implements OnInit {
 
   protected async generate(week: boolean) {
     if (this.busy()) return;
+    week = week && !this.mixed();
     this.token.set('');
     this.week.set(week);
     if (this.conflict()) {

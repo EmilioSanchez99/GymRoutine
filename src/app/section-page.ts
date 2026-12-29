@@ -17,37 +17,15 @@ import { ProfilePanel } from './auth/profile-panel';
   template: `
     @if(params()?.get('modulo');as module){
       @if(store.view()){
-        @if(store.moduleEnabled() && pages.includes(module)){
-          @for(key of [module+'-'+params()?.get('registro')+'-'+params()?.get('fecha')];track key){<app-training-page [page]="module"/>}
+        @if(!pages.includes(module)){<p role="status">Este enlace ya no está disponible.</p><a routerLink="/calendario">Ir al Diario</a>}
+        @else if(store.moduleEnabled()){
+          @for(key of [module+'-'+params()?.get('editar')+'-'+params()?.get('registro')+'-'+params()?.get('fecha')];track key){<app-training-page [page]="module"/>}
         }@else{<p class="panel">Módulo no disponible. Puedes activarlo en Perfil.</p><a routerLink="/perfil">Ir a Perfil</a>}
       }@else{<p role="status">Preparando tus datos…</p>}
     }@else{
     @if(section().path!=='perfil'){<app-updates/>}
-    <header class="page-heading">
-      <small class="eyebrow">{{ section().path === 'inicio' ? date : eyebrows[section().path] }}</small>
-      <h1>
-        {{
-          section().path === 'inicio'
-            ? 'Tu entrenamiento'
-            : section().path === 'progreso'
-              ? 'Tu progreso'
-              : section().title
-        }}
-      </h1>
-      @if (section().path === 'inicio') {
-        <p>Cada repetición cuenta.</p>
-      }
-      @if (section().path === 'entrenamientos') {
-        <p>Tres sesiones para complementar la escalada.</p>
-      }
-      @if (section().path === 'progreso') {
-        <p>Cada entrenamiento cuenta.</p>
-      }
-    </header>
+    @if(section().path === 'perfil'){<header class="page-heading"><small class="eyebrow">Tu espacio</small><h1>{{section().title}}</h1></header>}
     @switch (section().path) {
-      @case ('inicio') {
-        <app-routine-panel mode="inicio" />
-      }
       @case ('entrenamientos') {
         <app-routine-panel mode="entrenamientos" />
       }
@@ -57,7 +35,7 @@ import { ProfilePanel } from './auth/profile-panel';
       @case ('progreso') {
         @defer {
           <app-progress />
-        }
+        } @placeholder {<h1>Evolución.</h1>}
       }
       @case ('perfil') {
         <app-profile-panel />
@@ -66,7 +44,9 @@ import { ProfilePanel } from './auth/profile-panel';
           <ng-template>
             <article>
               <h2 id="about-title">Acerca de GymRoutine</h2>
-              <p>Aplicación privada para el seguimiento de gimnasio y escalada.</p>
+              <p>Aplicación privada para el seguimiento de gimnasio.</p>
+              <p><a href="/exercise-media/creditos.html" target="_blank" rel="noopener">Créditos y licencias de las ilustraciones</a></p>
+              <p><a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>
               <ion-button (click)="aboutOpen.set(false)">Cerrar</ion-button>
             </article>
           </ng-template>
@@ -79,12 +59,7 @@ import { ProfilePanel } from './auth/profile-panel';
 export class SectionPage {
   protected readonly store=inject(RoutineStore);
   protected readonly params=toSignal(inject(ActivatedRoute).queryParamMap);
-  protected readonly pages=['escalada','registro','detalle','recuperacion','cuerpo','medicion'];
-  protected readonly date = new Date().toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  protected readonly pages=['recuperacion','cuerpo','medicion'];
   protected readonly eyebrows = {
     inicio: '',
     entrenamientos: 'Tu planificación',

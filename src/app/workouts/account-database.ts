@@ -119,7 +119,23 @@ export class AccountDatabase extends Dexie {
 
   async view() {
     return this.transaction('r', this.tables, async () => {
-      const lib=await readLibrary(this);
+      // Todas las lecturas pertenecen a la misma instantánea. Evita encadenar
+      // viajes a IndexedDB cuando no hay dependencia entre las consultas.
+      const [lib, activeSessions, recent, metadata, libraryConflicts, training,
+        erasures, libraryPending, outboxPending, trainingConflicts, blocked] = await Promise.all([
+        readLibrary(this),
+        this.sessions.where('status').equals('active').sortBy('startedAt'),
+        this.sessions.where('status').anyOf('completed','incomplete').toArray(),
+        this.meta.bulkGet(['selected-session','plan-conflict','training-unit','rest-clock','training-queue','plan-queue','sync']),
+        this.libraryConflicts.toArray(),
+        this.training.toArray(),
+        this.meta.where('key').startsWith('erase:').count(),
+        this.libraryQueue.count(),
+        this.outbox.count(),
+        this.meta.where('key').startsWith('training-conflict:').toArray(),
+        this.meta.where('key').startsWith('blocked-').primaryKeys(),
+      ]);
+      const [selection, plan, unit, clock, trainingQueue, planQueue, sync] = metadata;
       const program=lib.programs.find(p=>p.id===lib.selected);
       const days=withExercises(program,lib.catalog);
       const week=[...(program?.week??[])];
@@ -128,30 +144,51 @@ export class AccountDatabase extends Dexie {
         week.push(...climbing);
       }
       week.sort((a,b)=>a.weekday-b.weekday || a.position-b.position);
-      const activeSessions = await this.sessions.where('status').equals('active').sortBy('startedAt');
-      const selected = (await this.meta.get('selected-session'))?.selectedSession;
+      const selected = selection?.selectedSession;
       const active = activeSessions.find(s=>s.id===selected) ?? activeSessions[0];
       const exercises = active ? await this.snapshots.where('sessionId').equals(active.id).sortBy('position') : [];
       const sets = active ? await this.detailSets(active.id) : [];
-      const history = (await this.sessions.where('status').anyOf('completed','incomplete').toArray())
+      const history = recent
         .sort((a,b) => b.startedAt.localeCompare(a.startedAt));
+      // Inicio solo necesita saber si una sesión incompleta tiene una muestra
+      // confirmada. Misma relación sesión/snapshot de ProgressStore, sin abrir
+      // otra conexión ni materializar catálogo, descargas y series de toda la cuenta.
+      const incomplete = history.filter(s=>s.userId===this.owner && s.status==='incomplete').map(s=>s.id);
+      const recordedIncomplete = new Set<string>();
+      if(incomplete.length) {
+        const [parts,entries]=await Promise.all([
+          this.sets.where('sessionId').anyOf(incomplete).toArray(),
+          this.snapshots.where('sessionId').anyOf(incomplete).toArray(),
+        ]);
+        const parents=new Map(entries.map(e=>[e.id,e.sessionId]));
+        for(const row of parts)if(row.completedAt&&parents.get(row.snapshotId)===row.sessionId)
+          recordedIncomplete.add(row.sessionId);
+      }
       const finished = new Map(history.filter(s => s.status !== 'cancelled').map(s => [s.id, s.startedAt]));
       const previous = active ? (await this.sets.where('exerciseId').anyOf(exercises.map(e => e.exercise_id)).toArray())
         .filter(s => s.completedAt && finished.has(s.sessionId))
         .sort((a,b) => finished.get(b.sessionId)!.localeCompare(finished.get(a.sessionId)!) || a.position - b.position) : [];
       const conflicts = [];
-      for (const item of await this.meta.where('key').startsWith('training-conflict:').toArray()) {
+      for (const item of trainingConflicts) {
         const remote=item.trainingConflict;
         if(!remote || remote.owner!==this.owner)continue;
         const local=await this.training.get(remote.id);
         if(local)conflicts.push({remote,local});
       }
       const workoutConflicts=[];
-      for(const key of await this.meta.where('key').startsWith('blocked-').primaryKeys()){
+      for(const key of blocked){
         const session=await this.sessions.get(key.slice(8));
         if(session?.lastOperationId)workoutConflicts.push({session,head:session.lastOperationId});
       }
-      return {programs:lib.programs, selectedProgram:lib.selected, availableExercises:lib.available, libraryRecords:lib.records, libraryConflicts:await this.libraryConflicts.toArray(), workoutConflicts, planConflict:(await this.meta.get("plan-conflict"))?.planConflict, activeSessions, conflicts, weightUnit:(await this.meta.get('training-unit'))?.weightUnit, training:(await this.training.toArray()).filter(r=>r.owner===this.owner&&!r.deleted), timer:(await this.meta.get('rest-clock'))?.timer, pending: await this.meta.where('key').startsWith('erase:').count() + await this.libraryQueue.count() + ((await this.meta.get('training-queue'))?.trainingQueue?.length??0)+await this.outbox.count() + ((await this.meta.get('plan-queue'))?.queue?.length ?? 0), confirmedAt: (await this.meta.get('sync'))?.confirmedAt, days, week, active, exercises, sets, history, previous };
+      return {
+        programs:lib.programs, selectedProgram:lib.selected, availableExercises:lib.available,
+        libraryRecords:lib.records, libraryConflicts, workoutConflicts, planConflict:plan?.planConflict,
+        activeSessions, conflicts, weightUnit:unit?.weightUnit,
+        training:training.filter(r=>r.owner===this.owner&&!r.deleted), timer:clock?.timer,
+        pendingErasures:erasures,
+        pending:erasures+libraryPending+(trainingQueue?.trainingQueue?.length??0)+outboxPending+(planQueue?.queue?.length??0),
+        confirmedAt:sync?.confirmedAt, days, week, active, exercises, sets, history, recordedIncomplete, previous,
+      };
     });
   }
 
@@ -218,10 +255,12 @@ export class AccountDatabase extends Dexie {
   }
 
   async record(sessionId: string, edit: Edit) {
-    await this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox,this.meta], async () => {
+    return this.transaction('rw', [this.sessions,this.snapshots,this.sets,this.drops,this.outbox,this.meta], async () => {
       const session = await this.sessions.get(sessionId);
       if (!session || session.userId !== this.owner || session.status !== 'active')
         throw new RegisterError('Esta sesión ya no está activa.');
+      if ((edit.kind==='toggle_set'||edit.kind==='remove_set') && await this.meta.get('blocked-'+sessionId))
+        throw new RegisterError('Resuelve el conflicto de la sesión antes de continuar.');
       const dependsOn = session.lastOperationId ?? (await this.outbox.where('entityId').equals(session.id)
         .filter(op => op.kind === 'start_session').first())?.id;
       if (!dependsOn) throw new RegisterError('Falta la operación de inicio de esta sesión.');
@@ -266,6 +305,14 @@ export class AccountDatabase extends Dexie {
         if (!row || row.sessionId !== sessionId) throw new RegisterError('La serie ya no está disponible.');
         entityId = row.id;
         if (edit.kind === 'remove_set') {
+          const snapshot=await this.snapshots.get(row.snapshotId);
+          if(snapshot?.sessionId!==sessionId || (edit.snapshotId && row.snapshotId!==edit.snapshotId))
+            throw new RegisterError('Ejercicio no disponible.');
+          const children=await this.drops.where('setId').equals(row.id).sortBy('position');
+          if(edit.expected && JSON.stringify({...row,drops:children})!==JSON.stringify(edit.expected))
+            throw new RegisterError('La serie ha cambiado. Revisa los datos antes de eliminar.');
+          const timer=(await this.meta.get('rest-clock'))?.timer;
+          if(timer?.session===sessionId && timer.setId===row.id)await this.meta.delete('rest-clock');
           await this.drops.where('setId').equals(row.id).delete();
           await this.sets.delete(row.id);
           payload.removedId = row.id;
@@ -278,6 +325,15 @@ export class AccountDatabase extends Dexie {
             if (!partner || partner.sessionId!==sessionId || partner.id===row.snapshotId) throw new RegisterError('Selecciona otro ejercicio de esta sesión.');
           }
           const drops = await this.drops.where('setId').equals(row.id).sortBy('position');
+          if ((edit.kind === 'toggle_set' || edit.kind === 'toggle_drop') && edit.completed && edit.visible) {
+            const visible = edit.visible;
+            const parts = [row,...drops];
+            const length = edit.kind === 'toggle_set' ? parts.length : parts.findIndex(d=>d.id===edit.dropId)+1;
+            if (row.convention !== visible.convention || row.side !== visible.side ||
+                visible.work.length !== length || visible.work.some((w,i) =>
+                  parts[i].id !== w.id || parts[i].grams !== w.grams || parts[i].amount !== w.amount))
+              throw new RegisterError('La serie ha cambiado. Revisa los valores antes de completar.');
+          }
           if (edit.kind === 'add_drop') {
             const drop = { id: crypto.randomUUID(), setId: row.id, position: (drops.at(-1)?.position ?? 0) + 1, grams: null, amount: null, failure: false, completedAt: null };
             await this.drops.add(drop);
@@ -313,6 +369,7 @@ export class AccountDatabase extends Dexie {
       await this.outbox.add({ id, userId: this.owner, entityId, protocol: 1, baseVersion: 0,
         dependsOn, kind: edit.kind, status: 'pending', attempts: 0, createdAt: now, payload });
       if (session.status === 'cancelled') await this.eraseRows(sessionId, false);
+      return entityId;
     });
   }
 

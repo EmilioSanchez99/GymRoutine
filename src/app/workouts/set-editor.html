@@ -1,0 +1,174 @@
+<form #form [attr.inert]="confirming() ? '' : null" (submit)="$event.preventDefault()">
+  <div class="topline">
+    <button type="button" aria-label="Cerrar registro" (click)="leave.emit()">←</button><b>Registro</b>
+    <small>{{store.view()?.pending?'Guardado local':store.syncState()}}</small>
+    <button type="button" aria-label="Más opciones de serie" (click)="open($event)">•••</button>
+  </div>
+  <div class="line heading">
+    <div><p class="kicker">{{entry().exercise.name}}</p><h1>{{row().completedAt?'Serie completada.':'Registrar serie.'}}</h1></div>
+    <div class="badge"><small>Serie</small><b>{{pad(index())}}/{{pad(total())}}</b></div>
+  </div>
+  <details class="past" #past (toggle)="historyOpen.set(past.open)">
+    <summary class="line reference">
+      <div><small>Última sesión <span aria-hidden="true"></span></small>
+        @if(reference()?.sessionId===previousSession() && reference();as ref){<b>{{ref.grams===null?'Sin lastre':ref.grams/1000+' kg'}} × {{ref.amount}}</b>}
+        @else{<b>{{previousSession()?'Ver series':'Sin registros'}}</b>}
+      </div>
+      <div class="right"><small>Objetivo</small><b>{{goal()}}</b></div>
+    </summary>
+    @if(!previousSession()){<small>Sin series anteriores de este ejercicio.</small>}
+    @else if(historyDetail.isLoading()){<small role="status">Consultando series…</small>}
+    @else if(historyDetail.error() || !historyRows().length){<small role="status">No se han podido consultar las series.</small>}
+    @else{
+      <p class="kicker">{{historyDetail.value()?.session?.localDate | date:'dd/MM/yyyy'}}</p>
+      @for(item of historyRows();track item.set.id){
+        @let set=item.set;
+        <div class="line past-row">
+          <div><b>Serie {{pad($index+1)}}</b>
+            <small>{{labels[set.convention]}} {{set.equipment}}
+              @if(set.convention==='per_dumbbell'){ · {{set.dumbbells}} uds.}
+              @if(set.side){ · {{set.side}}}
+              @if(set.category!=='normal'){ · {{set.category}}}
+            </small>
+          </div>
+          <b class="right">{{set.grams===null?(set.convention==='bodyweight'?'Sin lastre':'—'):set.grams/1000+' kg'}} × {{set.amount??'—'}} {{item.unit}}</b>
+        </div>
+      }
+    }
+  </details>
+  <div class="work-line"><app-work-inputs (keydown.enter)="$event.preventDefault();toggle($event)" [work]="row()" [draftKey]="row().id" [timed]="timed()" [weightLabel]="weightLabel()" (changed)="patch($event)" /></div>
+  @if(feedback()?.target==='set'){<p role="status">{{feedback()?.text}}</p>}
+  @if(reference();as ref){<button class="copy" type="button" (click)="usePrevious(ref)">{{ref.sessionId===previousSession()?'Usar valores anteriores':'Usar última serie comparable'}} <span>↖</span></button>}
+  <div class="line strip-title"><b>Series de este ejercicio</b><small>{{done()}}/{{total()}} hechas</small></div>
+  <div class="tabs" role="group" aria-label="Series del ejercicio">
+    @for(part of siblings();track part.id){
+      @let status=state(part);
+      <button type="button" [attr.aria-current]="part.id===row().id?'step':null"
+        (pointerdown)="hold($event,part)" (pointermove)="move($event)" (pointercancel)="cancelPress()"
+        (pointerup)="cancelPress()" (pointerleave)="cancelPress()" (lostpointercapture)="cancelPress()" (contextmenu)="contextMenu($event,part)"
+        (click)="pick($event,part.id)">
+        <b>{{pad($index+1)}} <span aria-hidden="true">{{status.icon}}</span></b>
+        <span class="sr">{{status.label}} {{part.id===row().id?'seleccionada':''}}</span>
+        <small>{{status.values}}</small>
+      </button>
+    }
+    @for(n of planned();track n){@if($first){
+        <button type="button" [disabled]="adding()" (click)="add.emit()"><b>{{pad(n)}} ○</b><small>Pendiente</small></button>
+      }@else{<span><b>{{pad(n)}} ○</b><small>Pendiente</small></span>}}
+  </div>
+  <button class="add" type="button" [disabled]="adding()" (click)="add.emit()">+ Añadir serie</button>
+  <button class="tech" type="button" #trigger (click)="open($event)">
+    <span><b>Opciones de serie</b><small>Descargas · RIR/RPE · técnicas{{row().drops.length?' · '+row().drops.length+' descargas':''}}</small></span>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 6h6m4 0h10M2 12h12m4 0h4M2 18h5m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+  </button>
+  @if(row().drops.length || row().pauses?.length){
+    <div class="subtle">
+      @for(drop of row().drops;track drop.id){
+        <div class="line">Descarga {{$index+1}} <b>{{drop.grams===null?'—':drop.grams/1000}} × {{drop.amount??'—'}} {{drop.completedAt?'✓':'○'}}</b></div>
+      }
+      @for(part of row().pauses;track $index){<div class="line">Tramo {{$index+1}} <b>{{part.seconds}} s · {{part.amount}} {{timed()?'s':'reps'}}</b></div>}
+    </div>
+  }
+  <dialog class="session-menu" #options aria-labelledby="options-title" (cancel)="$event.preventDefault();layers.close()">
+    <header><h2 id="options-title">{{panel()==='rest'?'Rest-Pause':panel()==='drop'?'Descargas':'Opciones de serie'}}</h2>
+      <button type="button" autofocus aria-label="Cerrar" (click)="layers.close()">×</button></header>
+    @if(store.error();as error){<p role="alert">{{error}}</p>}
+    <div [hidden]="panel()!=='main'" class="set-options">
+      <div class="fields">
+        @if (entry().exercise.weight_convention === 'variant') {
+          <label>Equipo<select #equipment name="equipment" [attr.aria-invalid]="issues()['equipment'] ? true : null" [attr.aria-describedby]="issues()['equipment'] ? row().id+'-equipment' : null" (change)="patch({convention: convention(equipment.value)})">
+            @for (key of conventions; track key) { <option [value]="key" [selected]="row().convention === key">{{ labels[key] }}</option> }
+          </select></label>@if(issues()['equipment']){<small [id]="row().id+'-equipment'">{{issues()['equipment']}}</small>}
+        }
+        @if (row().convention === 'machine') {
+          <label>Máquina utilizada<input #machine maxlength="80" [recordValue]="row().equipment" (input)="patch({equipment:machine.value})" placeholder="Nombre o identificador"></label>
+        }
+        @if (row().convention === 'per_dumbbell') {
+          <label>Mancuernas<select #count (change)="patch({dumbbells:+count.value})">
+            <option [selected]="row().dumbbells === 1">1</option><option [selected]="row().dumbbells === 2">2</option>
+          </select></label>
+        }
+        @if (entry().per_side) {
+          <label>Lado<select #side name="side" [attr.aria-invalid]="issues()['side'] ? true : null" [attr.aria-describedby]="issues()['side'] ? row().id+'-side' : null" (change)="patch({side:sideValue(side.value)})">
+            <option value="" [selected]="!row().side">Elegir lado</option>
+            <option value="izquierdo" [selected]="row().side === 'izquierdo'">Izquierdo</option>
+            <option value="derecho" [selected]="row().side === 'derecho'">Derecho</option>
+          </select></label>@if(issues()['side']){<small [id]="row().id+'-side'">{{issues()['side']}}</small>}
+        }
+        <label>Tipo de serie<select #category (change)="patch({category:categoryValue(category.value)})">
+          @for (type of categories; track type) { <option [value]="type" [selected]="row().category === type">{{ type }}</option> }
+        </select></label>
+      </div>
+      <div class="fields"><small>RIR 0 indica que no quedaban repeticiones en reserva. El RPE expresa el esfuerzo de esta serie.</small><label>RIR opcional<input #rir name="rir" [attr.aria-invalid]="issues()['rir'] ? true : null" [attr.aria-describedby]="issues()['rir'] ? row().id+'-rir' : null" inputmode="numeric" [recordValue]="value('rir',row().rir)" (input)="change('rir',rir.value)"></label>@if(issues()['rir']){<small [id]="row().id+'-rir'">{{issues()['rir']}}</small>}
+        <label>RPE opcional<input #rpe name="rpe" [attr.aria-invalid]="issues()['rpe'] ? true : null" [attr.aria-describedby]="issues()['rpe'] ? row().id+'-rpe' : null" inputmode="decimal" [recordValue]="value('rpe',row().rpe)" (input)="change('rpe',rpe.value)"></label>@if(issues()['rpe']){<small [id]="row().id+'-rpe'">{{issues()['rpe']}}</small>}</div>
+      <label><input #failure type="checkbox" [checked]="row().failure" (change)="patch({failure:failure.checked})">Serie al fallo</label>
+      <label><input #amrap type="checkbox" [checked]="row().amrap" (change)="patch({amrap:amrap.checked})">AMRAP</label>
+        <label>Superserie con<select #partner (change)="patch({partner:partner.value})">
+          <option value="">Sin pareja</option>
+          @for(item of store.view()?.exercises;track item.id){@if(item.id!==entry().id){<option [value]="item.id" [selected]="row().partner===item.id">{{item.exercise.name}}</option>}}
+        </select></label>
+      <button type="button" class="copy" (click)="switchTo('drop')">Descargas · {{row().drops.length}} <span>→</span></button>
+      <button type="button" class="copy" (click)="switchTo('rest')">Rest-Pause · {{row().pauses?.length??0}} <span>→</span></button>
+      @if(row().completedAt){
+        <button type="button" class="copy" (click)="reopen()">Marcar como pendiente</button>
+      }
+      <button class="remove" type="button" (click)="ask(row())">Eliminar serie</button>
+    </div>
+    <div [hidden]="panel()!=='rest'" class="pause">
+      <p class="kicker">{{entry().exercise.name}} · serie {{index()}}</p>
+      <div class="line reference"><div><small>Carga fija</small><b>{{row().grams===null?'—':row().grams!/1000+' kg'}}</b></div>
+        <div><small>Serie inicial</small><b>{{row().amount??'—'}} {{timed()?'s':'reps'}}</b></div></div>
+      @if(row().pauses?.length){
+        <p class="kicker">Pausa entre tramos</p>
+        <strong class="pause-time">{{duration()}}</strong>
+        <table><thead><tr><th>Tramo</th><th>Pausa</th><th>{{timed()?'Seg.':'Reps'}}</th><th></th></tr></thead>
+          <tbody>@for(part of row().pauses;track $index){
+            <tr class="segment"><td>{{pad($index+1)}}</td><td>{{part.seconds}} s</td><td>{{part.amount}}</td>
+            <td><button type="button" [attr.aria-label]="'Quitar tramo '+($index+1)" (click)="removePause($index)">Quitar</button></td></tr>
+          }</tbody></table>
+      }
+      <div class="fields">
+        <label>Pausa (s)<input #pause name="pause" [attr.aria-invalid]="issues()['pause'] ? true : null" [attr.aria-describedby]="issues()['pause'] ? row().id+'-pause' : null" inputmode="numeric" [recordValue]="value('pause')" (input)="change('pause',pause.value)"></label>@if(issues()['pause']){<small [id]="row().id+'-pause'">{{issues()['pause']}}</small>}
+        <label>Trabajo tras pausa ({{timed()?'s':'reps'}})<input #amount name="extra" [attr.aria-invalid]="issues()['extra'] ? true : null" [attr.aria-describedby]="issues()['extra'] ? row().id+'-extra' : null" inputmode="numeric" [recordValue]="value('extra')" (input)="change('extra',amount.value)"></label>@if(issues()['extra']){<small [id]="row().id+'-extra'">{{issues()['extra']}}</small>}
+      </div>
+        <button type="button" (click)="addPause(pause,amount)">Añadir tramo Rest-Pause</button>
+      <p class="subtle">Los tramos pertenecen a la misma serie. El descanso normal comienza al confirmarla.</p>
+    </div>
+    <div [hidden]="panel()!=='drop'" class="drops">
+      @for (drop of row().drops; track drop.id; let n = $index) {
+        <fieldset><legend>Descarga {{ n + 1 }}</legend>
+          <app-work-inputs [drop]="true" [work]="drop" [draftKey]="drop.id" [weightLabel]="weightLabel()" [timed]="timed()"
+            (changed)="edit({kind:'edit_drop',setId:row().id,dropId:drop.id,patch:$event})" />
+          <button class="drop-action" type="button" [disabled]="confirming()" [attr.aria-busy]="confirming() || null" (click)="edit({kind:'toggle_drop',setId:row().id,dropId:drop.id,completed:!drop.completedAt})">{{ drop.completedAt ? 'Desmarcar' : 'Completar' }} descarga {{ n + 1 }}</button>
+          @if (feedback()?.target === drop.id) { <p role="status">{{ feedback()?.text }}</p> }
+          <button type="button" (click)="edit({kind:'remove_drop',setId:row().id,dropId:drop.id})">Eliminar descarga {{ n + 1 }}</button>
+        </fieldset>
+      }
+      @if (row().drops.length) {
+        <p>{{ row().drops.length }} {{row().drops.length===1?"descarga":"descargas"}} · {{ sum().amount }} {{ timed() ? 's' : 'reps' }}
+          @if (sum().kg !== null) { · Volumen externo: {{ sum().kg }} kg }
+        </p>
+      }
+      <button type="button" (click)="edit({kind:'add_drop',setId:row().id})">+ Añadir descarga</button>
+    </div>
+    @if(panel()!=='main'){<button type="button" (click)="switchTo('main')">← Opciones de serie</button>}
+    <button grButton="primary" (click)="layers.close()">Volver al registro <span>→</span></button>
+  </dialog>
+  <dialog #deletion class="session-menu" aria-label="Eliminar serie" (cancel)="!deleting()">
+    <button autofocus type="button" [disabled]="deleting()" (click)="deletion.close()">Conservar serie</button>
+    @if(victim();as part){
+      <h2>¿Eliminar serie {{pad(victimNumber())}}?</h2>
+      <p>{{entry().exercise.name}} · {{state(part).label}} @if(state(part).label!=='Pendiente'){ · {{state(part).values}}}</p>
+      <p>Se eliminará este registro con sus valores, técnicas y vínculos. @if(part.drops.length || part.pauses?.length){Descargas: {{part.drops.length}} · Pausas: {{part.pauses?.length??0}}.} El objetivo del ejercicio se conserva.</p>
+      @if(deleteError()){<p role="alert">{{deleteError()}}</p>}
+      <button grButton="danger" [busy]="deleting()" (click)="remove()">Confirmar eliminación</button>
+    }
+  </dialog>
+  <footer class="training-dock">
+    <button type="button" class="back" aria-label="Volver a la sesión" [disabled]="confirming()||moving()" (click)="leave.emit()">←</button>
+    <button class="confirm-set" grButton="primary" [busy]="confirming()||moving()||adding()" [class.done]="row().completedAt" (click)="toggle($event)">
+      {{row().completedAt?(siblings().length > index()?'Siguiente serie':'Listo'):'Completar serie'}} <span aria-hidden="true">→</span>
+    </button>
+    <small>Guardado local · descanso de {{entry().min_rest}}{{entry().min_rest===entry().max_rest?'':'–'+entry().max_rest}} s</small>
+  </footer>
+</form>

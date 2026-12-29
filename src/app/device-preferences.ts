@@ -1,23 +1,41 @@
-import { Injectable, effect, signal } from '@angular/core';
-type Theme='system'|'light'|'dark';
+import { Injectable, effect, inject, signal } from '@angular/core';
+import { DeviceTheme } from './device-theme';
+
+function deviceFlag(key: string) {
+  let saved = false;
+  try {
+    saved = localStorage.getItem(key) === 'true';
+  } catch {
+    // Modo temporal.
+  }
+  const value = signal(saved);
+  effect(() => {
+    const next = value();
+    if (saved === next) return;
+    try {
+      localStorage.setItem(key, String(next));
+      saved = next;
+    } catch {
+      // Mantener la preferencia en memoria.
+    }
+  });
+  return value;
+}
+
 @Injectable({providedIn:'root'})
 export class DevicePreferences {
-  readonly theme=signal<Theme>((localStorage.getItem('gym-theme') as Theme)||'system');
-  readonly sound=signal(localStorage.getItem('gym-sound')==='true');
-  readonly vibration=signal(localStorage.getItem('gym-vibration')==='true');
-  readonly lockScreenRest=signal(localStorage.getItem('gym-lock-screen-rest')==='true');
+  private readonly appearance = inject(DeviceTheme);
+  readonly theme = this.appearance.theme;
+
+  setTheme(value: string) {
+    this.appearance.setTheme(value);
+  }
+
+  readonly sound = deviceFlag('gym-sound');
+  readonly vibration = deviceFlag('gym-vibration');
+  readonly lockScreenRest = deviceFlag('gym-lock-screen-rest');
   readonly notificationMessage=signal('');
   private audio?:AudioContext;
-  constructor(){
-    effect(()=>{
-      document.documentElement.dataset['theme']=this.theme();
-      localStorage.setItem('gym-theme',this.theme());
-      localStorage.setItem('gym-sound',String(this.sound()));
-      localStorage.setItem('gym-vibration',String(this.vibration()));
-      localStorage.setItem('gym-lock-screen-rest',String(this.lockScreenRest()));
-    });
-  }
-  setTheme(value:string){if(value==='system'||value==='light'||value==='dark')this.theme.set(value);}
   enableSound(value:boolean){this.sound.set(value); if(value)this.unlockAudio();}
   unlockAudio(){if(this.sound() && typeof AudioContext!=='undefined'){this.audio??=new AudioContext();void this.audio.resume().catch(()=>undefined);}}
   async setLockScreenRest(value:boolean){

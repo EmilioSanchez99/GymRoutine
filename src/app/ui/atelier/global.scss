@@ -1,0 +1,17 @@
+@use './components';
+@use '../../../styles/atelier/foundations';
+@use './atelier-lab';
+@import '@angular/cdk/overlay-prebuilt.css';
+@font-face {
+  font-family: Fraunces;
+  src: url('./fraunces.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url('./manrope.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+body { margin: 0; }

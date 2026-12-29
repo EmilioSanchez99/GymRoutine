@@ -13,3 +13,7 @@ Antes de trabajar, lee [REQUIREMENTS.md](docs/REQUIREMENTS.md), [ARCHITECTURE.md
 ## Diseño de pantallas
 
 Usa la [especificación visual](docs/design/UI-SPECIFICATION.md), los [tokens](docs/design/design-tokens.json), el [prototipo](docs/design/prototype.html) y las [capturas aprobadas](docs/design/mockups/). Aplica las reglas compartidas de `src/redesign.scss` a las vistas Angular/Ionic. Mantén las acciones de edición explícitas y las cifras vinculadas a los datos de la cuenta. Antes de cerrar un cambio visual, compara cada pantalla afectada con su referencia a 402 × 874 píxeles CSS. Revisa ambos temas, 360 y 430 px, Chromium y WebKit, el foco, los controles táctiles y la navegación inferior. Regenera la [galería de verificación](docs/design/final/README.md) con cuentas temporales.
+
+## Continuidad del rediseño 2.0
+
+En la rama de recuperación leer antes de cualquier cambio [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) y [revisión E5](docs/recovery/E5/Revision-E5.md). La recuperación no equivale a aprobación del candidato. Parada obligatoria E5; no avanzar, fusionar ni desplegar sin autorización explícita.

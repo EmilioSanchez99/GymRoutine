@@ -1,3 +1,4 @@
+import * as ui from './session-ui';
 import { chromium, expect, test } from '@playwright/test';
 import { createServer } from 'node:https';
 import { request } from 'node:http';
@@ -13,16 +14,19 @@ import { join, resolve, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash, X509Certificate } from 'node:crypto';
 
-test('dos builds HTTPS aplazan la actualización, confirman el arranque y permiten rollback', async ({
+const rollbackBuilds=[process.env.GYMROUTINE_QA_C9,process.env.GYMROUTINE_QA_NEXT];
+for(const replay of rollbackBuilds.every(Boolean)?[false,true]:[false]){
+test(replay?'VERSION_READY y replay con cola de D a C9 y D de ensayo':'dos builds HTTPS aplazan la actualización, confirman el arranque y permiten rollback', async ({
   browser,
   browserName,
 }) => {
   test.setTimeout(200000);
   const directory = mkdtempSync(join(tmpdir(), 'gymroutine-https-'));
   const next = '.local/update-next-' + browserName;
+  const builtNext=process.env.GYMROUTINE_QA_NEXT;
   const baseline = process.env.GYMROUTINE_RELEASE_BASELINE;
   const current = process.env.GYMROUTINE_QA_BUILD || 'dist/gymroutine/browser';
-  const roots = baseline ? [baseline, current] : [current, next + '/browser'];
+  const roots = replay ? [current,...rollbackBuilds as string[]] : baseline ? [baseline, current] : [current, builtNext ?? next + '/browser'];
   const cert = join(directory, 'cert.pem'),
     key = join(directory, 'key.pem');
   const openssl =
@@ -50,7 +54,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     ],
     { stdio: 'ignore' },
   );
-  if (!baseline) execFileSync(process.execPath, ['scripts/build.mjs', next, '--qa-next'], {
+  if (!replay && !baseline && !builtNext) execFileSync(process.execPath, ['scripts/build.mjs', next, '--qa-next'], {
     stdio: 'pipe',
   });
   let version = 0,
@@ -61,7 +65,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     JSON.parse(readFileSync(join(root, 'ngsw.json'), 'utf8')),
   );
   const [previous, target] = manifest.map(m => m.appData);
-  if (baseline) {
+  if (baseline && !replay) {
     expect(previous.version).not.toBe(target.version);
     expect(target.version).toBe(JSON.parse(readFileSync('package.json', 'utf8')).version);
   }
@@ -126,10 +130,11 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
         res.end(config);
         return;
       }
-      const name = basename(path);
+      const name = path === '/fonts/fraunces.woff2' || path === '/fonts/manrope.woff2'
+        ? path.slice(1) : basename(path);
       let file = join(roots[version], name);
       if (!existsSync(file) && name.includes('.'))
-        file = join(roots[1 - version], name);
+        file = join(roots[version===0?1:0], name);
       if (!name || !name.includes('.'))
         file = join(roots[version], 'index.html');
       if (!existsSync(file)) {
@@ -139,7 +144,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
       }
       res.setHeader(
         'Content-Type',
-        file.endsWith('.js')
+        file.endsWith('.woff2') ? 'font/woff2' : file.endsWith('.js')
           ? 'application/javascript'
           : file.endsWith('.css')
             ? 'text/css'
@@ -165,6 +170,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   const engine =
     browserName === 'chromium'
       ? await chromium.launch({
+          executablePath:process.env.F00_CHROMIUM,
           args: ['--ignore-certificate-errors-spki-list=' + pin],
         })
       : browser;
@@ -206,12 +212,12 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
   try {
     const account = JSON.parse(
       readFileSync(process.env.GYMROUTINE_QA_ACCOUNTS!, 'utf8'),
-    )[13];
+    )[replay?22:13];
     await p.goto('/acceso');
     await p.getByLabel('Correo electrónico').fill(account.email);
     await p.getByLabel('Contraseña', { exact: true }).fill(account.password);
     await p.getByRole('button', { name: 'Entrar' }).click();
-    await p.getByRole('link', { name: 'Ver entrenamientos' }).click();
+    await p.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).click();
     await expect
       .poll(
         () =>
@@ -222,6 +228,44 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
         { timeout: 15000 },
       )
       .toBe(true);
+    if(replay){
+      holdGym=true;
+      await p.locator('.routine-tile a').first().click();await p.locator('.day-actions .cta').click();
+      const currentForm=await ui.register(p,'Extensión de cuádriceps');
+      await currentForm.getByLabel('Peso (kg)',{exact:true}).fill('30');
+      await currentForm.getByLabel('Repeticiones',{exact:true}).fill('8');
+      await ui.button(p,'Completar serie').click();
+      await ui.committed(p);
+      await ui.overview(p);
+      const exercise=p.locator('.active-session ol li').filter({has:p.getByText('Extensión de cuádriceps',{exact:true})}).first();
+      const form=ui.editor(p);
+      const read=()=>p.evaluate(async()=>{
+        const db=await new Promise<IDBDatabase>((ok,fail)=>{const req=indexedDB.open('gymroutine-'+localStorage.getItem('gymroutine-last-account'));req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error)});
+        try{const tx=db.transaction(['sets','outbox']);const [sets,queue]=await Promise.all(['sets','outbox'].map(k=>new Promise<any[]>((ok,fail)=>{const req=tx.objectStore(k).getAll();req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error)})));return {sets:sets.map(x=>[x.id,x.amount,x.grams,x.completedAt]),queue:queue.map(x=>[x.id,x.kind,x.dependsOn,x.payload])}}finally{db.close()}
+      });
+      for(const n of [1,2]){
+        const before=await read();expect(before.queue.length).toBeGreaterThan(0);
+        version=n;
+        await p.evaluate(async()=>{navigator.serviceWorker.addEventListener('message',e=>{if(e.data.type==='VERSION_READY')(window as any).readyBundle=e.data.latestVersion.appData.bundle});const reg=await navigator.serviceWorker.ready;reg.active!.postMessage({action:'CHECK_FOR_UPDATES',nonce:9917})});
+        await p.waitForFunction(b=>(window as any).readyBundle===b,manifest[n].appData.bundle,{timeout:30000});
+        expect(await p.locator('script[src^="main-"]').getAttribute('src')).toBe(manifest[n-1].appData.bundle);
+        await context.setOffline(true);await p.reload();await p.locator('.active-session').waitFor();
+        expect(await p.locator('script[src^="main-"]').getAttribute('src')).toBe(manifest[n].appData.bundle);
+        expect(await read()).toEqual(before);
+        await ui.overview(p);await ui.register(p,'Extensión de cuádriceps');await form.locator('.tabs button').first().click();await expect(form.locator('h1')).toHaveText('Serie completada.');
+        await form.getByLabel('Repeticiones',{exact:true}).fill(String(8+n));
+        await form.getByLabel('Repeticiones',{exact:true}).blur();await form.getByRole('button',{name:'Completar serie'}).waitFor();
+        await form.getByRole('button',{name:'Completar serie'}).click();
+        await expect.poll(async()=>(await read()).sets.some(x=>x[1]===8+n&&x[3]!==null)).toBe(true);
+        expect((await read()).queue.length).toBe(before.queue.length+2);
+        console.log('VERSION_READY + offline + 2 escrituras',manifest[n].appData.bundle,before.queue.length);
+        await context.setOffline(false);
+      }
+      const last=await read();holdGym=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+      await expect.poll(async()=>(await read()).queue.length,{timeout:60000}).toBe(0);
+      expect((await read()).sets).toEqual(last.sets);console.log('PASS replay',last.queue.length,'→ 0');
+      return;
+    }
     const other = await context.newPage();
     await other.goto('/perfil');
     await other
@@ -229,8 +273,9 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
       .waitFor();
     await p.bringToFront();
     holdGym = true;
-    await p.getByRole('button', { name: 'Iniciar día 1' }).click();
+    await p.locator('.routine-tile a').first().click();await p.locator('.day-actions .cta').click();
     await p.locator('.active-session').waitFor();
+    if(!baseline)await ui.minimize(p);
     await p.getByRole('link', { name: 'Perfil', exact: true }).click();
     version = 1;
     await p.getByRole('button', { name: 'Buscar actualizaciones' }).click();
@@ -239,7 +284,15 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     await expect(
       p.getByRole('button', { name: 'Actualizar ahora' }),
     ).toHaveCount(0);
-    await p.getByRole('link', { name: 'Entrenamientos', exact: true }).click();
+    await p.getByRole('link', { name: 'Plan', exact: true }).click();
+    if(!baseline){
+      const form=await ui.register(p,'Extensión de cuádriceps');
+      await form.getByLabel('Peso (kg)',{exact:true}).fill('30');
+      await form.getByLabel('Repeticiones',{exact:true}).fill('8');
+      await ui.button(p,'Completar serie').click();
+      await ui.committed(p);
+      await ui.finishIncomplete(p);
+    }else{
     const exercise = p.locator('.active-session ol li').filter({has:p.getByText('Extensión de cuádriceps',{exact:true})}).first();
     await exercise.locator('summary').first().click();
     await exercise.getByRole('button', { name: 'Añadir serie' }).click();
@@ -251,8 +304,9 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     ).toBeVisible();
     await p.getByRole('button', { name: 'Finalizar entrenamiento' }).click();
     await p.getByRole('button', { name: 'Confirmar cierre' }).click();
+    }
     await expect(
-      p.getByRole('button', { name: 'Iniciar día 1' }),
+      p.locator('.routine-tile a').first(),
     ).toBeVisible();
     await p.getByRole('link', { name: 'Perfil', exact: true }).click();
     await p.getByText('Nueva versión disponible', { exact: true }).waitFor();
@@ -260,7 +314,7 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     await expect(p.getByText(target.notes[0], { exact: true }).first()).toBeVisible();
     await shot('disponible');
     await p.getByRole('button', { name: 'Más tarde' }).click();
-    await p.getByRole('link', { name: 'Inicio', exact: true }).click();
+    await p.getByRole('link', { name: 'Hoy', exact: true }).click();
     await expect(p.locator('app-updates .update-card')).toHaveCount(0);
     await p.getByRole('link', { name: 'Perfil', exact: true }).click();
     await p.getByRole('button', { name: 'Actualizar ahora' }).waitFor();
@@ -379,6 +433,8 @@ test('dos builds HTTPS aplazan la actualización, confirman el arranque y permit
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+}
 
 test('un arranque interrumpido permite reintentar sin borrar el almacenamiento',async({browser,baseURL})=>{
   const ctx=await browser.newContext({baseURL,serviceWorkers:'block'});

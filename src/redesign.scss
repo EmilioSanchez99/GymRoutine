@@ -1,6 +1,5 @@
 /* F3.5 · Tokens del prototipo aprobado */
 :root {
-  --climb: #f3bb69; --climb-button: #edb460;
   --raised: #252a30;
   --surface: #191c21;
   --border: #30353d;
@@ -24,12 +23,10 @@
   --danger: #a52c35;
 }
 :root[data-theme='light'] {
-  --climb: #815111;
   @include day-mode;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --climb: #815111;
     @include day-mode;
   }
 }
@@ -315,10 +312,6 @@ progress::-webkit-progress-value {
   height: 5px;
   border-radius: 50%;
 }
-.dots .climb,
-.month-grid .activity .climb {
-  background: var(--warning);
-}
 .today .dots i {
   background: currentColor;
 }
@@ -326,9 +319,6 @@ progress::-webkit-progress-value {
   box-sizing: border-box;
   border: 1px solid var(--ion-color-primary);
   background: transparent;
-}
-.dots i.climb.registered {
-  border-color: var(--warning);
 }
 .today .dots i.registered {
   border-color: currentColor;
@@ -710,18 +700,12 @@ app-rest-panel [role='timer'] {
   color: var(--ion-color-primary);
   margin-right: 10px;
 }
-.week-icon.climbing {
-  color: var(--warning);
-}
 .legend-dot {
   display: inline-block;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: var(--ion-color-primary);
-}
-.legend-dot.climb {
-  background: var(--warning);
 }
 main app-progress {
   min-width: 0;
@@ -830,24 +814,7 @@ app-session-history button em.ok {
   background: var(--surface, #191c21);
 }
 
-.catalog-demonstration {
-  margin: 0 0 1rem;
-}
-.catalog-demonstration img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-.catalog-demonstration img[hidden], img.thumb[hidden] {
-  display: none;
-}
-.catalog-demonstration figcaption {
-  margin-block-start: .4rem;
-  font-size: .85rem;
-}
-
-.catalog-demonstration a { color: inherit; }
+img.thumb[hidden] {display:none}
 
 /* Acceso al espacio de rutinas personales. */
 .routine-access { color:var(--ion-text-color); margin-bottom:16px; }

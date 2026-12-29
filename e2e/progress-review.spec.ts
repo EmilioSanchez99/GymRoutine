@@ -28,7 +28,7 @@ test('revisa el resumen y el detalle por variante con historial local aislado', 
   await page.getByLabel('Correo electrónico').fill(account.email);
   await page.getByLabel('Contraseña', { exact: true }).fill(account.password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'Ver entrenamientos' }).waitFor();
+  await page.getByRole('navigation').getByRole('link',{name:'Plan',exact:true}).waitFor();
   await page.goto('/progreso');
   await expect(
     page.getByText('Todavía no hay entrenamientos registrados para esta selección.'),

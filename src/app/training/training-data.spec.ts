@@ -56,3 +56,14 @@ describe("Registro personal", () => {
     expect(() => validate({ ...r, notes: "Más energía" })).not.toThrow();
   });
 });
+
+it('respeta los límites de sensaciones y mediciones sin sustituir ausencias',()=>{
+  const entry = {kind:'recovery' as const,date:'2026-12-23',zones:['Pecho'],notes:'a'.repeat(2000),fatigue:0,recovery:10};
+  expect(()=>validate(entry)).not.toThrow();
+  for(const patch of [{date:'2026-02-29'},{notes:entry.notes+'a'},{zones:['desconocida']},{recovery:11},{fatigue:0.1}])
+    expect(()=>validate({...entry,...patch})).toThrow();
+  const body={kind:'body' as const,date:entry.date,kg:72.25,cm:170,fat:100};
+  expect(()=>validate(body)).not.toThrow();
+  expect(()=>validate({...body,fat:null})).not.toThrow();
+  expect(()=>validate({...body,fat:-1})).toThrow();
+});

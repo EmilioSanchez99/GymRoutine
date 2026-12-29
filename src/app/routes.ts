@@ -20,7 +20,9 @@ export const routes: Routes = [
     canActivate: [requireAccount],
     title: section.title + ' · GymRoutine',
     data: { section },
-    loadComponent: () => import('./section-page').then(module => module.SectionPage),
+    loadComponent: section.path === 'inicio'
+      ? () => import('./workouts/home').then(module => module.HomePage)
+      : () => import('./section-page').then(module => module.SectionPage),
   })),
   { path: '', redirectTo: 'inicio', pathMatch: 'full' },
   { path: '**', redirectTo: 'inicio' },
